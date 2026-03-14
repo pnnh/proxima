@@ -3,10 +3,11 @@ import styles from './layout.module.css'
 import {ContentPublicNavbar} from "@/layout/navbar";
 import {GlobalLayout} from "@/layout/global";
 
-export function ToolsLayout({lang,
-                                              children,
-                                          }: {
-    lang:string,
+export function JAPageLayout({
+                                 lang,
+                                 children,
+                             }: {
+    lang: string,
     children: React.ReactNode,
 }) {
     return <GlobalLayout>

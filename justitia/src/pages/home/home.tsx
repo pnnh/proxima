@@ -1,13 +1,12 @@
-import {useEffect, useState} from 'react'
-import React from 'react'
-import {ToolsLayout} from "@/layout/layout";
+import React, {useEffect} from 'react'
+import {JAPageLayout} from "@/layout/layout";
 import {useParams} from "react-router";
 import {defaultLanguage, getTargetLang, isSupportedLanguage} from "@/locales/language";
-import { NotFoundPage } from "../notFound";
-import { transKey } from "@/locales/normal";
+import {NotFoundPage} from "../notFound";
+import {transKey} from "@/locales/normal";
 
 export default function JAHomePage() {
-    let { lang } = useParams();
+    let {lang} = useParams();
     if (!lang) {
         lang = getTargetLang(navigator.language, defaultLanguage)
     } else if (!isSupportedLanguage(lang)) {
@@ -21,9 +20,9 @@ export default function JAHomePage() {
             descEl.setAttribute('content', transKey(lang, 'ToolDesc'));
         }
     }, [lang]);
-    return <ToolsLayout lang={lang}>
+    return <JAPageLayout lang={lang}>
         <div className="page-container">
             home page
         </div>
-    </ToolsLayout>
+    </JAPageLayout>
 }

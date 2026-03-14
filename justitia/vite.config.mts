@@ -22,6 +22,7 @@ export default defineConfig((configEnv) => {
             rollupOptions: {
                 input: {
                     index: path.resolve(__dirname, 'index.html'),
+                    worker: path.resolve(__dirname, 'src/services/worker.ts'),
                 },
                 output: {
                     entryFileNames: `[name].js`,
@@ -34,6 +35,7 @@ export default defineConfig((configEnv) => {
                     }
                 }
             },
+            assetsInclude: ['**/*.wasm']
         },
         esbuild: {
             pure: isProd ? ['console.debug'] : [],

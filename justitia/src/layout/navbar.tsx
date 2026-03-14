@@ -11,7 +11,7 @@ export function ContentPublicNavbar({lang}: { lang: string }) {
         if (currentPath.indexOf(toolKey) !== -1) {
             return true;
         }
-        return toolKey === 'password' && currentPath.length <= 5;   // 首页以及/zh之类语言页面也算密码工具的入口，此时pathname比较短
+        return toolKey === 'home' && currentPath.length <= 5;   // 首页以及/zh之类语言页面，此时pathname比较短
     }
     return <div className={styles.navHeader}>
         <div className={styles.leftNav}>
@@ -19,10 +19,16 @@ export function ContentPublicNavbar({lang}: { lang: string }) {
                 <img src='/logo48.png' alt='logo'/>
             </a>
         </div>
-        <div>
+        <div className={navStyles.toolContainer}>
             <a className={navStyles.toolLink} style={isLinkActive('home') ? {color: 'var(--primary-color)'} : {}}
                href={`/${lang}`}>
                 {transTodo(lang, "文件")}</a>
+            <a className={navStyles.toolLink} style={isLinkActive('libraries') ? {color: 'var(--primary-color)'} : {}}
+               href={`/${lang}/libraries`}>
+                {transTodo(lang, "库")}</a>
+            <a className={navStyles.toolLink} style={isLinkActive('images') ? {color: 'var(--primary-color)'} : {}}
+               href={`/${lang}/images`}>
+                {transTodo(lang, "图片")}</a>
         </div>
         <div className={styles.rightNav}>
             <ThemeSwitch lang={lang}/>
@@ -32,6 +38,12 @@ export function ContentPublicNavbar({lang}: { lang: string }) {
 }
 
 const navStyles = {
+    toolContainer: css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    `,
     toolLink: css`
         text-decoration: none;
         color: var(--text-color);
