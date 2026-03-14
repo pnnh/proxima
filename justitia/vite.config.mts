@@ -41,7 +41,8 @@ export default defineConfig((configEnv) => {
             pure: isProd ? ['console.debug'] : [],
             drop: isProd ? ['debugger'] : []
         },
-        plugins: [react(),
+        plugins: [
+            react(),
             viteStaticCopy({
                 targets: [
                     {
@@ -50,7 +51,17 @@ export default defineConfig((configEnv) => {
                         rename: '404.html'
                     }
                 ]
-            })],
+            }),
+            // VitePWA({
+            //     registerType: 'autoUpdate',
+            //     strategies: 'injectManifest',
+            //     srcDir: 'src/services',
+            //     filename: 'worker.ts',
+            //     devOptions: {
+            //         enabled: true
+            //     }
+            // })
+        ],
         resolve: {
             preserveSymlinks: true,
             alias: [{
@@ -64,6 +75,7 @@ export default defineConfig((configEnv) => {
             headers: {
                 'Cross-Origin-Opener-Policy': 'same-origin',
                 'Cross-Origin-Embedder-Policy': 'require-corp',
+                'Service-Worker-Allowed': '/'
             },
         },
         clearScreen: false,

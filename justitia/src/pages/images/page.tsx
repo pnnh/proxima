@@ -4,7 +4,7 @@ import {ConsoleImageFilterBar} from "./filter";
 import {ConsoleImageMiddleBody} from "./image";
 import {css} from "@/gen/styled/css";
 import {JAPageLayout} from "@/layout/layout";
-import {useParams} from "react-router";
+import {useParams, useSearchParams} from "react-router";
 import {defaultLanguage, getTargetLang, isSupportedLanguage} from "@/locales/language";
 import {NotFoundPage} from "@/pages/notFound";
 
@@ -15,11 +15,17 @@ export function JAImagesPage() {
     } else if (!isSupportedLanguage(lang)) {
         return <NotFoundPage/>
     }
+    const [searchParams] = useSearchParams();
+    const libName = searchParams.get('libName');
+    if (!libName) {
+        return <NotFoundPage/>
+    }
+    console.info(`Library: ${libName}`);
     return <JAPageLayout lang={lang}>
         <div className={pageStyles.contentContainer}>
             <ConsoleImageFilterBar lang={lang} keyword={''}/>
             <div className={pageStyles.conMiddle}>
-                <ConsoleImageMiddleBody libKey={"libName"} lang={lang}/>
+                <ConsoleImageMiddleBody libKey={libName} lang={lang}/>
                 <div className={pageStyles.middlePagination}>
                 </div>
             </div>

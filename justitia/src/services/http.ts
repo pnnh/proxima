@@ -1,8 +1,5 @@
-'use client'
-
-import {CodeOk, PLSelectResult} from "@pnnh/atom";
 import {PSImageModel} from "@/models/image";
-
+import {CodeOk, PLSelectResult} from "@/models/protocol";
 
 export async function clientConsoleSelectImages(portalUrl: string, selectQuery: Record<string, any>) {
     // const rawQuery = queryString.stringify(selectQuery)

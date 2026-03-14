@@ -1,6 +1,4 @@
-'use client'
-
-import {CodeOk, PLSelectResult} from "@pnnh/atom";
+import {CodeOk, PLSelectResult} from "@/models/protocol";
 
 export interface PSLibraryModel {
     name: string

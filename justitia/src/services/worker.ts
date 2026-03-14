@@ -22,7 +22,10 @@ self.addEventListener('install', event => {
 self.onmessage = async (event) => {
     console.log('Received message', event.data);
     const {type, data} = event.data;
-    if (type === 'PERIODIC_UPDATE') {
+    if (type === 'WORKER_INIT') {
+        console.log('Received worker init message', data);
+        event.source?.postMessage({code: 'ok', message: 'main worker ready', ready: true});
+    } else if (type === 'PERIODIC_UPDATE') {
         const {portalUrl} = data;
         const selectResult = await clientConsoleSelectLibraries(portalUrl, {})
         console.log('Fetched libraries from portal:', selectResult);
@@ -49,7 +52,7 @@ self.onmessage = async (event) => {
     } else if (type === 'SYNC_IMAGE_LIBRARY') {
         const {portalUrl} = data;
         const {libName} = data;
-        console.log('Sync image library request received for portal:', portalUrl);
+        console.warn('Sync image library request received for portal:', portalUrl);
         if (!libName) {
             console.warn('No library name provided for image library sync.');
             return;
@@ -61,9 +64,15 @@ self.onmessage = async (event) => {
         }
         const dirFiles: IImageEntry[] = []
 
+        console.warn(`Starting sync for image library ${libName}. Local: ${dirEntry.isLocal}, Has Permission: ${dirEntry.hasPermission}`);
         if (dirEntry.isLocal) {
             if (dirEntry.hasPermission) {
-                await clientSyncLocalImageLibraryFiles(dirEntry)
+                const imgFiles = await clientSyncLocalImageLibraryFiles(dirEntry)
+                if (imgFiles && imgFiles.length > 0) {
+                    imgFiles.forEach(imageEntry => {
+                        dirFiles.push(imageEntry)
+                    })
+                }
                 if (!dirFiles || dirFiles.length === 0) {
                     console.warn('No files found in the image library directory.');
                     return;
@@ -88,7 +97,7 @@ self.onmessage = async (event) => {
                 })
             }
         }
-        console.log(`Loaded ${dirFiles.length} files from image library ${libName}.`);
+        console.log(`Loaded files from image library ${dirFiles.length} ${libName}.`);
         dirFiles.forEach(model => {
             const entryKey = model.key;
             set(entryKey, model).then(() => {

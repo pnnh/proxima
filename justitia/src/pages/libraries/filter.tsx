@@ -40,27 +40,25 @@ export function ConsoleLibraryFilterBar({lang, keyword,}: {
             console.error('select files error', error);
         })
     }
-    return <>
-        <div className={filterStyles.middleTop}>
-            <div className={filterStyles.topLeft}>
-                <Button size={'small'} variant={'contained'} onClick={goCreateArticle}>
-                    打开图片目录
-                </Button>
-            </div>
-            <div className={filterStyles.topRight}>
-                <div className={filterStyles.searchBox}>
-                    <input placeholder={transTodo(lang, "searchPlaceholder")} maxLength={128} value={searchText}
-                           onChange={(event) => setSearchText(event.target.value)}
-                           onKeyDown={(event) => {
-                               if (event.key === 'Enter') {
-                                   goSearch()
-                               }
-                           }}/>
-                    <SearchIcon fontSize={'small'} onClick={goSearch}/>
-                </div>
+    return <div className={filterStyles.middleTop}>
+        <div className={filterStyles.topLeft}>
+            <Button size={'small'} variant={'contained'} onClick={goCreateArticle}>
+                打开图片目录
+            </Button>
+        </div>
+        <div className={filterStyles.topRight}>
+            <div className={filterStyles.searchBox}>
+                <input placeholder={transTodo(lang, "searchPlaceholder")} maxLength={128} value={searchText}
+                       onChange={(event) => setSearchText(event.target.value)}
+                       onKeyDown={(event) => {
+                           if (event.key === 'Enter') {
+                               goSearch()
+                           }
+                       }}/>
+                <SearchIcon fontSize={'small'} onClick={goSearch}/>
             </div>
         </div>
-    </>
+    </div>
 }
 
 const filterStyles = {

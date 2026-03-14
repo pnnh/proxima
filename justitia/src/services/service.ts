@@ -1,4 +1,5 @@
 import {entries, get, set} from 'idb-keyval';
+import {isImageFile} from "@/utils/image";
 
 export async function clientOpenImageLibrary() {
 
@@ -79,13 +80,13 @@ export async function clientGetDirectoryEntry(libName: string) {
 // 本地和远程图片库的同步逻辑在 worker 中处理
 export async function clientGetImageLibraryFiles(dirEntry: ILibraryEntry, batchSize: number): Promise<IImageEntry[]> {
     const allEntries = await entries();
-    console.log('All entries:', allEntries);
+    console.log('All entries33:', allEntries);
 
     const dirEntries: IImageEntry[] = [];
     allEntries.forEach(([key, value]) => {
         console.log(`Key: ${key}, Value:`, value);
         const strKey = key.toString()
-        if (strKey.startsWith('image-')) {
+        if (isImageFile(strKey)) {
             dirEntries.push(value as IImageEntry);
         }
     });
@@ -95,7 +96,7 @@ export async function clientGetImageLibraryFiles(dirEntry: ILibraryEntry, batchS
 export async function clientSyncLocalImageLibraryFiles(dirEntry: ILibraryEntry) {
     try {
         if (!dirEntry) {
-            console.log('No saved handle found. Prompt user to pick one.');
+            console.log('No saved handle found. Prompt user to pick one.222');
             return [];
         }
 
@@ -137,7 +138,7 @@ export interface ILibraryEntry {
 
 export async function clientLoadLibraryEntries() {
     const allEntries = await entries();
-    console.log('All entries:', allEntries);
+    console.log('All entries2:', allEntries);
 
     const dirEntries: ILibraryEntry[] = [];
     allEntries.forEach(([key, value]) => {

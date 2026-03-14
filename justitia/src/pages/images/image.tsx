@@ -21,6 +21,7 @@ export function ConsoleImageMiddleBody({libKey, lang,}: {
 
     const loadLib = (entry: ILibraryEntry) => {
         clientGetImageLibraryFiles(entry, 20).then((data) => {
+            console.log('clientGetImageLibraryFiles', data);
             setImageData(data);
         }).catch((err) => {
             console.error('加载图片库失败', err);
@@ -42,6 +43,7 @@ export function ConsoleImageMiddleBody({libKey, lang,}: {
         });
 
         intervalId = setInterval(() => {
+            console.info('Attempting to send periodic message to SW2', navigator.serviceWorker.ready);
             navigator.serviceWorker.ready.then((registration) => {
                 const activeWorker = registration.active;
                 if (activeWorker) {
@@ -134,11 +136,9 @@ export function ImageCard({model, lang,}: {
         }
     }, [model]);
 
-    return <>
-        <div className={imageStyles.imageCard}>
-            {imgUrl && <img src={imgUrl} alt={model.name}/>}
-        </div>
-    </>
+    return <div className={imageStyles.imageCard}>
+        {imgUrl && <img className={imageStyles.imageEl} src={imgUrl} alt={model.name}/>}
+    </div>
 }
 
 const imageStyles = {
@@ -162,10 +162,11 @@ const imageStyles = {
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
         }
 
-        & img {
-            height: 4rem;
-            width: 4rem;
-            object-fit: cover;
-        }
+    `,
+    imageEl: css`
+        height: 4rem;
+        width: 4rem;
+        object-fit: cover;
+        overflow: hidden;
     `
 }
