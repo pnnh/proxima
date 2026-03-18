@@ -44,7 +44,7 @@ void LocationViewModel::appendDirectory(QVariant qmlVar) {
   auto locSvc = proxima::LocationService();
   pulsar::PSLocationModel model;
   model.URN = quark::calcMd5(newPath.toStdString(), true);
-  model.Name = stdPath.filename();
+  model.Name = stdPath.filename().string();
   model.Path = newPath.toStdString();
 
   locSvc.InsertOrUpdateLocation(model);

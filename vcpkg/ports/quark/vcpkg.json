@@ -1,7 +1,7 @@
 {
   "name": "quark",
   "version": "0.2.2",
-  "port-version": 4,
+  "port-version": 5,
   "description": "A simple C++ library.",
   "homepage": "https://github.com/pnnh/quark",
   "license": "AGPL-3.0-or-later",
