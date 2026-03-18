@@ -1,10 +1,10 @@
 #include "location.h"
 
-#include <quark/services/filesystem/filesystem.h>
-
-#include "pulsar/business/filesystem/file.h"
+#include <QUrl>
+#include <iostream>
 #include "proxima/services/location_service.h"
 #include "quark/infra/utils/md5.h"
+#include <filesystem>
 
 LocationViewModel::LocationViewModel(QObject *parent)
   : QAbstractListModel(parent) {
@@ -35,7 +35,9 @@ void LocationViewModel::setFiles(const bool &files) {
 void LocationViewModel::appendDirectory(QVariant qmlVar) {
   std::cerr << "appendDirectory" << std::endl;
   QVariantMap map = qmlVar.toMap();
-  auto newPath = map["path"].toString();
+  auto rawPath = map["path"].toString();
+  // FolderDialog.selectedFolder returns a file:// URL — convert to local path
+  auto newPath = QUrl(rawPath).isLocalFile() ? QUrl(rawPath).toLocalFile() : rawPath;
   std::cerr << "value: " << newPath.toStdString() << std::endl;
 
   std::filesystem::path stdPath = newPath.toStdString();
@@ -46,6 +48,7 @@ void LocationViewModel::appendDirectory(QVariant qmlVar) {
   model.Path = newPath.toStdString();
 
   locSvc.InsertOrUpdateLocation(model);
+  loadData();
 }
 
 void LocationViewModel::loadData() {

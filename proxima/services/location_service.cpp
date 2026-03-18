@@ -5,12 +5,12 @@
 #include <qdiriterator.h>
 
 #include "pulsar/business/models/articles/location.h"
-#include "pulsar/business/models/articles/Notebook.h"
 #include "quark/services/database/sqlite_service.h"
 
 proxima::LocationService::LocationService() {
   auto appDir = UserService::EnsureApplicationDirectory("/Polaris/Index");
   dbPath = appDir.toStdString() + "/Library.db";
+  std::cout << "dbPath: " << dbPath << std::endl;
 
   std::string createSql{
     "create table if not exists locations("

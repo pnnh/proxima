@@ -41,7 +41,8 @@
         "VCPKG_TARGET_TRIPLET": "arm64-osx",
         "CMAKE_CXX_COMPILER_LAUNCHER": "/opt/homebrew/bin/ccache",
         "CMAKE_C_COMPILER_LAUNCHER": "/opt/homebrew/bin/ccache",
-        "CMAKE_OSX_SYSROOT": "macosx"
+        "CMAKE_OSX_SYSROOT": "macosx",
+        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.10.1/macos/lib/cmake"
       },
       "environment": {}
     },
@@ -55,7 +56,8 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "YES",
         "VCPKG_HOST_TRIPLET": "x64-windows",
-        "VCPKG_TARGET_TRIPLET": "x64-windows"
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.10.1/msvc2022_64/lib/cmake"
       },
       "environment": {}
     },

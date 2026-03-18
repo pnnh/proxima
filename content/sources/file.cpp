@@ -1,5 +1,6 @@
 #include "file.h"
 
+#include <QUrl>
 #include <quark/services/filesystem/filesystem.h>
 
 FileViewModel::FileViewModel(QObject *parent)
@@ -32,7 +33,11 @@ void FileViewModel::setFiles(const bool &files) {
 QString FileViewModel::parentPath() const { return this->m_parentPath; }
 
 void FileViewModel::setParentPath(const QString &parentPath) {
-  this->m_parentPath = parentPath;
+  // Convert file:// URL to a local path if needed
+  QString localPath = QUrl(parentPath).isLocalFile()
+                        ? QUrl(parentPath).toLocalFile()
+                        : parentPath;
+  this->m_parentPath = localPath;
   loadData();
 }
 

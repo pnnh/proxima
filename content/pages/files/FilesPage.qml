@@ -14,7 +14,7 @@ Rectangle {
 
     signal pathChanged(string name)
 
-    property int topNavHeight: 40
+    property int topNavHeight: 54
 
     FolderDialog {
         id: fileDialog
