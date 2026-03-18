@@ -20,32 +20,32 @@ Rectangle {
         id: fileDialog
         title: "选择文件"
         onAccepted: {
-            console.log("你选择的文件: " + selectedFolder)
+            console.log("你选择的文件: " + selectedFolder);
             let newPathModel = {
                 path: selectedFolder
-            }
-            locationListModel.appendDirectory(newPathModel)
+            };
+            locationListModel.appendDirectory(newPathModel);
         }
         onRejected: {
-            console.log("用户取消了选择")
+            console.log("用户取消了选择");
         }
     }
 
     Rectangle {
-        id: leftNavView
-        color: "#FFFFFF"
+        id: topToolbar
+        color: "#E0E0E0"
+        anchors.top: parent.top
         anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        height: parent.height
-        width: 200
-        
+        anchors.right: parent.right
+        height: topNavHeight
+
         Rectangle {
             id: topNav
-            color: "#E0E0E0"
-            anchors.top: parent.top
             anchors.left: parent.left
-            width: parent.width
-            height: topNavHeight
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: leftNavView.width
+            color: "transparent"
             Row {
                 width: parent.width / 2
                 height: 20
@@ -60,12 +60,21 @@ Rectangle {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            fileDialog.open()
+                            fileDialog.open();
                         }
                     }
                 }
             }
         }
+    }
+
+    Rectangle {
+        id: leftNavView
+        color: "#FFFFFF"
+        anchors.left: parent.left
+        anchors.top: topToolbar.bottom
+        anchors.bottom: parent.bottom
+        width: 200
 
         Rectangle {
             color: "#E0E0E0"
@@ -82,9 +91,9 @@ Rectangle {
 
         ListView {
             id: filesList
-            anchors.top: topNav.bottom
+            anchors.top: parent.top
             width: parent.width
-            height: parent.height - topNavHeight
+            height: parent.height
             model: locationListModel
             anchors.rightMargin: 1
             clip: true
@@ -109,33 +118,31 @@ Rectangle {
                         hoverEnabled: true
                         anchors.fill: parent
                         onEntered: {
-                            parent.color = "#F0F0F0"
+                            parent.color = "#F0F0F0";
                         }
                         onExited: {
-                            parent.color = "#FFFFFF"
+                            parent.color = "#FFFFFF";
                         }
                         onClicked: {
-                            console.log('click')
-                            filesPage.pathChanged(model.path)
+                            console.log('click');
+                            filesPage.pathChanged(model.path);
                         }
                     }
                 }
-
             }
         }
     }
 
     Loader {
         id: myLoader
-        width: parent.width - leftNavView.width
-        height: parent.height
+        anchors.top: topToolbar.bottom
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        width: parent.width - leftNavView.width
     }
     Component {
         id: detailComponent
-        FilesDetail {
-        }
+        FilesDetail {}
     }
     Component {
         id: emptyComponent
@@ -146,8 +153,6 @@ Rectangle {
         }
     }
     Component.onCompleted: () => {
-
-        myLoader.sourceComponent = detailComponent
+        myLoader.sourceComponent = detailComponent;
     }
 }
-

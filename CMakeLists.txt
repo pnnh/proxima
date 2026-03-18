@@ -50,144 +50,140 @@ include(GenerateExportHeader)
 
 #=====================PROXIMA APP CONFIG=========================#
 
-if (LINUX)
+set(PROXIMA_APP_NAME MTProxima)
 
-    set(PROXIMA_APP_NAME MTProxima)
+# 查找并引用Qt库
+find_package(
+        Qt6
+        COMPONENTS Core
+        Qml
+        Quick
+        Gui
+        QuickControls2
+        Widgets
+        ShaderTools
+        QuickDialogs2
+        REQUIRED)
 
-    # 查找并引用Qt库
-    find_package(
-            Qt6
-            COMPONENTS Core
-            Qml
-            Quick
-            Gui
-            QuickControls2
-            Widgets
-            ShaderTools
-            QuickDialogs2
-            REQUIRED)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 
-    set(CMAKE_AUTOUIC ON)
-    set(CMAKE_AUTOMOC ON)
-    set(CMAKE_AUTORCC ON)
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
 
-    qt_policy(SET QTP0001 NEW)
-    qt_policy(SET QTP0004 NEW)
+qt_standard_project_setup()
 
-    qt_standard_project_setup()
+file(GLOB_RECURSE PROXIMA_SOURCES
+        proxima/main.cpp
+        proxima/services/*.cpp
+        proxima/tests/*.cpp
+        quark/tests/*.c
+        quark/tests/*.cpp
+        quark/business/*.cpp
+        quark/core/*.cpp
+        quark/infra/*.cpp
+        quark/services/*.cpp)
 
-    file(GLOB_RECURSE PROXIMA_SOURCES
-            proxima/main.cpp
-            proxima/services/*.cpp
-            proxima/tests/*.cpp
-            quark/tests/*.c
-            quark/tests/*.cpp
-            quark/business/*.cpp
-            quark/core/*.cpp
-            quark/infra/*.cpp
-            quark/services/*.cpp)
+qt_add_executable(${PROXIMA_APP_NAME} MACOSX_BUNDLE WIN32 MANUAL_FINALIZATION)
+target_sources(${PROXIMA_APP_NAME} PUBLIC ${PROXIMA_SOURCES})
 
-    qt_add_executable(${PROXIMA_APP_NAME} MACOSX_BUNDLE WIN32 MANUAL_FINALIZATION)
-    target_sources(${PROXIMA_APP_NAME} PUBLIC ${PROXIMA_SOURCES})
+target_link_libraries(
+        ${PROXIMA_APP_NAME}
+        PRIVATE Qt6::Core
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::Gui
+        Qt6::QuickControls2
+        Qt6::Widgets
+        Qt6::QuickDialogs2)
 
-    target_link_libraries(
-            ${PROXIMA_APP_NAME}
-            PRIVATE Qt6::Core
-            Qt6::Qml
-            Qt6::Quick
-            Qt6::Gui
-            Qt6::QuickControls2
-            Qt6::Widgets
-            Qt6::QuickDialogs2)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/content/sources)
 
-    include_directories(${CMAKE_CURRENT_SOURCE_DIR}/content/sources)
+file(GLOB_RECURSE ASSETS_SOURCES
+        RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+        content/*.png
+        content/*.svg
+        content/*.jpeg
+        content/*.webp)
 
-    file(GLOB_RECURSE ASSETS_SOURCES
-            RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-            content/*.png
-            content/*.svg
-            content/*.jpeg
-            content/*.webp)
+file(GLOB_RECURSE MODEL_SOURCES
+        RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+        content/sources/*.cpp)
 
-    file(GLOB_RECURSE MODEL_SOURCES
-            RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-            content/sources/*.cpp)
+file(GLOB_RECURSE QUICK_SOURCES
+        RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+        content/*.qml)
 
-    file(GLOB_RECURSE QUICK_SOURCES
-            RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
-            content/*.qml)
+qt_add_qml_module(
+        ${PROXIMA_APP_NAME}
+        URI
+        quick
+        VERSION
+        1.0
+        RESOURCES
+        ${ASSETS_SOURCES}
+        SOURCES
+        ${MODEL_SOURCES}
+        QML_FILES
+        ${QUICK_SOURCES})
 
-    qt_add_qml_module(
-            ${PROXIMA_APP_NAME}
-            URI
-            quick
-            VERSION
-            1.0
-            RESOURCES
-            ${ASSETS_SOURCES}
-            SOURCES
-            ${MODEL_SOURCES}
-            QML_FILES
-            ${QUICK_SOURCES})
+qt_add_shaders(
+        ${PROXIMA_APP_NAME}
+        "shaders"
+        BATCHABLE
+        PRECOMPILE
+        OPTIMIZED
+        PREFIX
+        "/"
+        FILES
+        "content/shaders/rounded.frag"
+        "content/shaders/rounded.vert")
 
-    qt_add_shaders(
-            ${PROXIMA_APP_NAME}
-            "shaders"
-            BATCHABLE
-            PRECOMPILE
-            OPTIMIZED
-            PREFIX
-            "/"
-            FILES
-            "content/shaders/rounded.frag"
-            "content/shaders/rounded.vert")
+find_package(quark CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark)
 
-    find_package(quark CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark)
+# 查找JSON库
+find_package(nlohmann_json CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE nlohmann_json::nlohmann_json)
 
-    # 查找JSON库
-    find_package(nlohmann_json CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE nlohmann_json::nlohmann_json)
+# 查找并链接模板库
+find_package(inja CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE pantor::inja)
 
-    # 查找并链接模板库
-    find_package(inja CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE pantor::inja)
+# 查找并引用env解析库
+find_package(libenvpp CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE libenvpp::libenvpp)
 
-    # 查找并引用env解析库
-    find_package(libenvpp CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE libenvpp::libenvpp)
+# 查找并引用日期库
+find_package(date CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE date::date-tz)
 
-    # 查找并引用日期库
-    find_package(date CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE date::date-tz)
+# 查找并引用日志库
+find_package(spdlog CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PUBLIC spdlog::spdlog)
 
-    # 查找并引用日志库
-    find_package(spdlog CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PUBLIC spdlog::spdlog)
+# 查找并引用Boost库
+set(Boost_USE_STATIC_LIBS ON)
+set(Boost_USE_MULTITHREADED ON)
+find_package(Boost COMPONENTS system thread chrono filesystem url REQUIRED)
+target_include_directories(${PROXIMA_APP_NAME} PUBLIC ${Boost_INCLUDE_DIRS})
+target_link_libraries(${PROXIMA_APP_NAME} PUBLIC ${Boost_LIBRARIES})
 
-    # 查找并引用Boost库
-    set(Boost_USE_STATIC_LIBS ON)
-    set(Boost_USE_MULTITHREADED ON)
-    find_package(Boost COMPONENTS system thread chrono filesystem url REQUIRED)
-    target_include_directories(${PROXIMA_APP_NAME} PUBLIC ${Boost_INCLUDE_DIRS})
-    target_link_libraries(${PROXIMA_APP_NAME} PUBLIC ${Boost_LIBRARIES})
+# 查找并引用Markdown解析库
+find_package(cmark CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PUBLIC cmark::cmark)
 
-    # 查找并引用Markdown解析库
-    find_package(cmark CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PUBLIC cmark::cmark)
+# 查找并引用Sqlite解析库
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PUBLIC unofficial::sqlite3::sqlite3)
 
-    # 查找并引用Sqlite解析库
-    find_package(unofficial-sqlite3 CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PUBLIC unofficial::sqlite3::sqlite3)
+# 查找并引用yaml-cpp解析库
+find_package(yaml-cpp CONFIG REQUIRED)
+target_link_libraries(${PROXIMA_APP_NAME} PUBLIC yaml-cpp::yaml-cpp)
 
-    # 查找并引用yaml-cpp解析库
-    find_package(yaml-cpp CONFIG REQUIRED)
-    target_link_libraries(${PROXIMA_APP_NAME} PUBLIC yaml-cpp::yaml-cpp)
-
-    # 完成 Qt 目标配置
-    qt_finalize_target(${PROXIMA_APP_NAME})
-
-endif ()
+# 完成 Qt 目标配置
+qt_finalize_target(${PROXIMA_APP_NAME})
 
 #=====================PULSAR APP CONFIG=========================#
 if (LINUX)
@@ -267,33 +263,21 @@ if (LINUX)
 endif ()
 
 #=====================macOS config========================#
-
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
 
     set(MAC_LIB_NAME "MTKepler")
 
     file(GLOB_RECURSE KEPLER_SOURCES
-            macos/*.cpp
-            quark/core/*.cpp
-            quark/infra/*.cpp
-            quark/services/*.cpp)
+            common/*.cpp
+            macos/*.cpp)
+
     file(GLOB_RECURSE DARWIN_SOURCES
             proxima/macos/*.cpp
             proxima/macos/*.mm
-            proxima/macos/*.swift
             module.modulemap)
     list(APPEND PROXIMA_SOURCES ${DARWIN_SOURCES})
 
-    # 添加xcode生成的Swift头文件路径
-    include_directories(${CMAKE_CURRENT_BINARY_DIR}/${PROXIMA_APP_NAME}.build/Debug/DerivedSources)
-
     add_library(${MAC_LIB_NAME} ${KEPLER_SOURCES} macos/module.modulemap)
-
-    set_target_properties(${PROXIMA_APP_NAME} PROPERTIES
-            MACOSX_BUNDLE_BUNDLE_IDENTIFIER "xyz.huable.${PROXIMA_APP_NAME}"
-            MACOSX_BUNDLE_BUNDLE_NAME ${PROXIMA_APP_NAME}
-            MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}")
-    set_target_properties(${PROXIMA_APP_NAME} PROPERTIES XCODE_ATTRIBUTE_LINK_WITH_STANDARD_LIBRARIES "YES")
 
     # 查找并引用日志库
     find_package(spdlog CONFIG REQUIRED)

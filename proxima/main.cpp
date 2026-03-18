@@ -11,8 +11,7 @@
 
 #include <thread>
 
-int showQtWindow() {
-  QQmlApplicationEngine engine;
+int showQtWindow(QQmlApplicationEngine &engine) {
   engine.loadFromModule("quick", "Main");
 
   const auto &rootObjects = engine.rootObjects();
@@ -21,36 +20,21 @@ int showQtWindow() {
     return -1;
   }
 
-  QObject *root = rootObjects.first();
-  QQuickWindow *window = qobject_cast<QQuickWindow *>(root);
-
-  if (!window) {
-    qWarning() << "Root object is not a QQuickWindow!";
-    // 如果你的 Main 是 Item 或其他，尝试找 Window
-    window = root->findChild<QQuickWindow *>();
-  }
-
-  if (window) {
-    window->setTitle("Proxima - Debug");
-    window->resize(1024, 768); // 强制大小
-    window->setX(100);
-    window->setY(100);
-    window->show();
-    window->raise();
-    window->requestActivate();
-
-    qDebug() << "Window shown, visibility:" << window->isVisible();
-    qDebug() << "Window geometry:" << window->geometry();
-  } else {
-    qWarning() << "Failed to find QQuickWindow!";
-  }
+  // QObject *root = rootObjects.first();
+  // QQuickWindow *window = qobject_cast<QQuickWindow *>(root);
+  //
+  // if (!window) {
+  //   qWarning() << "Root object is not a QQuickWindow!";
+  //   // 如果你的 Main 是 Item 或其他，尝试找 Window
+  //   window = root->findChild<QQuickWindow *>();
+  // }
+  //
 
   // QMetaObject::invokeMethod(root, "sayHello");
   return 0;
 }
 
 int main(int argc, char *argv[]) {
-
   std::cout << "Hello, World!" << std::endl;
 
   std::cout << "current path: " << std::filesystem::current_path() << std::endl;
@@ -79,9 +63,10 @@ int main(int argc, char *argv[]) {
 
   QApplication app(argc, argv);
   app.setApplicationDisplayName(
-      QStringLiteral("This example is powered by qmltc!"));
+    QStringLiteral("This example is powered by qmltc!"));
 
-  showQtWindow();
+  QQmlApplicationEngine engine;
+  showQtWindow(engine);
 
   return app.exec();
 }
