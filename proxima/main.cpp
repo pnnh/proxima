@@ -1,61 +1,58 @@
 
+#include "tests/cases.h"
+#include <QDebug>
 #include <QQmlDebuggingEnabler>
 #include <QtQuick>
 #include <iostream>
 #include <spdlog/spdlog.h>
 
-#ifdef __APPLE__
-#include "TargetConditionals.h"
-#ifdef TARGET_OS_MAC
-#include "macos/checkeredwindow.h"
-#endif
-#elif WIN32
-#include "windows/CMakeProjectDWM.h"
-#endif
-
-#include "macos/fibonacci.h"
-#include "tests/cases.h"
-
 #include <QApplication>
+#include <QTimer>
 
 #include <thread>
 
-// import quark.logger;
-
 int showQtWindow() {
-
   QQmlApplicationEngine engine;
-
   engine.loadFromModule("quick", "Main");
 
   const auto &rootObjects = engine.rootObjects();
   if (rootObjects.isEmpty()) {
+    qWarning() << "No root objects loaded!";
     return -1;
   }
-  const auto &rootObject = rootObjects.first();
-  // if (rootObject != nullptr) {
-  QMetaObject::invokeMethod(rootObject, "sayHello");
-  //}
 
-  //    QQuickWindow *mainWindow = qobject_cast<QQuickWindow *>(rootObject);
+  QObject *root = rootObjects.first();
+  QQuickWindow *window = qobject_cast<QQuickWindow *>(root);
 
-  //    QQuickItem *rect = mainWindow->findChild<QQuickItem *>("myItem");
-  //    qDebug() << "rect: " << rect;
+  if (!window) {
+    qWarning() << "Root object is not a QQuickWindow!";
+    // 如果你的 Main 是 Item 或其他，尝试找 Window
+    window = root->findChild<QQuickWindow *>();
+  }
 
-  //    if (mainWindow != nullptr) {
-  //        QMetaObject::invokeMethod(mainWindow, "sayHello");
-  //    }
+  if (window) {
+    window->setTitle("Proxima - Debug");
+    window->resize(1024, 768); // 强制大小
+    window->setX(100);
+    window->setY(100);
+    window->show();
+    window->raise();
+    window->requestActivate();
+
+    qDebug() << "Window shown, visibility:" << window->isVisible();
+    qDebug() << "Window geometry:" << window->geometry();
+  } else {
+    qWarning() << "Failed to find QQuickWindow!";
+  }
+
+  // QMetaObject::invokeMethod(root, "sayHello");
   return 0;
 }
 
 int main(int argc, char *argv[]) {
 
   std::cout << "Hello, World!" << std::endl;
-  // MXLogger::LogInfo("Hello, World22!");
-#ifdef __APPLE__
-  // auto abc = SwiftFibonacci::fibonacciSwift(5);
-  std::cout << "abc2: " << fibo::calcFibonacci() << std::endl;
-#endif
+
   std::cout << "current path: " << std::filesystem::current_path() << std::endl;
   printf("arguments: %d,%s\n", argc, argv[1]);
   if (argc > 1) {
@@ -72,9 +69,6 @@ int main(int argc, char *argv[]) {
 #ifndef NDEBUG
   spdlog::set_level(spdlog::level::info);
 #endif
-  // QQmlDebuggingEnabler::enableDebugging(true);
-  // QLoggingCategory::defaultCategory()->setEnabled(QtDebugMsg, true);
-
   spdlog::debug("i love c++1");
   spdlog::info("i love c++2");
   spdlog::error("i love c++3");
@@ -84,19 +78,10 @@ int main(int argc, char *argv[]) {
   qDebug() << "Hello, World444444!";
 
   QApplication app(argc, argv);
-  QApplication::setApplicationDisplayName(
+  app.setApplicationDisplayName(
       QStringLiteral("This example is powered by qmltc!"));
 
-  // showQtWindow();
+  showQtWindow();
 
-#ifdef __APPLE__
-#include "TargetConditionals.h"
-#ifdef TARGET_OS_MAC
-  showMacOSCheckeredWindow();
-#endif
-#elif WIN32
-  showWindowsDWMWindow();
-#endif
-
-  return QApplication::exec();
+  return app.exec();
 }
