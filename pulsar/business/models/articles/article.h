@@ -1,12 +1,12 @@
 #pragma once
 
-#include "quark/build.h"
+#include "quark/quark.h"
 #include "quark/core/types/datetime.h"
 #include <chrono>
 #include <string>
 
 namespace pulsar {
-class CXAPI PSArticleModel {
+class QKAPI PSArticleModel {
 public:
   PSArticleModel();
   explicit PSArticleModel(const std::string &title);

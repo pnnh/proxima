@@ -1,17 +1,17 @@
 #pragma once
 
-#include "quark/build.h"
+#include "quark/quark.h"
 
 #ifdef __cplusplus
 
 extern "C" {
 #endif
 
-CXAPI void cSelectLocations();
+QKAPI void cSelectLocations();
 
 #ifdef __cplusplus
 }
-CXAPI void cxxSelectLocations();
+QKAPI void cxxSelectLocations();
 
 #endif
 

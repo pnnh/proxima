@@ -1,0 +1,2 @@
+当quark的源码修改后，vcpkg默认不会重新编译安装
+需要手动修改vcpkg.json文件中的port-version变量，将当前的值加一再运行cmake配置即可

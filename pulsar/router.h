@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <workflow/WFTaskFactory.h>
 
 namespace pulsar {

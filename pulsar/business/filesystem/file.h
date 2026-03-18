@@ -1,6 +1,6 @@
 #pragma once
 
-#include "quark/build.h"
+#include "quark/quark.h"
 #include "quark/infra/result/result.h"
 
 #include <expected>
@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-CXAPI bool IsFileExist(const char *filePath);
+QKAPI bool IsFileExist(const char *filePath);
 
 #ifdef __cplusplus
 }
@@ -19,7 +19,7 @@ CXAPI bool IsFileExist(const char *filePath);
 #include <vector>
 
 namespace pulsar {
-class CXAPI FileServerBusiness {
+class QKAPI FileServerBusiness {
 public:
   struct SelectFilesOptions {
     SelectFilesOptions();

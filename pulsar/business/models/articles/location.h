@@ -1,11 +1,11 @@
 #pragma once
 
-#include "quark/build.h"
+#include "quark/quark.h"
 #include <chrono>
 #include <string>
 
 namespace pulsar {
-class CXAPI PSLocationModel {
+class QKAPI PSLocationModel {
 public:
   std::string URN;
   std::string Title;

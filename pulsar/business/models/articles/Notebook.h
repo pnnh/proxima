@@ -1,11 +1,11 @@
 #pragma once
 
-#include "quark/build.h"
+#include "quark/quark.h"
 #include <chrono>
 #include <string>
 
 namespace pulsar {
-class CXAPI PSNotebookModel {
+class QKAPI PSNotebookModel {
 public:
   PSNotebookModel();
   explicit PSNotebookModel(const std::string &name);

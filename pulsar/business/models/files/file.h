@@ -1,13 +1,11 @@
 #pragma once
 
-#include "quark/build.h"
-
 #ifdef __cplusplus
 
 extern "C" {
 #endif
 
-CXAPI typedef struct PSFileStruct {
+typedef struct PSFileStruct {
   char *URN{};
   char *Title{};
   char *Name{};
@@ -18,11 +16,11 @@ CXAPI typedef struct PSFileStruct {
   bool IsIgnore{};
 } PSFileStruct;
 
-CXAPI PSFileStruct *NewPSFileStruct();
+PSFileStruct *NewPSFileStruct();
 
-CXAPI void DeletePSFileStruct(PSFileStruct *file);
+void DeletePSFileStruct(PSFileStruct *file);
 
-CXAPI int list_file(int input);
+int list_file(int input);
 
 #ifdef __cplusplus
 }
@@ -32,7 +30,7 @@ CXAPI int list_file(int input);
 #include <string>
 
 namespace pulsar {
-class CXAPI PSFileModel {
+class PSFileModel {
 public:
   explicit PSFileModel(std::string title);
 

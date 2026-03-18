@@ -1,6 +1,6 @@
 #include "pulsar/controllers/channel.h"
 #include "pulsar/business/articles/channel.h"
-#include "quark/build.h"
+#include "quark/quark.h"
 #include "quark/services/filesystem/filesystem.h"
 #include "quark/services/logger/logger.h"
 #include <boost/range/algorithm.hpp>
