@@ -11,59 +11,73 @@ Rectangle {
     anchors.bottom: parent.bottom
     height: parent.height
 
+    property var pathHistory: []
+    property bool canGoBack: false
 
     function changePath(path: string) {
-        console.log('changePath2', path)
-        filesList.model.parentPath = path
+        // Called from the left nav — reset history and jump to the chosen root
+        console.log('changePath2', path);
+        pathHistory = [];
+        canGoBack = false;
+        filesList.model.parentPath = path;
     }
 
+    function goBack() {
+        if (pathHistory.length > 0) {
+            let prev = pathHistory[pathHistory.length - 1];
+            pathHistory = pathHistory.slice(0, pathHistory.length - 1);
+            canGoBack = pathHistory.length > 0;
+            filesList.model.parentPath = prev;
+        }
+    }
 
     ListView {
         id: filesList
-            anchors.fill: parent
-            model: FileViewModel{
-            }
-            anchors.rightMargin: 1
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            delegate: Item {
-                width: filesList.width
-                height: 40
-                Rectangle {
-                    color: "#FFFFFF"
-                    anchors.fill: parent
+        anchors.fill: parent
+        model: FileViewModel {}
+        anchors.rightMargin: 1
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        delegate: Item {
+            width: filesList.width
+            height: 40
+            Rectangle {
+                color: "#FFFFFF"
+                anchors.fill: parent
 
-                    Text {
-                        anchors.left: parent.left
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: 16
-                        width: parent.width
-                        clip: true
-                        text: model.name
+                Text {
+                    anchors.left: parent.left
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.margins: 16
+                    width: parent.width
+                    clip: true
+                    text: model.name
+                }
+                MouseArea {
+                    hoverEnabled: true
+                    anchors.fill: parent
+                    onEntered: {
+                        parent.color = "#F0F0F0";
                     }
-                    MouseArea {
-                        hoverEnabled: true
-                        anchors.fill: parent
-                        onEntered: {
-                            parent.color = "#F0F0F0"
-                        }
-                        onExited: {
-                            parent.color = "#FFFFFF"
-                        }
-                        onDoubleClicked: {
-                            console.log("double clicked", model.path)
-                            changePath(model.path)
-                        }
+                    onExited: {
+                        parent.color = "#FFFFFF";
+                    }
+                    onDoubleClicked: {
+                        console.log("double clicked", model.path);
+                        // Push current path to history before navigating deeper
+                        filesDetail.pathHistory.push(filesList.model.parentPath);
+                        filesDetail.pathHistory = filesDetail.pathHistory;
+                        filesDetail.canGoBack = true;
+                        filesList.model.parentPath = model.path;
                     }
                 }
-
             }
         }
-
+    }
 
     Component.onCompleted: () => {
-console.log("xxx")
-                               filesPage.pathChanged.connect(filesDetail.changePath)
-}
+        console.log("xxx");
+        filesPage.pathChanged.connect(filesDetail.changePath);
+    }
 }

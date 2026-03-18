@@ -14,7 +14,7 @@ Rectangle {
 
     signal pathChanged(string name)
 
-    property int topNavHeight: 54
+    property int topNavHeight: 40
 
     FolderDialog {
         id: fileDialog
@@ -39,29 +39,58 @@ Rectangle {
         anchors.right: parent.right
         height: topNavHeight
 
-        Rectangle {
-            id: topNav
+        Row {
             anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: leftNavView.width
-            color: "transparent"
-            Row {
-                width: parent.width / 2
-                height: 20
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.right: parent.right
-                anchors.rightMargin: 8
+            anchors.leftMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+
+            Rectangle {
+                id: topNav
+                width: 32
+                height: 32
+                color: addNavArea.containsMouse ? "#D0D0D0" : "transparent"
+                radius: 4
+
                 Image {
+                    anchors.centerIn: parent
                     width: 20
                     height: 20
                     source: "qrc:/qt/qml/quick/content/assets/icons/files/add.svg"
+                }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            fileDialog.open();
-                        }
+                MouseArea {
+                    id: addNavArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: fileDialog.open()
+                }
+            }
+
+            Rectangle {
+                id: backButton
+                width: 32
+                height: 32
+                color: backNavArea.containsMouse && myLoader.item && myLoader.item.canGoBack ? "#D0D0D0" : "transparent"
+                radius: 4
+                opacity: myLoader.item && myLoader.item.canGoBack ? 1.0 : 0.3
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u2039"
+                    font.pixelSize: 22
+                    font.bold: true
+                    color: "#333333"
+                }
+
+                MouseArea {
+                    id: backNavArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: myLoader.item && myLoader.item.canGoBack
+                    onClicked: {
+                        if (myLoader.item)
+                            myLoader.item.goBack();
                     }
                 }
             }
@@ -75,14 +104,6 @@ Rectangle {
         anchors.top: topToolbar.bottom
         anchors.bottom: parent.bottom
         width: 200
-
-        Rectangle {
-            color: "#E0E0E0"
-            anchors.top: parent.top
-            anchors.right: parent.right
-            width: 1
-            height: parent.height
-        }
 
         LocationViewModel {
             id: locationListModel
@@ -130,6 +151,15 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        // Rendered last so it always paints above ListView delegates
+        Rectangle {
+            color: "#E0E0E0"
+            anchors.top: parent.top
+            anchors.right: parent.right
+            width: 1
+            height: parent.height
         }
     }
 
