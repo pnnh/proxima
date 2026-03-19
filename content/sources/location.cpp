@@ -1,13 +1,14 @@
 #include "location.h"
 
-#include <QUrl>
-#include <iostream>
+#include "proxima/models/location.h"
 #include "proxima/services/location_service.h"
 #include "quark/infra/utils/md5.h"
+#include <QUrl>
 #include <filesystem>
+#include <iostream>
 
 LocationViewModel::LocationViewModel(QObject *parent)
-  : QAbstractListModel(parent) {
+    : QAbstractListModel(parent) {
   int role = Qt::UserRole;
   dataNames.insert(role++, "uid");
   dataNames.insert(role++, "name");
@@ -37,12 +38,13 @@ void LocationViewModel::appendDirectory(QVariant qmlVar) {
   QVariantMap map = qmlVar.toMap();
   auto rawPath = map["path"].toString();
   // FolderDialog.selectedFolder returns a file:// URL — convert to local path
-  auto newPath = QUrl(rawPath).isLocalFile() ? QUrl(rawPath).toLocalFile() : rawPath;
+  auto newPath =
+      QUrl(rawPath).isLocalFile() ? QUrl(rawPath).toLocalFile() : rawPath;
   std::cerr << "value: " << newPath.toStdString() << std::endl;
 
   std::filesystem::path stdPath = newPath.toStdString();
   auto locSvc = proxima::LocationService();
-  pulsar::PSLocationModel model;
+  proxima::PSLocationModel model;
   model.URN = quark::calcMd5(newPath.toStdString(), true);
   model.Name = stdPath.filename().string();
   model.Path = newPath.toStdString();
@@ -70,7 +72,7 @@ void LocationViewModel::loadData() {
   beginResetModel();
   dataList.clear();
 
-  for (auto &model: selectData) {
+  for (auto &model : selectData) {
     auto dataPtr = FileViewData();
 
     QString uid = QString::fromStdString(model.URN);

@@ -3,29 +3,28 @@
 #include <QVector>
 #include <optional>
 
-#include "pulsar/business/models/articles/location.h"
+#include "proxima/models/location.h"
 #include "quark/infra/result/result.h"
 
 #include <expected>
 
 namespace proxima {
-    class LocationService {
-    public:
-        LocationService();
+class LocationService {
+public:
+  LocationService();
 
-        [[nodiscard]] std::optional<pulsar::PSLocationModel> FindLocation(
-            const QString &uid) const;
+  [[nodiscard]] std::optional<proxima::PSLocationModel>
+  FindLocation(const QString &uid) const;
 
-        [[nodiscard]] std::expected<QVector<pulsar::PSLocationModel>, quark::MTCode>
-        SelectLocations() const;
+  [[nodiscard]] std::expected<QVector<proxima::PSLocationModel>, quark::MTCode>
+  SelectLocations() const;
 
-        void InsertOrUpdateLocation(
-            const QVector<pulsar::PSLocationModel> &libraryList);
+  void
+  InsertOrUpdateLocation(const QVector<proxima::PSLocationModel> &libraryList);
 
-        void InsertOrUpdateLocation(
-            const pulsar::PSLocationModel &libraryModel);
+  void InsertOrUpdateLocation(const proxima::PSLocationModel &libraryModel);
 
-    private:
-        std::string dbPath;
-    };
-}
+private:
+  std::string dbPath;
+};
+} // namespace proxima
