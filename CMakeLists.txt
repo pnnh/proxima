@@ -272,7 +272,7 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
             module.modulemap)
     list(APPEND PROXIMA_SOURCES ${DARWIN_SOURCES})
 
-    add_library(${MAC_LIB_NAME} ${KEPLER_SOURCES} macos/module.modulemap)
+    add_library(${MAC_LIB_NAME} SHARED ${KEPLER_SOURCES} macos/module.modulemap)
 
     # 查找并引用日志库
     find_package(spdlog CONFIG REQUIRED)
@@ -294,6 +294,10 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     # 查找并引用yaml-cpp解析库
     find_package(yaml-cpp CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE yaml-cpp::yaml-cpp)
+
+    # 查找并引用lunasvg库（SVG缩略图生成）
+    find_package(lunasvg CONFIG REQUIRED)
+    target_link_libraries(${MAC_LIB_NAME} PRIVATE lunasvg::lunasvg)
 
 endif ()
 #======================windows config=============================#

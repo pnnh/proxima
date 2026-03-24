@@ -22,7 +22,7 @@ enum RightPanelState {
 
 let imageExtensions: Set<String> = [
     "jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif",
-    "heic", "heif", "webp", "ico"
+    "heic", "heif", "webp", "ico", "svg"
 ]
 
 let textExtensions: Set<String> = [

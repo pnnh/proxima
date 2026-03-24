@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		45CCCE220F4FF4D7D92D3115 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */; };
 		463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 463412FE2CDB0F0600EE94E8 /* Logging */; };
-		4673A5352D1AC492001BF929 /* libMTKepler.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 4673A5342D1AC492001BF929 /* libMTKepler.a */; };
+		4673A5352D1AC492001BF929 /* libMTKepler.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 4673A52C2D1ABADB001BF929 /* libMTKepler.dylib */; };
 		46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EE3C16254B142000EC17BB /* KeplerApp.swift */; };
 		46EE3C1B254B142200EC17BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1A254B142200EC17BB /* Assets.xcassets */; };
 		46EE3C1E254B142200EC17BB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1D254B142200EC17BB /* Preview Assets.xcassets */; };
@@ -48,7 +48,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4673A5352D1AC492001BF929 /* libMTKepler.a in Frameworks */,
+				4673A5352D1AC492001BF929 /* libMTKepler.dylib in Frameworks */,
 				463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -406,11 +406,7 @@
 					/usr/lib/swift,
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-lspdlog",
-					"-lfmt",
-				);
+				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_LIBTOOLFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = xyz.huable.kepler;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -459,11 +455,7 @@
 					/usr/lib/swift,
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-lspdlog",
-					"-lfmt",
-				);
+				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_LIBTOOLFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = xyz.huable.kepler;
 				PRODUCT_NAME = "$(TARGET_NAME)";

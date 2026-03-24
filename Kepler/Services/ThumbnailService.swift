@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import ImageIO
+import MTKepler
 import UniformTypeIdentifiers
 
 // MARK: - Notification
@@ -134,20 +135,26 @@ final class ThumbnailService: @unchecked Sendable {
         return cacheDir.appendingPathComponent(hex + ".png")
     }
 
-    /// Loads from disk cache if present, otherwise generates via ImageIO and persists.
+    /// Loads from disk cache if present, otherwise generates via ImageIO (raster)
+    /// or the C++ lunasvg bridge (SVG) and persists the result.
     private func generateThumbnail(for url: URL) -> NSImage? {
         let diskURL = diskCacheURL(for: url)
 
         // ── 1. Disk cache hit (attempt load directly; skip redundant fileExists syscall) ──
         if let img = NSImage(contentsOf: diskURL) { return img }
 
-        // ── 2. Generate via ImageIO (thread-safe, decodes only thumbnail data) ───────────
+        // ── 2. Branch: SVG uses the C++ lunasvg bridge; everything else uses ImageIO ─────
+        if url.pathExtension.lowercased() == "svg" {
+            return generateSvgThumbnail(source: url, cacheURL: diskURL)
+        }
+
+        // ── 3. Raster images: ImageIO (thread-safe, decodes only thumbnail data) ─────────
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         guard let cgThumb = CGImageSourceCreateThumbnailAtIndex(
             source, 0, ThumbnailService.thumbnailOptions as CFDictionary
         ) else { return nil }
 
-        // ── 3. Persist PNG to disk cache ─────────────────────────────────────────────────
+        // ── 4. Persist PNG to disk cache ─────────────────────────────────────────────────
         if let dest = CGImageDestinationCreateWithURL(
             diskURL as CFURL, UTType.png.identifier as CFString, 1, nil)
         {
@@ -156,5 +163,16 @@ final class ThumbnailService: @unchecked Sendable {
         }
 
         return NSImage(cgImage: cgThumb, size: .zero)
+    }
+
+    /// Generate a PNG thumbnail for an SVG file via the C++ lunasvg bridge.
+    /// The C++ function writes the PNG directly to `cacheURL`.
+    private func generateSvgThumbnail(source url: URL, cacheURL: URL) -> NSImage? {
+        let result = kepler.SvgConverter.RenderSvgToPng(
+            std.string(url.path),
+            std.string(cacheURL.path)
+        )
+        guard result == 0 else { return nil }
+        return NSImage(contentsOf: cacheURL)
     }
 }

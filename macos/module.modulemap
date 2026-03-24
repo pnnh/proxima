@@ -1,5 +1,6 @@
 module MTKepler {
 	header "logger/logger.h"
+	header "svgutil/svgutil.h"
 
     export *
 }
