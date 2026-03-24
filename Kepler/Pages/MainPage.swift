@@ -213,6 +213,13 @@ struct PSMainPage: View {
             if a.isDirectory != b.isDirectory { return a.isDirectory }
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
         }
+
+        // Batch-enqueue thumbnail generation for every image file in this directory.
+        // The service skips files that are already cached or in-flight.
+        let imageURLs = fileItems
+            .filter { !$0.isDirectory && imageExtensions.contains($0.url.pathExtension.lowercased()) }
+            .map(\.url)
+        ThumbnailService.shared.enqueue(contentsOf: imageURLs)
     }
 }
 
@@ -383,12 +390,23 @@ struct FileItemView: View {
         VStack(spacing: 6) {
             ZStack {
                 if let thumb = thumbnail {
+                    // Cached thumbnail ready
                     Image(nsImage: thumb)
                         .resizable()
                         .scaledToFill()
                         .frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 4))
+                } else if isImage {
+                    // Image file but thumbnail not yet generated — show spinner
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color.secondary.opacity(0.08))
+                        ProgressView()
+                            .scaleEffect(0.6)
+                    }
+                    .frame(width: 56, height: 56)
                 } else {
+                    // Non-image file: use system icon
                     Image(nsImage: item.icon)
                         .resizable()
                         .scaledToFit()
@@ -414,11 +432,17 @@ struct FileItemView: View {
                 onOpenFile(item.url)
             }
         }
-        .task {
-            guard isImage, thumbnail == nil else { return }
-            thumbnail = await Task.detached(priority: .background) {
-                NSImage(contentsOf: item.url)
-            }.value
+        // On appear: hit the in-memory cache immediately (covers revisiting a directory)
+        .onAppear {
+            guard isImage else { return }
+            thumbnail = ThumbnailService.shared.thumbnail(for: item.url)
+        }
+        // Receive precise per-URL notification posted by ThumbnailService
+        .onReceive(
+            NotificationCenter.default.publisher(for: .thumbnailReady)
+                .filter { ($0.userInfo?[ThumbnailService.userInfoURLKey] as? URL) == item.url }
+        ) { _ in
+            thumbnail = ThumbnailService.shared.thumbnail(for: item.url)
         }
     }
 }
