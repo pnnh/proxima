@@ -1,7 +1,7 @@
 {
   "name": "quark",
   "version": "0.2.2",
-  "port-version": 4,
+  "port-version": 7,
   "description": "A simple C++ library.",
   "homepage": "https://github.com/pnnh/quark",
   "license": "AGPL-3.0-or-later",
@@ -32,5 +32,13 @@
     "sqlite3",
     "yaml-cpp",
     "zlib"
-  ]
+  ],
+  "features": {
+    "tests": {
+      "description": "Build and register unit tests (using CTest)",
+      "dependencies": [
+        "gtest"
+      ]
+    }
+  }
 }

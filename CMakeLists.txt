@@ -77,13 +77,8 @@ qt_standard_project_setup()
 file(GLOB_RECURSE PROXIMA_SOURCES
         proxima/main.cpp
         proxima/services/*.cpp
-        proxima/tests/*.cpp
-        quark/tests/*.c
-        quark/tests/*.cpp
-        quark/business/*.cpp
-        quark/core/*.cpp
-        quark/infra/*.cpp
-        quark/services/*.cpp)
+        proxima/models/*.cpp
+        proxima/tests/*.cpp)
 
 qt_add_executable(${PROXIMA_APP_NAME} MACOSX_BUNDLE WIN32 MANUAL_FINALIZATION)
 target_sources(${PROXIMA_APP_NAME} PUBLIC ${PROXIMA_SOURCES})
