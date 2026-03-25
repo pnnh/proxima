@@ -2,6 +2,18 @@ import AppKit
 import SwiftData
 import SwiftUI
 
+// Pure SwiftUI spinner — avoids NSProgressIndicator's Auto Layout constraint warnings
+private struct SpinnerView: View {
+    @State private var angle: Double = 0
+    var body: some View {
+        Circle()
+            .trim(from: 0.15, to: 1)
+            .stroke(Color.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            .rotationEffect(.degrees(angle))
+            .onAppear { withAnimation(.linear(duration: 0.8).repeatForever(autoreverses: false)) { angle = 360 } }
+    }
+}
+
 // MARK: - Models
 
 struct FileItem: Identifiable {
@@ -401,8 +413,8 @@ struct FileItemView: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 4)
                             .fill(Color.secondary.opacity(0.08))
-                        ProgressView()
-                            .scaleEffect(0.6)
+                        SpinnerView()
+                            .frame(width: 18, height: 18)
                     }
                     .frame(width: 56, height: 56)
                 } else {
