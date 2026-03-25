@@ -126,7 +126,7 @@
 				46EE3C0F254B142000EC17BB /* Sources */,
 				46EE3C10254B142000EC17BB /* Frameworks */,
 				46EE3C11254B142000EC17BB /* Resources */,
-				4673A5A02D200000001BF929 /* Sign libMTKepler.dylib */,
+				4673A5A02D200000001BF929 /* Embed libMTKepler.dylib */,
 			);
 			buildRules = (
 			);
@@ -200,6 +200,27 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		07D1863C4541D09A46A42294 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Kepler-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "";
+			showEnvVarsInLog = 0;
+		};
 		4673A5A02D200000001BF929 /* Embed libMTKepler.dylib */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -220,27 +241,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "#!/bin/sh\nset -e\n\nDYLIB_SRC=\"${SRCROOT}/build/macos/${CONFIGURATION}/libMTKepler.dylib\"\nFRAMEWORKS_DIR=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\n\nif [ ! -f \"$DYLIB_SRC\" ]; then\n    echo \"warning: libMTKepler.dylib not found at $DYLIB_SRC — build Proxima.xcodeproj first\"\n    exit 0\nfi\n\nmkdir -p \"$FRAMEWORKS_DIR\"\ncp -f \"$DYLIB_SRC\" \"$FRAMEWORKS_DIR/libMTKepler.dylib\"\ncodesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"$FRAMEWORKS_DIR/libMTKepler.dylib\"\necho \"Embedded and signed libMTKepler.dylib → $FRAMEWORKS_DIR\"\n";
-			showEnvVarsInLog = 0;
-		};
-		07D1863C4541D09A46A42294 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Kepler-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -407,6 +407,7 @@
 				DEVELOPMENT_TEAM = RMKRN6ST3U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = c17;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
@@ -429,7 +430,6 @@
 					"\"$(SRCROOT)/build/macos/Debug\"",
 					/usr/lib/swift,
 				);
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_LIBTOOLFLAGS = "";
@@ -458,6 +458,7 @@
 				DEVELOPMENT_TEAM = RMKRN6ST3U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = c17;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
@@ -480,7 +481,6 @@
 					"\"$(SRCROOT)/build/macos/Debug\"",
 					/usr/lib/swift,
 				);
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_LIBTOOLFLAGS = "";

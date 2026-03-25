@@ -58,14 +58,27 @@ struct PSMainPage: View {
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var router: Router
 
-    @State private var rootDirectory: URL? = nil
+    /// All saved folders loaded from SQLite, sorted by addition time.
+    @Query(sort: \SavedFolder.addedAt) private var savedFolders: [SavedFolder]
+
     @State private var currentDirectory: URL? = nil
     @State private var fileItems: [FileItem] = []
     @State private var panelState: RightPanelState = .directory
 
+    /// The PersistentIdentifier of the folder currently shown in the sidebar.
+    @State private var selectedFolderID: PersistentIdentifier? = nil
+
     // Browser-style navigation history
     @State private var history: [URL] = []
     @State private var historyIndex: Int = -1
+
+    /// The security-scoped root URL we are currently accessing.
+    /// Must be stopped when switching roots or the app quits.
+    @State private var accessedRootURL: URL? = nil
+
+    /// Path of a newly inserted folder waiting for @Query to refresh
+    /// so we can assign its PersistentIdentifier to selectedFolderID.
+    @State private var pendingSelectPath: String? = nil
 
     private var canGoBack: Bool    { historyIndex > 0 }
     private var canGoForward: Bool { historyIndex < history.count - 1 }
@@ -84,7 +97,6 @@ struct PSMainPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Full-width top toolbar
             TopToolbarView(
                 panelState: panelState,
                 canGoBack: canGoBack,
@@ -98,8 +110,13 @@ struct PSMainPage: View {
 
             if case .directory = panelState {
                 HSplitView {
-                    SidebarView(onOpenFolder: openFolder, rootDirectory: rootDirectory)
-                        .frame(minWidth: 200, idealWidth: 220, maxWidth: 280)
+                    SidebarView(
+                        onOpenFolder: openFolder,
+                        savedFolders: savedFolders,
+                        selectedFolderID: selectedFolderID,
+                        onSelectFolder: navigateToSavedFolder
+                    )
+                    .frame(minWidth: 200, idealWidth: 220, maxWidth: 280)
 
                     ContentAreaView(
                         fileItems: fileItems,
@@ -118,6 +135,16 @@ struct PSMainPage: View {
             StatusBarView(currentPath: statusPath)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Release security-scoped access when the view goes away
+        .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
+        // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
+        .onChange(of: savedFolders) { _, folders in
+            if let path = pendingSelectPath,
+               let match = folders.first(where: { $0.path == path }) {
+                selectedFolderID = match.id
+                pendingSelectPath = nil
+            }
+        }
     }
 
     @ViewBuilder
@@ -137,32 +164,111 @@ struct PSMainPage: View {
         }
     }
 
-    // MARK: Actions
+    // MARK: - Actions
 
+    /// Opens a system folder picker, saves a security-scoped bookmark to SQLite,
+    /// and navigates into the chosen directory.
     private func openFolder() {
         let panel = NSOpenPanel()
         panel.allowsMultipleSelection = false
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.showsHiddenFiles = false
+        panel.canChooseDirectories   = true
+        panel.canChooseFiles         = false
+        panel.showsHiddenFiles       = false
         panel.message = "请选择一个文件夹"
-        panel.prompt = "打开"
+        panel.prompt  = "打开"
 
-        if panel.runModal() == .OK, let url = panel.url {
-            rootDirectory = url
-            navigateInto(url)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        // Create a security-scoped bookmark for persistence across restarts.
+        guard let bookmarkData = try? url.bookmarkData(
+            options: .withSecurityScope,
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        ) else { return }
+
+        // Insert only if not already stored (deduplicate by path).
+        if let existing = savedFolders.first(where: { $0.path == url.path }) {
+            // Already in the list — just update bookmark data in case it changed.
+            existing.bookmarkData = bookmarkData
+            selectedFolderID = existing.id
+        } else {
+            let folder = SavedFolder(
+                displayName: url.lastPathComponent,
+                path: url.path,
+                bookmarkData: bookmarkData
+            )
+            modelContext.insert(folder)
+            // SwiftData refreshes @Query asynchronously; sync the selection via
+            // .onChange(of: savedFolders) below.
+            pendingSelectPath = url.path
+        }
+
+        // The URL obtained from NSOpenPanel is already accessible this session.
+        switchRootAccess(to: url, stopPrevious: true)
+        navigateInto(url)
+    }
+
+    /// Resolves a saved bookmark and navigates into that directory.
+    /// Handles stale bookmarks (file moved/renamed) by renewing them.
+    private func navigateToSavedFolder(_ folder: SavedFolder) {
+        var isStale = false
+        guard let resolved = try? URL(
+            resolvingBookmarkData: folder.bookmarkData,
+            options: .withSecurityScope,
+            relativeTo: nil,
+            bookmarkDataIsStale: &isStale
+        ) else {
+            // Bookmark is unresolvable — notify the user or remove the entry.
+            showBookmarkError(for: folder)
+            return
+        }
+
+        // Renew a stale bookmark so future launches keep working.
+        if isStale {
+            if let renewed = try? resolved.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            ) {
+                folder.bookmarkData = renewed
+                folder.path         = resolved.path
+                folder.displayName  = resolved.lastPathComponent
+            }
+        }
+
+        selectedFolderID = folder.id
+        switchRootAccess(to: resolved, stopPrevious: true)
+        navigateInto(resolved)
+    }
+
+    /// Starts accessing `newURL` as a security-scoped resource and, optionally,
+    /// stops access for the previously accessed root.
+    private func switchRootAccess(to newURL: URL, stopPrevious: Bool) {
+        if stopPrevious { accessedRootURL?.stopAccessingSecurityScopedResource() }
+        newURL.startAccessingSecurityScopedResource()
+        accessedRootURL = newURL
+    }
+
+    private func showBookmarkError(for folder: SavedFolder) {
+        let alert = NSAlert()
+        alert.messageText     = "无法访问 \"\(folder.displayName)\""
+        alert.informativeText = "书签已失效，可能是因为文件夹被移动或删除。请重新添加该目录。"
+        alert.alertStyle      = .warning
+        alert.addButton(withTitle: "移除")
+        alert.addButton(withTitle: "取消")
+        if alert.runModal() == .alertFirstButtonReturn {
+            modelContext.delete(folder)
         }
     }
 
     private func navigateInto(_ url: URL) {
-        // Truncate any forward history when navigating to a new location
         if historyIndex < history.count - 1 {
             history = Array(history.prefix(historyIndex + 1))
         }
         history.append(url)
-        historyIndex = history.count - 1
+        historyIndex    = history.count - 1
         currentDirectory = url
-        panelState = .directory
+        panelState      = .directory
         loadFiles(from: url)
     }
 
@@ -226,8 +332,6 @@ struct PSMainPage: View {
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
         }
 
-        // Batch-enqueue thumbnail generation for every image file in this directory.
-        // The service skips files that are already cached or in-flight.
         let imageURLs = fileItems
             .filter { !$0.isDirectory && imageExtensions.contains($0.url.pathExtension.lowercased()) }
             .map(\.url)
@@ -299,10 +403,13 @@ struct ToolbarButton: View {
 
 struct SidebarView: View {
     let onOpenFolder: () -> Void
-    let rootDirectory: URL?
+    let savedFolders: [SavedFolder]
+    let selectedFolderID: PersistentIdentifier?
+    let onSelectFolder: (SavedFolder) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // ── Add folder button ─────────────────────────────────
             Button(action: onOpenFolder) {
                 Label("打开文件夹", systemImage: "folder.badge.plus")
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -315,31 +422,71 @@ struct SidebarView: View {
             .padding(.horizontal, 10)
             .padding(.top, 12)
 
-            Divider().padding(.vertical, 10)
+            // ── Saved locations list ──────────────────────────────
+            if !savedFolders.isEmpty {
+                Divider().padding(.vertical, 8)
 
-            if let dir = rootDirectory {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("根目录")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 12)
+                Text("位置")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 2)
 
-                    HStack(spacing: 6) {
-                        Image(systemName: "folder.fill")
-                            .foregroundStyle(.yellow)
-                        Text(dir.lastPathComponent)
-                            .font(.caption)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(spacing: 1) {
+                        ForEach(savedFolders) { folder in
+                            SidebarFolderRow(
+                                folder: folder,
+                                isSelected: folder.id == selectedFolderID
+                            ) {
+                                onSelectFolder(folder)
+                            }
+                        }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 8)
                 }
             }
 
             Spacer()
         }
         .background(Color(NSColor.controlBackgroundColor))
+    }
+}
+
+// MARK: - Sidebar Folder Row
+
+struct SidebarFolderRow: View {
+    let folder: SavedFolder
+    let isSelected: Bool
+    let onTap: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "folder.fill")
+                .foregroundStyle(.yellow)
+                .font(.system(size: 13))
+            Text(folder.displayName)
+                .font(.system(size: 12))
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(
+            RoundedRectangle(cornerRadius: 5)
+                .fill(
+                    isSelected
+                        ? Color.accentColor.opacity(0.18)
+                        : (isHovered ? Color.secondary.opacity(0.08) : Color.clear)
+                )
+        )
+        .onHover { isHovered = $0 }
+        .onTapGesture { onTap() }
     }
 }
 

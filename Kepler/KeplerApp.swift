@@ -13,7 +13,8 @@ struct KeplerApp: App {
     @ObservedObject var router = Router()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self
+            Item.self,
+            SavedFolder.self
         ])
         let modelConfiguration = ModelConfiguration(
             schema: schema,
