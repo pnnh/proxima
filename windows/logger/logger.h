@@ -1,12 +1,11 @@
 #pragma once
 
 #include <string>
+#include "windows/gliese.h"
 
-namespace gliese
-{
-    class Logger
-    {
+namespace gliese {
+    class GEAPI Logger {
     public:
-        static void LogInfo(const std::string& message);
+        static void LogInfo(const std::string &message);
     };
 }

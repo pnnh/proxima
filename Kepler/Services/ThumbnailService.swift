@@ -168,7 +168,7 @@ final class ThumbnailService: @unchecked Sendable {
     /// Generate a PNG thumbnail for an SVG file via the C++ lunasvg bridge.
     /// The C++ function writes the PNG directly to `cacheURL`.
     private func generateSvgThumbnail(source url: URL, cacheURL: URL) -> NSImage? {
-        let result = kepler.SvgConverter.RenderSvgToPng(
+        let result = kepler.KPSvgConverter.RenderSvgToPng(
             std.string(url.path),
             std.string(cacheURL.path)
         )

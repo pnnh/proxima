@@ -23,9 +23,17 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 # 启用测试
 enable_testing()
 
+# 添加包含和链接目录
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 include_directories(${PROJECT_BINARY_DIR})
 link_directories(${PROJECT_BINARY_DIR})
+
+# 隐藏默认符号
+set_target_properties(${WIN_LIB_NAME} PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN ON
+    C_VISIBILITY_PRESET hidden
+)
 
 if (APPLE)
     set(CMAKE_MACOSX_RPATH 1)
@@ -274,6 +282,20 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
 
     add_library(${MAC_LIB_NAME} SHARED ${KEPLER_SOURCES} macos/module.modulemap)
 
+    generate_export_header(${MAC_LIB_NAME}
+            BASE_NAME MTKepler           # 决定生成的宏前缀
+            EXPORT_FILE_NAME          # 指定输出路径
+            "${CMAKE_CURRENT_SOURCE_DIR}/macos/kepler.h"
+            EXPORT_MACRO_NAME KPAPI
+    )
+
+    # 让使用方能找到生成的头文件
+    target_include_directories(${MAC_LIB_NAME}
+            PUBLIC
+            "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"
+            "$<INSTALL_INTERFACE:include>"
+    )
+
     # 查找并引用日志库
     find_package(spdlog CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE spdlog::spdlog)
@@ -315,7 +337,7 @@ if (WIN32)
     generate_export_header(${WIN_LIB_NAME}
             BASE_NAME MTGliese           # 决定生成的宏前缀
             EXPORT_FILE_NAME          # 指定输出路径
-            "${CMAKE_CURRENT_BINARY_DIR}/gliese/gliese.h"
+            "${CMAKE_CURRENT_SOURCE_DIR}/windows/gliese.h"
             EXPORT_MACRO_NAME GEAPI
     )
 

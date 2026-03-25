@@ -70,7 +70,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 尝试调用C++侧的日志打印
-        MTKepler.kepler.Logger.LogInfo("Call From Swift")
+        MTKepler.kepler.KPLogger.LogInfo("Call From Swift")
 
         // 尝试调用SPM里的Swift-log来打印日志
         let logger = Logger(label: "xyz.huable.kepler.main")
