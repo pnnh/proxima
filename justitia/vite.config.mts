@@ -43,15 +43,15 @@ export default defineConfig((configEnv) => {
         },
         plugins: [
             react(),
-            viteStaticCopy({
-                targets: [
-                    {
-                        src: 'dist/index.html',
-                        dest: '.',
-                        rename: '404.html'
-                    }
-                ]
-            }),
+            // viteStaticCopy({
+            //     targets: [
+            //         {
+            //             src: 'dist/index.html',
+            //             dest: '.',
+            //             rename: '404.html'
+            //         }
+            //     ]
+            // }),
             // VitePWA({
             //     registerType: 'autoUpdate',
             //     strategies: 'injectManifest',
@@ -63,7 +63,6 @@ export default defineConfig((configEnv) => {
             // })
         ],
         resolve: {
-            preserveSymlinks: true,
             alias: [{
                 find: "@",
                 replacement: path.resolve(__dirname, "./src")
@@ -80,7 +79,7 @@ export default defineConfig((configEnv) => {
         },
         clearScreen: false,
         optimizeDeps: {
-            exclude: ['@sqlite.org/sqlite-wasm'],
+           // exclude: ['@sqlite.org/sqlite-wasm'],
         },
     } as UserConfig;
 });

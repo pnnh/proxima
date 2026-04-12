@@ -8,7 +8,7 @@ import {useParams, useSearchParams} from "react-router";
 import {defaultLanguage, getTargetLang, isSupportedLanguage} from "@/locales/language";
 import {NotFoundPage} from "@/pages/notFound";
 
-export function JAImagesPage() {
+export function JAFilesPage() {
     let {lang} = useParams();
     if (!lang) {
         lang = getTargetLang(navigator.language, defaultLanguage)

@@ -1,0 +1,22 @@
+{
+  "name": "PROXIMA",
+  "dockerComposeFile": [
+    "./docker-compose.yml"
+  ],
+  "service": "proxima",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "ls -al",
+  "updateRemoteUserUID": true,
+  "customizations": {
+    "vscode": {
+      "extensions": [
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "features": {
+  }
+}

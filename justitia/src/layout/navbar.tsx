@@ -22,13 +22,10 @@ export function ContentPublicNavbar({lang}: { lang: string }) {
         <div className={navStyles.toolContainer}>
             <a className={navStyles.toolLink} style={isLinkActive('home') ? {color: 'var(--primary-color)'} : {}}
                href={`/${lang}`}>
-                {transTodo(lang, "文件")}</a>
-            <a className={navStyles.toolLink} style={isLinkActive('libraries') ? {color: 'var(--primary-color)'} : {}}
-               href={`/${lang}/libraries`}>
-                {transTodo(lang, "库")}</a>
+                {transTodo(lang, "目录")}</a>
             <a className={navStyles.toolLink} style={isLinkActive('images') ? {color: 'var(--primary-color)'} : {}}
                href={`/${lang}/images`}>
-                {transTodo(lang, "图片")}</a>
+                {transTodo(lang, "文件")}</a>
         </div>
         <div className={styles.rightNav}>
             <ThemeSwitch lang={lang}/>

@@ -3,11 +3,10 @@ import {createRoot} from 'react-dom/client'
 import {createBrowserRouter, RouterProvider} from "react-router";
 import {NotFoundPage} from "@/pages/notFound";
 import JAHomePage from "@/pages/home/home";
-import {JAImagesPage} from "@/pages/images/page";
+import {JAFilesPage} from "@/pages/files/page";
 
 import $ from 'jquery';
 import {langEnUS} from "@/locales/language";
-import JALibrariesPage from "@/pages/libraries/page";
 
 function setupPWA(lang: string) {
     const manifestLink = document.getElementById('manifest-link') as HTMLLinkElement | null;
@@ -155,20 +154,12 @@ let router = createBrowserRouter([
         Component: JAHomePage,
     },
     {
-        path: '/libraries',
-        Component: JALibrariesPage,
+        path: '/files',
+        Component: JAFilesPage,
     },
     {
-        path: '/:lang/libraries',
-        Component: JALibrariesPage,
-    },
-    {
-        path: '/images',
-        Component: JAImagesPage,
-    },
-    {
-        path: '/:lang/images',
-        Component: JAImagesPage,
+        path: '/:lang/files',
+        Component: JAFilesPage,
     },
     {
         path: '*',

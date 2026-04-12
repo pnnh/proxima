@@ -6,7 +6,6 @@
 
 @import 'tailwindcss';
 
-@plugin "daisyui";
 
 /*配色方案参考MUI组件，分别是MUI组件的亮色和暗色主题颜色*/
 
