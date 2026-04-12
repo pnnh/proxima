@@ -15,10 +15,10 @@
   .templateBody {
     scrollbar-width: thin;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: hidden;
 
     .bodyContainer {
-      height: calc(100vh - 2.5rem - 1rem);
+      height: calc(100vh - 2.5rem);
       width: 100vw;
       display: flex;
       flex-direction: row;

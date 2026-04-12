@@ -1,6 +1,9 @@
 import {set} from 'idb-keyval';
 import {IDirectoryEntry} from "@/services/service";
 import {clientConsoleSelectDirectories} from "@/services/directory";
+import { precacheAndRoute } from 'workbox-precaching';
+// @ts-ignore
+precacheAndRoute(self.__WB_MANIFEST || []);
 
 self.addEventListener('install', event => {
     console.log('Service worker install', event);

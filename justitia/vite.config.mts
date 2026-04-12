@@ -2,6 +2,7 @@ import {defineConfig, loadEnv, UserConfig} from 'vite';
 import react from "@vitejs/plugin-react"
 import path from "path";
 import {viteStaticCopy} from "vite-plugin-static-copy";
+import {VitePWA} from "vite-plugin-pwa";
 
 const isProd = process.env.NODE_ENV === 'production'
 
@@ -22,7 +23,7 @@ export default defineConfig((configEnv) => {
             rollupOptions: {
                 input: {
                     index: path.resolve(__dirname, 'index.html'),
-                    worker: path.resolve(__dirname, 'src/services/worker.ts'),
+                    // worker: path.resolve(__dirname, 'src/worker.ts'),
                 },
                 output: {
                     entryFileNames: `[name].js`,
@@ -43,24 +44,26 @@ export default defineConfig((configEnv) => {
         },
         plugins: [
             react(),
-            // viteStaticCopy({
-            //     targets: [
-            //         {
-            //             src: 'dist/index.html',
-            //             dest: '.',
-            //             rename: '404.html'
-            //         }
-            //     ]
-            // }),
-            // VitePWA({
-            //     registerType: 'autoUpdate',
-            //     strategies: 'injectManifest',
-            //     srcDir: 'src/services',
-            //     filename: 'worker.ts',
-            //     devOptions: {
-            //         enabled: true
-            //     }
-            // })
+            viteStaticCopy({
+                targets: [
+                    {
+                        src: 'dist/index.html',
+                        dest: '.',
+                        rename: '404.html'
+                    }
+                ]
+            }),
+            VitePWA({
+                registerType: 'autoUpdate',
+                strategies: 'injectManifest',
+                srcDir: 'src',
+                filename: 'worker.ts',
+                devOptions: {
+                    enabled: true,
+                    type: 'module',
+                    navigateFallback: 'index.html',
+                },
+            })
         ],
         resolve: {
             alias: [{

@@ -3,7 +3,6 @@ import {createRoot} from 'react-dom/client'
 import {createBrowserRouter, RouterProvider} from "react-router";
 import {NotFoundPage} from "@/pages/notFound";
 import JAHomePage from "@/pages/home/home";
-import {JAFilesPage} from "@/pages/files/page";
 
 import $ from 'jquery';
 import {langEnUS} from "@/locales/language";
@@ -152,14 +151,6 @@ let router = createBrowserRouter([
     {
         path: '/:lang',
         Component: JAHomePage,
-    },
-    {
-        path: '/files',
-        Component: JAFilesPage,
-    },
-    {
-        path: '/:lang/files',
-        Component: JAFilesPage,
     },
     {
         path: '*',
