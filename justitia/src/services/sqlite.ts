@@ -1,70 +1,148 @@
-// 全局sqlite实例
+/**
+ * SQLite Web Worker — maintains an in-memory file index with FTS5 for search.
+ * In-memory mode is chosen deliberately: no OPFS/COOP-COEP headers needed, and
+ * the index is rebuilt incrementally as the user browses, so persistence is not critical.
+ */
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 
-let sqlite3;
-let poolUtil: any; // Or use the extended PoolUtil type above
+let db: any = null;
 
+const post = (data: object) => (self as any).postMessage(data);
+
+async function initDatabase(sqlite3: any) {
+    const database = new sqlite3.oo1.DB(':memory:', 'c');
+    database.exec(`
+        CREATE TABLE IF NOT EXISTS files (
+            id      INTEGER PRIMARY KEY AUTOINCREMENT,
+            dir_key TEXT    NOT NULL,
+            name    TEXT    NOT NULL,
+            path    TEXT    NOT NULL,
+            kind    TEXT    NOT NULL CHECK (kind IN ('file', 'directory')),
+            ext     TEXT    NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_files_dir ON files (dir_key);
+        CREATE INDEX IF NOT EXISTS idx_files_name ON files (name COLLATE NOCASE);
+
+        -- External-content FTS5 table (content stored in 'files', not here)
+        CREATE VIRTUAL TABLE IF NOT EXISTS files_fts USING fts5(
+            name,
+            path,
+            content='files',
+            content_rowid='id',
+            tokenize='unicode61 remove_diacritics 1'
+        );
+
+        -- Triggers keep FTS index in sync
+        CREATE TRIGGER IF NOT EXISTS files_ai AFTER INSERT ON files BEGIN
+            INSERT INTO files_fts(rowid, name, path) VALUES (new.id, new.name, new.path);
+        END;
+        CREATE TRIGGER IF NOT EXISTS files_ad AFTER DELETE ON files BEGIN
+            INSERT INTO files_fts(files_fts, rowid, name, path)
+            VALUES ('delete', old.id, old.name, old.path);
+        END;
+        CREATE TRIGGER IF NOT EXISTS files_au AFTER UPDATE ON files BEGIN
+            INSERT INTO files_fts(files_fts, rowid, name, path)
+            VALUES ('delete', old.id, old.name, old.path);
+            INSERT INTO files_fts(rowid, name, path) VALUES (new.id, new.name, new.path);
+        END;
+    `);
+    return database;
+}
 
 self.onmessage = async (event) => {
+    const {action, requestId, data} = event.data;
 
-    console.log('Received message', event.data);
-    const {action, data} = event.data;
-
+    // ── SQLITE_INIT ──────────────────────────────────────────────────────────
     if (action === 'SQLITE_INIT') {
-        console.log('Initialize SQLite request received.');
-        // Initialization logic for SQLite can be added here.
-        sqlite3 = await sqlite3InitModule({
-            print: console.log,
-            printErr: console.error,
-        });
-        // Check for OPFS support first
-        if (!('storage' in navigator) || !navigator.storage.getDirectory) {
-            throw new Error('Browser does not support OPFS');
+        try {
+            const sqlite3 = await sqlite3InitModule({print: () => {}, printErr: console.error});
+            db = await initDatabase(sqlite3);
+            post({action: 'SQLITE_READY', requestId, success: true, version: sqlite3.version.libVersion});
+        } catch (err) {
+            post({action: 'SQLITE_READY', requestId, success: false, error: String(err)});
         }
-        poolUtil = await sqlite3.installOpfsSAHPoolVfs({initialCapacity: 6, name: 'my-sahpool'});
-        if (!sqlite3.capi.sqlite3_vfs_find('my-sahpool')) {
-            throw new Error('SAH Pool VFS installation failed');
-        }
-        console.log('Pool capacity:', poolUtil.getCapacity());
-        console.log('Allocated files:', poolUtil.getFileNames());
-        const db = new poolUtil.OpfsSAHPoolDb('/myapp.db', 'c');
+        return;
+    }
 
-        // const db = new sqlite3.oo1.OpfsDb('/myapp.db', 'c');  // 'c' = create if not exists
-        db.exec('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)');
-        db.exec({
-            sql: 'INSERT INTO users (name) VALUES (?)',
-            bind: ['Alice'],  // Array of bind values; supports ? placeholders
-            //returnValue: 'rowsAffected'  // Optional: Returns number of affected rows (e.g., 1)
-        });
-        const affectedRows = db.changes();  // Returns number (e.g., 1 for single insert)
-        console.log('Changed rows:', affectedRows);
-        // const newId = db.lastID();          // Returns the auto-incremented ID (e.g., 1)
-        // console.log(`Inserted ${affectedRows} row(s) with ID: ${newId}`);  // e.g., "Inserted 1 row(s) with ID: 1"
+    // ── SQLITE_INDEX ─────────────────────────────────────────────────────────
+    if (action === 'SQLITE_INDEX') {
+        if (!db) {
+            post({action: 'SQLITE_INDEX_DONE', requestId, success: false, error: 'DB not ready'});
+            return;
+        }
+        const {dirKey, files} = data as {
+            dirKey: string;
+            files: {name: string; path: string; kind: string; ext: string}[];
+        };
+        try {
+            // Replace index for this dir_key atomically
+            db.exec('BEGIN');
+            db.exec({sql: 'DELETE FROM files WHERE dir_key = ?', bind: [dirKey]});
+            if (files.length > 0) {
+                const stmt = db.prepare(
+                    'INSERT INTO files (dir_key, name, path, kind, ext) VALUES (?, ?, ?, ?, ?)'
+                );
+                for (const f of files) {
+                    stmt.bind([dirKey, f.name, f.path, f.kind, f.ext]).stepReset();
+                }
+                stmt.finalize();
+            }
+            db.exec('COMMIT');
+            post({action: 'SQLITE_INDEX_DONE', requestId, success: true, count: files.length});
+        } catch (err) {
+            try { db.exec('ROLLBACK'); } catch { /* ignore */ }
+            post({action: 'SQLITE_INDEX_DONE', requestId, success: false, error: String(err)});
+        }
+        return;
+    }
+
+    // ── SQLITE_SEARCH ────────────────────────────────────────────────────────
+    if (action === 'SQLITE_SEARCH') {
+        if (!db) {
+            post({action: 'SQLITE_SEARCH_RESULT', requestId, success: true, results: []});
+            return;
+        }
+        const {query, limit = 50} = data as {query: string; limit?: number};
+        const q = query.trim();
+        if (!q) {
+            post({action: 'SQLITE_SEARCH_RESULT', requestId, success: true, results: []});
+            return;
+        }
         const rows: any[] = [];
-        const result = db.exec({
-            sql: 'SELECT * FROM users',
-            rowMode: 'object',  // 'array' for [id, name], 'object' for {id: 1, name: 'Alice'}
-            resultRows: rows,
-            returnValue: 'resultRows'  // Return the rows array instead of 'this'
-        });
-
-// Now 'result' is the rows array—traverse and print row by row
-        if (result.length === 0) {
-            console.log('No data in users table.');
-        } else {
-            console.log(`Found ${result.length} row(s):`);
-            // for (const row of result) {
-            //     console.log('Row:', row);  // e.g., { id: 1, name: 'Alice' }
-            //     // Or print specific columns: console.log(`ID: ${row.id}, Name: ${row.name}`);
-            // }
-        }
-
-        db.close();
-        if (event.source) {
-            event.source.postMessage({
-                type: 'SQLITE_READY',
-                data: {version: sqlite3.version.libVersion}
+        try {
+            // FTS5 prefix search — best for partial word / filename matching
+            db.exec({
+                sql: `SELECT f.id, f.dir_key, f.name, f.path, f.kind, f.ext
+                      FROM files_fts fts
+                      JOIN files f ON f.id = fts.rowid
+                      WHERE files_fts MATCH ?
+                      ORDER BY rank
+                      LIMIT ?`,
+                bind: [q + '*', limit],
+                rowMode: 'object',
+                resultRows: rows,
             });
+        } catch {
+            // Malformed FTS query (e.g. special chars) → fall back to LIKE
+            try {
+                db.exec({
+                    sql: `SELECT id, dir_key, name, path, kind, ext
+                          FROM files WHERE name LIKE ? LIMIT ?`,
+                    bind: [`%${q}%`, limit],
+                    rowMode: 'object',
+                    resultRows: rows,
+                });
+            } catch { /* ignore */ }
         }
+        post({action: 'SQLITE_SEARCH_RESULT', requestId, success: true, results: rows});
+        return;
+    }
+
+    // ── SQLITE_CLEAR ─────────────────────────────────────────────────────────
+    if (action === 'SQLITE_CLEAR') {
+        if (!db) return;
+        const {dirKey} = data as {dirKey: string};
+        db.exec({sql: 'DELETE FROM files WHERE dir_key = ?', bind: [dirKey]});
+        post({action: 'SQLITE_CLEAR_DONE', requestId, success: true});
     }
 };

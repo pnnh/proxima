@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {createBrowserRouter, RouterProvider} from "react-router";
 import {NotFoundPage} from "@/pages/notFound";
 import JAHomePage from "@/pages/home/home";
+import {searchService} from "@/services/search";
 
 import $ from 'jquery';
 import {langEnUS} from "@/locales/language";
@@ -116,16 +117,10 @@ async function setupJAMainWorker() {
 }
 
 function setupSqliteWorker() {
-    const worker = new Worker(new URL('./services/sqlite.ts', import.meta.url),
-        {type: 'module'});
-    worker.postMessage({action: 'SQLITE_INIT'});
-    worker.onmessage = (e) => {
-        if (e.data.success) {
-            console.log('DB ready:', e.data.isPersistent ? 'Persistent (OPFS)' : 'In-memory fallback');
-        } else {
-            console.error('Init failed:', e.data.error);
-        }
-    };
+    const worker = new Worker(new URL('./services/sqlite.ts', import.meta.url), {type: 'module'});
+    searchService.init(worker)
+        .then(() => console.log('SQLite search service ready (in-memory)'))
+        .catch(err => console.error('SQLite search service failed to start:', err));
 }
 
 $(async function () {

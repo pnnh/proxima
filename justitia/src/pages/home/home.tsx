@@ -9,6 +9,7 @@ import {DirectoryGrid, DirectoryList} from "@/pages/home/directory";
 import {ConsoleDirectoryFilterBar} from "@/pages/home/filter";
 import {
     clientEnumerateDirectory,
+    clientGetDirectoryEntry,
     clientLoadDirectoryEntries,
     clientRequestFilePermission,
     clientSaveDirectoryEntry,
@@ -16,6 +17,8 @@ import {
     IDirectoryEntry,
     IFSEntry,
 } from "@/services/service";
+import {searchService} from "@/services/search";
+import {getFileExt} from "@/utils/file";
 import HomeIcon from "@mui/icons-material/Home";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 
@@ -44,6 +47,15 @@ export default function JAHomePage() {
         try {
             const children = await clientEnumerateDirectory(entry.dirHandle);
             setFsEntries(children);
+            // Background index for search — never blocks the UI
+            const indexEntries = children.map(e => ({
+                name: e.name,
+                path: `${entry.key}/${e.name}`,
+                kind: e.kind,
+                ext: e.kind === 'file' ? getFileExt(e.name) : '',
+            }));
+            searchService.indexFiles(entry.key, indexEntries)
+                .catch(err => console.warn('File indexing failed:', err));
         } catch (err) {
             console.error('枚举目录内容失败', err);
         } finally {
@@ -159,6 +171,25 @@ export default function JAHomePage() {
         }
     }, [currentDirEntry, loadDirContents]);
 
+    // Navigate to a directory by its IDB key — called from search result clicks
+    const handleNavigateToDir = useCallback(async (dirKey: string) => {
+        try {
+            const dirEntry = await clientGetDirectoryEntry(dirKey);
+            setBackHistory([]);
+            setPathStack([dirEntry]);
+            setPermissionState('checking');
+            const hasPermission = await clientVerifyFilePermission(dirEntry);
+            if (hasPermission) {
+                setPermissionState('granted');
+                await loadDirContents(dirEntry);
+            } else {
+                setPermissionState('denied');
+            }
+        } catch (err) {
+            console.error('Search result navigation failed:', err);
+        }
+    }, [loadDirContents]);
+
     if (!isSupportedLanguage(lang) && rawLang !== undefined) {
         return <NotFoundPage/>;
     }
@@ -176,6 +207,7 @@ export default function JAHomePage() {
                     onGoBack={handleBack}
                     onGoUp={handleGoUp}
                     onDirectoryOpened={handleDirectoryOpened}
+                    onNavigateToDir={handleNavigateToDir}
                 />
             </div>
 
