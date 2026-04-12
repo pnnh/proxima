@@ -3,6 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {createBrowserRouter, RouterProvider} from "react-router";
 import {NotFoundPage} from "@/pages/notFound";
 import JAHomePage from "@/pages/home/home";
+import JAFilePreviewPage from "@/pages/preview/preview";
+import JASearchPage from "@/pages/search/search";
 import {searchService} from "@/services/search";
 
 import $ from 'jquery';
@@ -142,6 +144,22 @@ let router = createBrowserRouter([
     {
         path: "/",
         Component: JAHomePage,
+    },
+    {
+        path: '/preview',
+        Component: JAFilePreviewPage,
+    },
+    {
+        path: '/:lang/preview',
+        Component: JAFilePreviewPage,
+    },
+    {
+        path: '/search',
+        Component: JASearchPage,
+    },
+    {
+        path: '/:lang/search',
+        Component: JASearchPage,
     },
     {
         path: '/:lang',

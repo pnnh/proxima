@@ -9,13 +9,14 @@ import {css} from "@/gen/styled/css";
 import Button from "@mui/material/Button";
 import {NoData} from "@/components/empty";
 
-export function DirectoryGrid({fsEntries, currentDirEntry, permissionState, loading, onEnterDir, onGrantPermission}: {
+export function DirectoryGrid({fsEntries, currentDirEntry, permissionState, loading, onEnterDir, onGrantPermission, onOpenFile}: {
     fsEntries: IFSEntry[] | undefined,
     currentDirEntry: IDirectoryEntry | null,
     permissionState: 'idle' | 'checking' | 'granted' | 'denied',
     loading: boolean,
     onEnterDir: (subdir: IFSEntry) => void,
     onGrantPermission: () => void,
+    onOpenFile?: (entry: IFSEntry) => void,
 }) {
     if (permissionState === 'idle' || !currentDirEntry) {
         return <div className={gridStyles.center}>
@@ -43,14 +44,15 @@ export function DirectoryGrid({fsEntries, currentDirEntry, permissionState, load
 
     return <div className={gridStyles.grid}>
         {fsEntries.map((entry, index) => (
-            <FSEntryCard key={index} entry={entry} onEnterDir={onEnterDir}/>
+            <FSEntryCard key={index} entry={entry} onEnterDir={onEnterDir} onOpenFile={onOpenFile}/>
         ))}
     </div>;
 }
 
-function FSEntryCard({entry, onEnterDir}: {
+function FSEntryCard({entry, onEnterDir, onOpenFile}: {
     entry: IFSEntry,
     onEnterDir: (entry: IFSEntry) => void,
+    onOpenFile?: (entry: IFSEntry) => void,
 }) {
     const [previewUrl, setPreviewUrl] = useState('');
 
@@ -75,8 +77,11 @@ function FSEntryCard({entry, onEnterDir}: {
 
     return <div
         className={gridStyles.card}
-        onClick={isDir ? () => onEnterDir(entry) : undefined}
-        style={{cursor: isDir ? 'pointer' : 'default'}}
+        onDoubleClick={() => {
+            if (isDir) onEnterDir(entry);
+            else if (onOpenFile) onOpenFile(entry);
+        }}
+        style={{cursor: isDir || onOpenFile ? 'pointer' : 'default'}}
     >
         {isDir
             ? <FolderIcon sx={{fontSize: '3rem', color: '#f0c040'}}/>

@@ -22,3 +22,16 @@ export function isImageFile(filePath: string): boolean {
         || ext === '.webp' || ext === '.bmp' || ext === '.tiff' || ext === '.ico';
 }
 
+export function isTextFile(filePath: string): boolean {
+    const ext = getExt(filePath).toLowerCase();
+    const textExts = [
+        '.txt', '.md', '.markdown', '.json', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs',
+        '.css', '.scss', '.sass', '.less', '.html', '.htm', '.xml', '.yaml', '.yml',
+        '.csv', '.log', '.py', '.sh', '.bash', '.zsh', '.fish', '.env', '.toml',
+        '.ini', '.cfg', '.conf', '.gitignore', '.gitattributes', '.editorconfig',
+        '.eslintrc', '.prettierrc', '.babelrc', '.rs', '.go', '.java', '.kt',
+        '.swift', '.c', '.cpp', '.h', '.hpp', '.cs', '.php', '.rb', '.lua',
+        '.r', '.sql', '.graphql', '.gql', '.vue', '.svelte', '.lock',
+    ];
+    return textExts.includes(ext);
+}

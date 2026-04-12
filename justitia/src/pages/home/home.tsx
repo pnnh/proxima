@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react'
 import {JAPageLayout} from "@/layout/layout";
-import {useParams} from "react-router";
+import {useNavigate, useParams, useSearchParams} from "react-router";
 import {defaultLanguage, getTargetLang, isSupportedLanguage} from "@/locales/language";
 import {NotFoundPage} from "../notFound";
 import {transKey} from "@/locales/normal";
@@ -13,8 +13,10 @@ import {
     clientLoadDirectoryEntries,
     clientRequestFilePermission,
     clientSaveDirectoryEntry,
+    clientSaveFileEntry,
     clientVerifyFilePermission,
     IDirectoryEntry,
+    IFileEntry,
     IFSEntry,
 } from "@/services/service";
 import {searchService} from "@/services/search";
@@ -25,6 +27,8 @@ import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 export default function JAHomePage() {
     const {lang: rawLang} = useParams();
     const lang = rawLang ? rawLang : getTargetLang(navigator.language, defaultLanguage);
+    const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
 
     // pathStack[0] = root dir, last = current dir being viewed
     const [pathStack, setPathStack] = useState<IDirectoryEntry[]>([]);
@@ -56,6 +60,21 @@ export default function JAHomePage() {
             }));
             searchService.indexFiles(entry.key, indexEntries)
                 .catch(err => console.warn('File indexing failed:', err));
+            // Background: read file sizes for size-based search filtering
+            const fileEntries = children.filter(e => e.kind === 'file');
+            if (fileEntries.length > 0) {
+                Promise.all(fileEntries.map(async (e) => {
+                    try {
+                        const file = await (e.handle as FileSystemFileHandle).getFile();
+                        return {path: `${entry.key}/${e.name}`, size: file.size};
+                    } catch {
+                        return {path: `${entry.key}/${e.name}`, size: 0};
+                    }
+                })).then(sizes => {
+                    searchService.updateFileSizes(sizes)
+                        .catch(err => console.warn('Size indexing failed:', err));
+                }).catch(() => {});
+            }
         } catch (err) {
             console.error('枚举目录内容失败', err);
         } finally {
@@ -71,22 +90,33 @@ export default function JAHomePage() {
         const descEl = document.querySelector('meta[name="description"]');
         if (descEl) descEl.setAttribute('content', transKey(lang, 'ToolDesc'));
 
+        const requestedDirKey = searchParams.get('dirKey');
         clientLoadDirectoryEntries().then(async (dirEntries) => {
             setSavedDirs(dirEntries);
-            if (dirEntries.length === 0) return;
-            const last = dirEntries[dirEntries.length - 1];
+            // Pick which directory to open: URL ?dirKey param takes precedence
+            let targetEntry: IDirectoryEntry | null = null;
+            if (requestedDirKey) {
+                targetEntry = dirEntries.find(e => e.key === requestedDirKey) ?? null;
+                if (!targetEntry) {
+                    try { targetEntry = await clientGetDirectoryEntry(requestedDirKey); } catch { /* not found */ }
+                }
+            }
+            if (!targetEntry && dirEntries.length > 0) {
+                targetEntry = dirEntries[dirEntries.length - 1];
+            }
+            if (!targetEntry) return;
             setPermissionState('checking');
-            const hasPermission = await clientVerifyFilePermission(last);
+            const hasPermission = await clientVerifyFilePermission(targetEntry);
             if (hasPermission) {
-                setPathStack([last]);
+                setPathStack([targetEntry]);
                 setPermissionState('granted');
-                await loadDirContents(last);
+                await loadDirContents(targetEntry);
             } else {
-                setPathStack([last]);
+                setPathStack([targetEntry]);
                 setPermissionState('denied');
             }
         }).catch(() => {/* no saved dirs — that's fine */});
-    }, [lang, loadDirContents]);
+    }, [lang, loadDirContents, searchParams]);
 
     // User picked a new root directory via the file picker — clears all history
     const handleDirectoryOpened = useCallback(async (entry: IDirectoryEntry) => {
@@ -190,6 +220,20 @@ export default function JAHomePage() {
         }
     }, [loadDirContents]);
 
+    // User double-clicked a file card — persist the file entry and navigate to preview
+    const handleOpenFile = useCallback(async (file: IFSEntry) => {
+        if (!currentDirEntry) return;
+        const fileKey = `file-${currentDirEntry.key}/${file.name}`;
+        const fileEntry: IFileEntry = {
+            key: fileKey,
+            name: file.name,
+            fileHandle: file.handle,
+            parentDirKey: currentDirEntry.key,
+        };
+        await clientSaveFileEntry(fileEntry);
+        navigate(`/${lang}/preview?fileKey=${encodeURIComponent(fileKey)}`);
+    }, [currentDirEntry, lang, navigate]);
+
     if (!isSupportedLanguage(lang) && rawLang !== undefined) {
         return <NotFoundPage/>;
     }
@@ -233,6 +277,7 @@ export default function JAHomePage() {
                         loading={loading}
                         onEnterDir={handleEnterSubdir}
                         onGrantPermission={handleGrantPermission}
+                        onOpenFile={handleOpenFile}
                     />
                 </div>
 

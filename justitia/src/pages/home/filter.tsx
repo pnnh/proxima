@@ -13,9 +13,11 @@ import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import FolderIcon from "@mui/icons-material/Folder";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import {clientOpenDirectory, IDirectoryEntry} from "@/services/service";
 import {searchService, ISearchResult} from "@/services/search";
 import {css} from "@/gen/styled/css";
+import {useNavigate} from "react-router";
 
 export function ConsoleDirectoryFilterBar({lang, keyword, canGoBack, canGoUp, onGoBack, onGoUp, onDirectoryOpened, onNavigateToDir}: {
     lang: string,
@@ -27,8 +29,10 @@ export function ConsoleDirectoryFilterBar({lang, keyword, canGoBack, canGoUp, on
     onDirectoryOpened?: (entry: IDirectoryEntry) => void,
     onNavigateToDir?: (dirKey: string) => void,
 }) {
+    const navigate = useNavigate();
     const [searchText, setSearchText] = useState(keyword || '');
     const [searchResults, setSearchResults] = useState<ISearchResult[]>([]);
+    const [totalCount, setTotalCount] = useState(0);
     const [searching, setSearching] = useState(false);
     const [popoverOpen, setPopoverOpen] = useState(false);
     const searchBoxRef = useRef<HTMLDivElement>(null);
@@ -37,13 +41,16 @@ export function ConsoleDirectoryFilterBar({lang, keyword, canGoBack, canGoUp, on
     const runSearch = useCallback(async (query: string) => {
         if (!query.trim()) {
             setSearchResults([]);
+            setTotalCount(0);
             setPopoverOpen(false);
             return;
         }
         setSearching(true);
         try {
-            const results = await searchService.searchFiles(query, 40);
-            setSearchResults(results);
+            // Fetch 33 to detect if there are more than 32
+            const results = await searchService.searchFiles(query, 33);
+            setTotalCount(results.length);
+            setSearchResults(results.slice(0, 32));
             setPopoverOpen(true);
         } catch (err) {
             console.error('Search failed:', err);
@@ -62,7 +69,13 @@ export function ConsoleDirectoryFilterBar({lang, keyword, canGoBack, canGoUp, on
         setPopoverOpen(false);
         setSearchText('');
         setSearchResults([]);
+        setTotalCount(0);
         onNavigateToDir?.(result.dir_key);
+    };
+
+    const handleViewAll = () => {
+        setPopoverOpen(false);
+        navigate(`/${lang}/search?q=${encodeURIComponent(searchText)}`);
     };
 
     const goOpenDirectory = () => {
@@ -159,24 +172,32 @@ export function ConsoleDirectoryFilterBar({lang, keyword, canGoBack, canGoUp, on
                         <SearchIcon sx={{fontSize: '1.1rem', color: '#ddd', mr: '6px'}}/>
                         无匹配结果
                     </div>
-                    : searchResults.map((result, i) => (
-                        <div
-                            key={i}
-                            className={filterStyles.resultItem}
-                            onClick={() => handleResultClick(result)}
-                        >
-                            <span className={filterStyles.resultIcon}>
-                                {result.kind === 'directory'
-                                    ? <FolderIcon sx={{fontSize: '1.15rem', color: '#f0c040'}}/>
-                                    : <InsertDriveFileIcon sx={{fontSize: '1.15rem', color: '#90a4ae'}}/>
-                                }
-                            </span>
-                            <span className={filterStyles.resultInfo}>
-                                <span className={filterStyles.resultName}>{result.name}</span>
-                                <span className={filterStyles.resultPath}>{formatPath(result.path)}</span>
-                            </span>
-                        </div>
-                    ))
+                    : <>
+                        {searchResults.map((result, i) => (
+                            <div
+                                key={i}
+                                className={filterStyles.resultItem}
+                                onClick={() => handleResultClick(result)}
+                            >
+                                <span className={filterStyles.resultIcon}>
+                                    {result.kind === 'directory'
+                                        ? <FolderIcon sx={{fontSize: '1.15rem', color: '#f0c040'}}/>
+                                        : <InsertDriveFileIcon sx={{fontSize: '1.15rem', color: '#90a4ae'}}/>
+                                    }
+                                </span>
+                                <span className={filterStyles.resultInfo}>
+                                    <span className={filterStyles.resultName}>{result.name}</span>
+                                    <span className={filterStyles.resultPath}>{formatPath(result.path)}</span>
+                                </span>
+                            </div>
+                        ))}
+                        {totalCount > 32 && (
+                            <div className={filterStyles.viewAllBar} onClick={handleViewAll}>
+                                <OpenInNewIcon sx={{fontSize: '0.8rem', mr: '5px'}}/>
+                                查看全部搜索结果
+                            </div>
+                        )}
+                    </>
                 }
             </Popover>
         </div>
@@ -284,5 +305,20 @@ const filterStyles = {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    `,
+    viewAllBar: css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.75rem;
+        color: var(--primary-color, #1976d2);
+        border-top: solid 1px #f0f0f0;
+        cursor: pointer;
+        font-weight: 500;
+
+        &:hover {
+            background-color: #f0f5ff;
+        }
     `,
 }

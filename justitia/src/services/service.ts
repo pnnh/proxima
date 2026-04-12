@@ -15,6 +15,14 @@ export interface IFSEntry {
     handle: any;        // FileSystemFileHandle | FileSystemDirectoryHandle
 }
 
+/** A file entry persisted in IndexedDB for preview purposes */
+export interface IFileEntry {
+    key: string;           // IDB key, e.g. 'file-dir-Photos/2024/photo.jpg'
+    name: string;          // File display name
+    fileHandle: any;       // FileSystemFileHandle
+    parentDirKey: string;  // Key of the parent IDirectoryEntry (e.g. 'dir-Photos/2024')
+}
+
 /** Open a directory picker, persist the handle to IndexedDB, return the entry */
 export async function clientOpenDirectory(): Promise<IDirectoryEntry> {
     const dirHandle = await (window as any).showDirectoryPicker({mode: 'read'});
@@ -47,6 +55,18 @@ export async function clientGetDirectoryEntry(dirKey: string): Promise<IDirector
     const entry = await get(dirKey);
     if (!entry) throw new Error(`Directory not found in IndexedDB: ${dirKey}`);
     return entry as IDirectoryEntry;
+}
+
+/** Save a file entry to IndexedDB (used before navigating to the preview page) */
+export async function clientSaveFileEntry(entry: IFileEntry): Promise<void> {
+    await set(entry.key, entry);
+}
+
+/** Load a specific file entry from IndexedDB by key */
+export async function clientGetFileEntry(fileKey: string): Promise<IFileEntry> {
+    const entry = await get(fileKey);
+    if (!entry) throw new Error(`File not found in IndexedDB: ${fileKey}`);
+    return entry as IFileEntry;
 }
 
 /** Check if read permission is already granted (without prompting the user) */

@@ -13,6 +13,16 @@ export interface ISearchResult {
     path: string;
     kind: 'file' | 'directory';
     ext: string;
+    size: number;
+}
+
+export interface ISearchFilters {
+    /** Limit search to specific directory keys (undefined = all) */
+    dirKeys?: string[];
+    /** Filter by file type category (undefined = all) */
+    types?: Array<'text' | 'image' | 'other'>;
+    /** Filter by file size range (undefined = all) */
+    sizes?: Array<'small' | 'medium' | 'large'>;
 }
 
 type Pending = {resolve: (v: any) => void; reject: (r: any) => void};
@@ -84,6 +94,30 @@ class SearchService {
             console.warn('SearchService.searchFiles error:', err);
             return [];
         }
+    }
+
+    /** Filtered full-text search with optional dir/type/size filters. Returns [] if not ready. */
+    async searchFilesFiltered(query: string, filters: ISearchFilters = {}, limit = 50): Promise<ISearchResult[]> {
+        if (!this._ready || !query.trim()) return [];
+        try {
+            const res = await this._send<{results: ISearchResult[]}>('SQLITE_SEARCH_FILTERED', {
+                query,
+                limit,
+                dirKeys: filters.dirKeys,
+                types: filters.types,
+                sizes: filters.sizes,
+            });
+            return res.results ?? [];
+        } catch (err) {
+            console.warn('SearchService.searchFilesFiltered error:', err);
+            return [];
+        }
+    }
+
+    /** Batch-update file sizes in the index (call after reading file handles in background). */
+    updateFileSizes(sizes: {path: string; size: number}[]): Promise<void> {
+        if (!this._ready || sizes.length === 0) return Promise.resolve();
+        return this._send('SQLITE_UPDATE_SIZES', {sizes});
     }
 
     /** Remove index entries for a specific dirKey (e.g. when a dir is removed). */
