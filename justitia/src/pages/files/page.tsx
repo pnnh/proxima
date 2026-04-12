@@ -1,7 +1,7 @@
 import React from 'react'
 
-import {ConsoleImageFilterBar} from "./filter";
-import {ConsoleImageMiddleBody} from "./image";
+import {ConsoleFileFilterBar} from "./filter";
+import {ConsoleFileMiddleBody} from "./file";
 import {css} from "@/gen/styled/css";
 import {JAPageLayout} from "@/layout/layout";
 import {useParams, useSearchParams} from "react-router";
@@ -16,16 +16,16 @@ export function JAFilesPage() {
         return <NotFoundPage/>
     }
     const [searchParams] = useSearchParams();
-    const libName = searchParams.get('libName');
-    if (!libName) {
+    const dirKey = searchParams.get('dirKey');
+    if (!dirKey) {
         return <NotFoundPage/>
     }
-    console.info(`Library: ${libName}`);
+    console.info(`Directory: ${dirKey}`);
     return <JAPageLayout lang={lang}>
         <div className={pageStyles.contentContainer}>
-            <ConsoleImageFilterBar lang={lang} keyword={''}/>
+            <ConsoleFileFilterBar lang={lang} keyword={''}/>
             <div className={pageStyles.conMiddle}>
-                <ConsoleImageMiddleBody libKey={libName} lang={lang}/>
+                <ConsoleFileMiddleBody dirKey={dirKey} lang={lang}/>
                 <div className={pageStyles.middlePagination}>
                 </div>
             </div>

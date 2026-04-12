@@ -4,46 +4,34 @@ import React from "react";
 import {transTodo} from "@/locales/normal";
 import Button from "@mui/material/Button";
 import SearchIcon from "@mui/icons-material/Search";
-import {clientOpenImageLibrary} from "@/services/service";
+import {clientOpenDirectory, IDirectoryEntry} from "@/services/service";
 import {css} from "@/gen/styled/css";
 
-export function ConsoleLibraryFilterBar({lang, keyword,}: {
+export function ConsoleDirectoryFilterBar({lang, keyword, onDirectoryOpened}: {
     lang: string,
     keyword: string,
+    onDirectoryOpened?: (entry: IDirectoryEntry) => void,
 }) {
     const [searchText, setSearchText] = React.useState(keyword || '');
+
     const goSearch = () => {
         console.debug('go search', searchText);
     }
-    const goCreateArticle = () => {
-        clientOpenImageLibrary().then(entry => {
-            console.log('selected files', entry);
 
-            navigator.serviceWorker.ready.then((registration) => {
-                const activeWorker = registration.active;
-                if (activeWorker) {
-                    activeWorker.postMessage({
-                        type: 'SYNC_IMAGE_LIBRARY', data: {
-                            "portalUrl": "portalUrl",
-                            count: Math.random(),
-                            libName: entry.key,
-                        }
-                    });
-
-                    console.log('Periodic message sent to SW2');
-                }
-            }).catch((error) => {
-                console.error('SW not ready2:', error);
-            });
-
+    const goOpenDirectory = () => {
+        clientOpenDirectory().then(entry => {
+            console.log('Directory opened:', entry.name);
+            onDirectoryOpened?.(entry);
         }).catch(error => {
-            console.error('select files error', error);
-        })
+            if ((error as any)?.name === 'AbortError') return; // user cancelled the picker
+            console.error('open directory error', error);
+        });
     }
+
     return <div className={filterStyles.middleTop}>
         <div className={filterStyles.topLeft}>
-            <Button size={'small'} variant={'contained'} onClick={goCreateArticle}>
-                打开图片目录
+            <Button size={'small'} variant={'contained'} onClick={goOpenDirectory}>
+                打开目录
             </Button>
         </div>
         <div className={filterStyles.topRight}>
@@ -51,9 +39,7 @@ export function ConsoleLibraryFilterBar({lang, keyword,}: {
                 <input placeholder={transTodo(lang, "searchPlaceholder")} maxLength={128} value={searchText}
                        onChange={(event) => setSearchText(event.target.value)}
                        onKeyDown={(event) => {
-                           if (event.key === 'Enter') {
-                               goSearch()
-                           }
+                           if (event.key === 'Enter') goSearch();
                        }}/>
                 <SearchIcon fontSize={'small'} onClick={goSearch}/>
             </div>

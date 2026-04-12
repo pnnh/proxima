@@ -1,152 +1,85 @@
 import {entries, get, set} from 'idb-keyval';
-import {isImageFile} from "@/utils/image";
 
-export async function clientOpenImageLibrary() {
+/** A root or sub-directory opened by the user, persisted in IndexedDB */
+export interface IDirectoryEntry {
+    key: string;        // IDB key, e.g. 'dir-Photos' or 'dir-Photos/2024'
+    name: string;       // Directory display name
+    dirHandle: any;     // FileSystemDirectoryHandle
+    isLocal: boolean;
+}
 
-    const dirHandle = await (window as any).showDirectoryPicker();
-    for await (const entry of dirHandle.values()) {
-        console.log('selectFiles', entry.kind, entry.name);
-    }
-    const libKey = 'library-myDirectory'
-    const dirEntry: ILibraryEntry = {
-        key: libKey,
+/** A child filesystem entry (file or subdirectory) enumerated from a directory */
+export interface IFSEntry {
+    name: string;
+    kind: 'file' | 'directory';
+    handle: any;        // FileSystemFileHandle | FileSystemDirectoryHandle
+}
+
+/** Open a directory picker, persist the handle to IndexedDB, return the entry */
+export async function clientOpenDirectory(): Promise<IDirectoryEntry> {
+    const dirHandle = await (window as any).showDirectoryPicker({mode: 'read'});
+    const dirKey = `dir-${dirHandle.name}`;
+    const dirEntry: IDirectoryEntry = {
+        key: dirKey,
         name: dirHandle.name,
-        dirHandle: dirHandle,
+        dirHandle,
         isLocal: true,
-        libType: 'image-library',
-    }
-    await set(libKey, dirEntry);  // Stores the handle in IndexedDB
-    console.log('Directory handle saved!');
-    return dirEntry
+    };
+    await set(dirKey, dirEntry);
+    return dirEntry;
 }
 
-export interface IImageEntry {
-    key: string;
-    name: string;
-    handle: any;
-    url?: string;
-    isLocal?: boolean;
+/** Save (or update) any directory entry in IndexedDB (used when drilling into subdirs) */
+export async function clientSaveDirectoryEntry(entry: IDirectoryEntry): Promise<void> {
+    await set(entry.key, entry);
 }
 
-export async function clientVerifyFilePermission(dirEntry: ILibraryEntry, mode: 'read' | 'readwrite' = 'readwrite'): Promise<boolean> {
-    const options = {mode};
-    // Check if permission was already granted
-    if (await dirEntry.dirHandle.queryPermission(options) === 'granted') {
-        return true;
-    }
-    // Permission was denied
-    return false;
-}
-
-export async function clientRequestFilePermission(dirEntry: ILibraryEntry, mode: 'read' | 'readwrite' = 'readwrite'): Promise<boolean> {
-    if (!dirEntry.isLocal) {
-        return true;
-    }
-    if (!dirEntry.dirHandle) {
-        throw new Error('No directory handle found in the entry.');
-    }
-    const options = {mode};
-    // Check if permission was already granted
-    if (await clientVerifyFilePermission(dirEntry, mode)) {
-        return true;
-    }
-    // Request permission
-    if (await dirEntry.dirHandle.requestPermission(options) === 'granted') {
-        return true;
-    }
-    // Permission was denied
-    return false;
-}
-
-export async function clientGetDirectoryEntry(libName: string) {
-    // try {
-    const dirEntry = await get(libName);
-    if (dirEntry) {
-        const dirEntryObject = dirEntry as ILibraryEntry;
-        if (dirEntryObject.isLocal) {
-            dirEntryObject.hasPermission = await clientVerifyFilePermission(dirEntryObject);
-        }
-        return dirEntryObject;
-    } else {
-        throw Error('No saved handle found. Prompt user to pick one.');
-    }
-    // } catch (err) {
-    //     console.error('Error loading handle:', err);
-    //     // Fallback: prompt user to pick again
-    // }
-}
-
-// 无论是本地还是远程图片库，都是从 IndexedDB 中获取图片文件列表
-// 本地和远程图片库的同步逻辑在 worker 中处理
-export async function clientGetImageLibraryFiles(dirEntry: ILibraryEntry, batchSize: number): Promise<IImageEntry[]> {
+/** Load all saved directory entries from IndexedDB */
+export async function clientLoadDirectoryEntries(): Promise<IDirectoryEntry[]> {
     const allEntries = await entries();
-    console.log('All entries33:', allEntries);
-
-    const dirEntries: IImageEntry[] = [];
-    allEntries.forEach(([key, value]) => {
-        console.log(`Key: ${key}, Value:`, value);
-        const strKey = key.toString()
-        if (isImageFile(strKey)) {
-            dirEntries.push(value as IImageEntry);
-        }
-    });
-    return dirEntries;
+    return allEntries
+        .filter(([key]) => key.toString().startsWith('dir-'))
+        .map(([, value]) => value as IDirectoryEntry);
 }
 
-export async function clientSyncLocalImageLibraryFiles(dirEntry: ILibraryEntry) {
-    try {
-        if (!dirEntry) {
-            console.log('No saved handle found. Prompt user to pick one.222');
-            return [];
-        }
+/** Load a specific directory entry from IndexedDB by key */
+export async function clientGetDirectoryEntry(dirKey: string): Promise<IDirectoryEntry> {
+    const entry = await get(dirKey);
+    if (!entry) throw new Error(`Directory not found in IndexedDB: ${dirKey}`);
+    return entry as IDirectoryEntry;
+}
 
-        const imgEntries: IImageEntry[] = [];
-        let counter = 0;
-        const maxSize = 1000;
-        for await (const [name, handle] of dirEntry.dirHandle.entries()) {
-            console.log('File:', name);
-            if (handle.kind === 'file') {
-                const imgEntry: IImageEntry = {
-                    key: name,
-                    name,
-                    handle: handle,
-                    isLocal: true,
-                }
-                imgEntries.push(imgEntry);
-                counter++;
-                if (counter >= maxSize) {
-                    break; // Limit to batch size
-                }
-            }
-        }
-        console.log('Directory handle loaded and accessible!');
-        return imgEntries;
-    } catch (err) {
-        console.error('Error loading handle:', err);
-        // Fallback: prompt user to pick again
+/** Check if read permission is already granted (without prompting the user) */
+export async function clientVerifyFilePermission(
+    dirEntry: IDirectoryEntry,
+    mode: 'read' | 'readwrite' = 'read'
+): Promise<boolean> {
+    if (!dirEntry.isLocal || !dirEntry.dirHandle) return true;
+    return await dirEntry.dirHandle.queryPermission({mode}) === 'granted';
+}
+
+/** Request read permission from the user if not already granted */
+export async function clientRequestFilePermission(
+    dirEntry: IDirectoryEntry,
+    mode: 'read' | 'readwrite' = 'read'
+): Promise<boolean> {
+    if (!dirEntry.isLocal || !dirEntry.dirHandle) return true;
+    if (await dirEntry.dirHandle.queryPermission({mode}) === 'granted') return true;
+    return await dirEntry.dirHandle.requestPermission({mode}) === 'granted';
+}
+
+/**
+ * Enumerate all immediate children of a directory handle.
+ * Returns directories first (alphabetically), then files (alphabetically).
+ */
+export async function clientEnumerateDirectory(dirHandle: any): Promise<IFSEntry[]> {
+    const result: IFSEntry[] = [];
+    for await (const [name, handle] of dirHandle.entries()) {
+        result.push({name, kind: handle.kind as 'file' | 'directory', handle});
     }
-}
-
-export interface ILibraryEntry {
-    key: string;
-    name: string;
-    dirHandle?: any;
-    hasPermission?: boolean;
-    isLocal?: boolean;
-    libType?: string;
-}
-
-export async function clientLoadLibraryEntries() {
-    const allEntries = await entries();
-    console.log('All entries2:', allEntries);
-
-    const dirEntries: ILibraryEntry[] = [];
-    allEntries.forEach(([key, value]) => {
-        console.log(`Key: ${key}, Value:`, value);
-        const strKey = key.toString()
-        if (strKey.startsWith('library-')) {
-            dirEntries.push(value as ILibraryEntry);
-        }
+    result.sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1;
+        return a.name.localeCompare(b.name);
     });
-    return dirEntries;
+    return result;
 }

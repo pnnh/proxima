@@ -1,17 +1,8 @@
-import {PSImageModel} from "@/models/image";
+import {PSFileModel} from "@/models/file";
 import {CodeOk, PLSelectResult} from "@/models/protocol";
 
-export async function clientConsoleSelectImages(portalUrl: string, selectQuery: Record<string, any>) {
-    // const rawQuery = queryString.stringify(selectQuery)
-    // const url = `${portalUrl}/console/personal/images?${rawQuery}`
-    // const selectResult = await clientMakeGet<PLSelectResult<PSImageModel>>(url)
-    //
-    // if (!selectResult || selectResult.code !== CodeOk || !selectResult.data) {
-    //     console.debug('获取图片列表失败', selectResult);
-    //     return undefined;
-    // }
-    // return selectResult.data
-    const selectResult: PLSelectResult<PSImageModel> = {
+export async function clientConsoleSelectFiles(portalUrl: string, selectQuery: Record<string, any>) {
+    const selectResult: PLSelectResult<PSFileModel> = {
         code: CodeOk,
         message: "Ok",
         data: {

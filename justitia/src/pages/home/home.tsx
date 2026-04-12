@@ -1,35 +1,85 @@
-import React, {useEffect} from 'react'
+import React, {useCallback, useEffect, useState} from 'react'
 import {JAPageLayout} from "@/layout/layout";
 import {useParams} from "react-router";
 import {defaultLanguage, getTargetLang, isSupportedLanguage} from "@/locales/language";
 import {NotFoundPage} from "../notFound";
 import {transKey} from "@/locales/normal";
 import {css} from "@/gen/styled/css";
-import {ConsoleLibraryMiddleBody} from "@/pages/home/library";
-import {ConsoleLibraryFilterBar} from "@/pages/home/filter";
+import {ConsoleDirectoryMiddleBody} from "@/pages/home/library";
+import {ConsoleDirectoryFilterBar} from "@/pages/home/filter";
+import {
+    clientEnumerateDirectory,
+    clientLoadDirectoryEntries,
+    clientVerifyFilePermission,
+    IDirectoryEntry,
+    IFSEntry,
+} from "@/services/service";
 
 export default function JAHomePage() {
-    let {lang} = useParams();
-    if (!lang) {
-        lang = getTargetLang(navigator.language, defaultLanguage)
-    } else if (!isSupportedLanguage(lang)) {
-        return <NotFoundPage/>
-    }
+    const {lang: rawLang} = useParams();
+    const lang = rawLang ? rawLang : getTargetLang(navigator.language, defaultLanguage);
+
+    const [rootDirEntry, setRootDirEntry] = useState<IDirectoryEntry | null>(null);
+    const [subdirs, setSubdirs] = useState<IFSEntry[]>([]);
+    const [permissionNeeded, setPermissionNeeded] = useState(false);
+
+    const loadSubdirs = useCallback(async (entry: IDirectoryEntry) => {
+        const all = await clientEnumerateDirectory(entry.dirHandle);
+        setSubdirs(all.filter(e => e.kind === 'directory'));
+        setPermissionNeeded(false);
+    }, []);
+
     useEffect(() => {
-        document.documentElement.lang = lang
-        document.title = transKey(lang, 'ProductTitle')
-        const descEl = document.querySelector('meta[name="description"]')
-        if (descEl) {
-            descEl.setAttribute('content', transKey(lang, 'ToolDesc'));
+        if (!isSupportedLanguage(lang)) return;
+        document.documentElement.lang = lang;
+        document.title = transKey(lang, 'ProductTitle');
+        const descEl = document.querySelector('meta[name="description"]');
+        if (descEl) descEl.setAttribute('content', transKey(lang, 'ToolDesc'));
+
+        // Try to restore the last opened root directory
+        clientLoadDirectoryEntries().then(async (dirEntries) => {
+            if (dirEntries.length === 0) return;
+            const last = dirEntries[dirEntries.length - 1];
+            setRootDirEntry(last);
+            const hasPermission = await clientVerifyFilePermission(last);
+            if (hasPermission) {
+                await loadSubdirs(last);
+            } else {
+                setPermissionNeeded(true);
+            }
+        }).catch(() => {/* no saved dirs — that's fine */});
+    }, [lang, loadSubdirs]);
+
+    const handleDirectoryOpened = useCallback(async (entry: IDirectoryEntry) => {
+        setRootDirEntry(entry);
+        try {
+            await loadSubdirs(entry);
+        } catch (err) {
+            console.error('Failed to enumerate directory', err);
         }
-    }, [lang]);
+    }, [loadSubdirs]);
+
+    if (!isSupportedLanguage(lang) && rawLang !== undefined) {
+        return <NotFoundPage/>;
+    }
+
     return <JAPageLayout lang={lang}>
         <div className={pageStyles.consolePage}>
             <div className={pageStyles.libGrid}>
                 <div className={pageStyles.libHeader}>
-                    <ConsoleLibraryFilterBar lang={lang} keyword={''}/>
+                    <ConsoleDirectoryFilterBar
+                        lang={lang}
+                        keyword={''}
+                        onDirectoryOpened={handleDirectoryOpened}
+                    />
                 </div>
-                <ConsoleLibraryMiddleBody lang={lang}/>
+                <ConsoleDirectoryMiddleBody
+                    lang={lang}
+                    subdirs={subdirs}
+                    rootDirEntry={rootDirEntry}
+                    permissionNeeded={permissionNeeded}
+                    onPermissionGranted={loadSubdirs}
+                />
             </div>
         </div>
     </JAPageLayout>

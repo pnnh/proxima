@@ -6,7 +6,7 @@ import {css} from "@/gen/styled/css";
 import {transTodo} from "@/locales/normal";
 import Button from "@mui/material/Button";
 
-export function ConsoleImageFilterBar({lang, keyword}: {
+export function ConsoleFileFilterBar({lang, keyword}: {
     lang: string,
     keyword: string
 }) {
@@ -18,7 +18,7 @@ export function ConsoleImageFilterBar({lang, keyword}: {
         <div className={filterStyles.middleTop}>
             <div className={filterStyles.topLeft}>
                 <Button size={'small'} variant={'contained'}>
-                    打开图片目录
+                    打开目录
                 </Button>
             </div>
             <div className={filterStyles.topRight}>
