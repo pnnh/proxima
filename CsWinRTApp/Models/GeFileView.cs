@@ -48,6 +48,9 @@ namespace CsWinRTApp.Models
             }
         }
 
+        public int TreeLevel { get; set; } = 0;
+        public bool IsExpanded { get; set; } = false;
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public GeFileView(GeFileInfo fileInfo)

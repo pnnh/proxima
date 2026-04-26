@@ -123,4 +123,3 @@ output/
 .qtcreator/
 
 
-gliese.h # Cmake自动生成的头文件

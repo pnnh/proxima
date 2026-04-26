@@ -318,12 +318,15 @@ namespace CsWinRTApp
 
         private void FileContainer_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
         {
-            if (sender is Border border)
+            if (sender is Border border && border.Tag is GeFileView fileView)
             {
-                // 尝试从 Tag 属性获取数据
-                if (border.Tag is GeFileView fileView && fileView.FileInfo.IsDirectory)
+                if (fileView.FileInfo.IsDirectory)
                 {
                     _ = NavigateToDirectoryAsync(fileView.FileInfo.FilePath);
+                }
+                else
+                {
+                    Frame.Navigate(typeof(Page2), fileView.FileInfo, new SuppressNavigationTransitionInfo());
                 }
             }
         }
@@ -375,24 +378,12 @@ namespace CsWinRTApp
 
         private void FileGridView_ItemClick(object sender, ItemClickEventArgs e)
         {
-            if (e.ClickedItem is GeFileView fileView)
-            {
-                if (!fileView.FileInfo.IsDirectory)
-                {
-                    Frame.Navigate(typeof(Page2), fileView.FileInfo, new SuppressNavigationTransitionInfo());
-                }
-            }
+            // 单击仅选中，双击才打开预览（见 FileContainer_DoubleTapped）
         }
 
         private void FileListView_ItemClick(object sender, ItemClickEventArgs e)
         {
-            if (e.ClickedItem is GeFileView fileView)
-            {
-                if (!fileView.FileInfo.IsDirectory)
-                {
-                    Frame.Navigate(typeof(Page2), fileView.FileInfo, new SuppressNavigationTransitionInfo());
-                }
-            }
+            // 单击仅选中，双击才打开预览（见 FileListView_DoubleTapped）
         }
 
         private async Task LoadFilesAsync(string fileDir)
@@ -530,13 +521,16 @@ namespace CsWinRTApp
                 {
                     Text = Path.GetFileName(item.FileInfo.FilePath),
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    TextWrapping = TextWrapping.Wrap,
-                    TextAlignment = TextAlignment.Center
+                    TextWrapping = TextWrapping.NoWrap,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    TextAlignment = TextAlignment.Center,
+                    MaxWidth = 150
                 };
 
                 stackPanel.Children.Add(folderIcon);
                 stackPanel.Children.Add(folderName);
                 ctrBorder.Child = stackPanel;
+                ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
             }
             else if (_fileService.IsSvgFile(item.FileInfo.FilePath))
             {
@@ -558,18 +552,25 @@ namespace CsWinRTApp
                     Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 140, 0))
                 };
 
-                var fileName = new TextBlock
+                var svgNameGrid = new Grid { MaxWidth = 150, HorizontalAlignment = HorizontalAlignment.Center };
+                svgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                svgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+                var svgBaseName = new TextBlock
                 {
-                    Text = Path.GetFileName(item.FileInfo.FilePath),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    TextWrapping = TextWrapping.Wrap,
-                    TextAlignment = TextAlignment.Center,
-                    MaxWidth = 150
+                    Text = Path.GetFileNameWithoutExtension(item.FileInfo.FilePath),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    TextWrapping = TextWrapping.NoWrap
                 };
+                Grid.SetColumn(svgBaseName, 0);
+                var svgExtName = new TextBlock { Text = Path.GetExtension(item.FileInfo.FilePath) };
+                Grid.SetColumn(svgExtName, 1);
+                svgNameGrid.Children.Add(svgBaseName);
+                svgNameGrid.Children.Add(svgExtName);
 
                 stackPanel.Children.Add(svgIcon);
-                stackPanel.Children.Add(fileName);
+                stackPanel.Children.Add(svgNameGrid);
                 ctrBorder.Child = stackPanel;
+                ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
             }
             else if (_fileService.IsImageFile(item.FileInfo.FilePath))
             {
@@ -592,39 +593,98 @@ namespace CsWinRTApp
                         HorizontalAlignment = HorizontalAlignment.Center
                     };
 
-                    var fileName = new TextBlock
+                    var imgNameGrid = new Grid { MaxWidth = 150, HorizontalAlignment = HorizontalAlignment.Center };
+                    imgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    imgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+                    var imgBaseName = new TextBlock
                     {
-                        Text = Path.GetFileName(item.FileInfo.FilePath),
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        TextWrapping = TextWrapping.Wrap,
-                        TextAlignment = TextAlignment.Center,
-                        MaxWidth = 150
+                        Text = Path.GetFileNameWithoutExtension(item.FileInfo.FilePath),
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        TextWrapping = TextWrapping.NoWrap
                     };
+                    Grid.SetColumn(imgBaseName, 0);
+                    var imgExtName = new TextBlock { Text = Path.GetExtension(item.FileInfo.FilePath) };
+                    Grid.SetColumn(imgExtName, 1);
+                    imgNameGrid.Children.Add(imgBaseName);
+                    imgNameGrid.Children.Add(imgExtName);
 
                     stackPanel.Children.Add(imageIcon);
-                    stackPanel.Children.Add(fileName);
+                    stackPanel.Children.Add(imgNameGrid);
                     ctrBorder.Child = stackPanel;
+                    ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
                 }
                 else
                 {
+                    var imgCardGrid = new Grid();
+                    imgCardGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+                    imgCardGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
                     var ctrFile = new Image
                     {
                         Source = thumbnail,
-                        Stretch = Stretch.UniformToFill
+                        Stretch = Stretch.UniformToFill,
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        VerticalAlignment = VerticalAlignment.Stretch
                     };
-                    ctrBorder.Child = ctrFile;
+                    Grid.SetRow(ctrFile, 0);
+
+                    var thumbNameGrid = new Grid { MaxWidth = 150, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(4, 2, 4, 2) };
+                    thumbNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    thumbNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+                    var thumbBaseName = new TextBlock
+                    {
+                        Text = Path.GetFileNameWithoutExtension(item.FileInfo.FilePath),
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        TextWrapping = TextWrapping.NoWrap
+                    };
+                    Grid.SetColumn(thumbBaseName, 0);
+                    var thumbExtName = new TextBlock { Text = Path.GetExtension(item.FileInfo.FilePath) };
+                    Grid.SetColumn(thumbExtName, 1);
+                    thumbNameGrid.Children.Add(thumbBaseName);
+                    thumbNameGrid.Children.Add(thumbExtName);
+                    Grid.SetRow(thumbNameGrid, 1);
+
+                    imgCardGrid.Children.Add(ctrFile);
+                    imgCardGrid.Children.Add(thumbNameGrid);
+                    ctrBorder.Child = imgCardGrid;
+                    ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
                 }
             }
             else
             {
-                var ctrText = new TextBlock
+                var otherStackPanel = new StackPanel
                 {
-                    Text = Path.GetFileName(item.FileInfo.FilePath),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    TextWrapping = TextWrapping.Wrap
+                    Spacing = 4
                 };
-                ctrBorder.Child = ctrText;
+
+                var fileIcon = new FontIcon
+                {
+                    Glyph = "\uE8A5",
+                    FontSize = 48,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                };
+
+                var otherNameGrid = new Grid { MaxWidth = 150, HorizontalAlignment = HorizontalAlignment.Center };
+                otherNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                otherNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+                var otherBaseName = new TextBlock
+                {
+                    Text = Path.GetFileNameWithoutExtension(item.FileInfo.FilePath),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    TextWrapping = TextWrapping.NoWrap
+                };
+                Grid.SetColumn(otherBaseName, 0);
+                var otherExtName = new TextBlock { Text = Path.GetExtension(item.FileInfo.FilePath) };
+                Grid.SetColumn(otherExtName, 1);
+                otherNameGrid.Children.Add(otherBaseName);
+                otherNameGrid.Children.Add(otherExtName);
+
+                otherStackPanel.Children.Add(fileIcon);
+                otherStackPanel.Children.Add(otherNameGrid);
+                ctrBorder.Child = otherStackPanel;
+                ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
             }
         }
 
@@ -641,6 +701,12 @@ namespace CsWinRTApp
             var grid = args.ItemContainer.ContentTemplateRoot as Grid;
             if (grid == null) return;
 
+            // 缩进与最小宽度（支持水平滚动）
+            double indent = item.TreeLevel * 20.0;
+            grid.Padding = new Thickness(4 + indent, 4, 8, 4);
+            args.ItemContainer.MinWidth = FileListView.ActualWidth + indent;
+
+            var treeToggleBtn = grid.FindName("TreeToggleButton") as Button;
             var iconContainer = grid.FindName("ListIconContainer") as Border;
             var fileNameText = grid.FindName("ListFileName") as TextBlock;
             var fileTypeText = grid.FindName("ListFileType") as TextBlock;
@@ -652,6 +718,20 @@ namespace CsWinRTApp
 
             if (item.FileInfo.IsDirectory)
             {
+                // 显示展开/折叠三角按钮
+                if (treeToggleBtn != null)
+                {
+                    treeToggleBtn.Visibility = Visibility.Visible;
+                    treeToggleBtn.Content = new FontIcon
+                    {
+                        Glyph = item.IsExpanded ? "\uE70D" : "\uE76C",
+                        FontSize = 10
+                    };
+                    treeToggleBtn.Tag = item;
+                    treeToggleBtn.Click -= TreeToggleButton_Click;
+                    treeToggleBtn.Click += TreeToggleButton_Click;
+                }
+
                 if (iconContainer != null)
                 {
                     iconContainer.Child = new FontIcon
@@ -667,88 +747,167 @@ namespace CsWinRTApp
                     fileTypeText.Text = "文件夹";
                 }
             }
-            else if (_fileService.IsSvgFile(item.FileInfo.FilePath))
+            else
             {
-                if (iconContainer != null)
-                {
-                    iconContainer.Child = new FontIcon
-                    {
-                        Glyph = "\uE91B",
-                        FontSize = 20,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 140, 0))
-                    };
-                }
-                if (fileTypeText != null)
-                {
-                    fileTypeText.Text = ".SVG";
-                }
-            }
-            else if (_fileService.IsImageFile(item.FileInfo.FilePath))
-            {
-                if (iconContainer != null)
-                {
-                    try
-                    {
-                        var thumbnail = await item.GetThumbnailAsync();
+                if (treeToggleBtn != null)
+                    treeToggleBtn.Visibility = Visibility.Collapsed;
 
-                        // 如果缩略图为null（例如WebP文件），显示图标
-                        if (thumbnail == null)
+                if (_fileService.IsSvgFile(item.FileInfo.FilePath))
+                {
+                    if (iconContainer != null)
+                    {
+                        iconContainer.Child = new FontIcon
+                        {
+                            Glyph = "\uE91B",
+                            FontSize = 20,
+                            HorizontalAlignment = HorizontalAlignment.Center,
+                            VerticalAlignment = VerticalAlignment.Center,
+                            Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 140, 0))
+                        };
+                    }
+                    if (fileTypeText != null)
+                    {
+                        fileTypeText.Text = ".SVG";
+                    }
+                }
+                else if (_fileService.IsImageFile(item.FileInfo.FilePath))
+                {
+                    if (iconContainer != null)
+                    {
+                        try
+                        {
+                            var thumbnail = await item.GetThumbnailAsync();
+                            if (thumbnail == null)
+                            {
+                                iconContainer.Child = new FontIcon
+                                {
+                                    Glyph = "\uEB9F",
+                                    FontSize = 20,
+                                    HorizontalAlignment = HorizontalAlignment.Center,
+                                    VerticalAlignment = VerticalAlignment.Center
+                                };
+                            }
+                            else
+                            {
+                                iconContainer.Child = new Image
+                                {
+                                    Source = thumbnail,
+                                    Stretch = Stretch.UniformToFill,
+                                    Width = 32,
+                                    Height = 32
+                                };
+                            }
+                        }
+                        catch
                         {
                             iconContainer.Child = new FontIcon
                             {
-                                Glyph = "\uEB9F", // 图片图标
+                                Glyph = "\uEB9F",
                                 FontSize = 20,
                                 HorizontalAlignment = HorizontalAlignment.Center,
                                 VerticalAlignment = VerticalAlignment.Center
                             };
                         }
-                        else
-                        {
-                            var image = new Image
-                            {
-                                Source = thumbnail,
-                                Stretch = Stretch.UniformToFill,
-                                Width = 32,
-                                Height = 32
-                            };
-                            iconContainer.Child = image;
-                        }
                     }
-                    catch
+                    if (fileTypeText != null)
+                    {
+                        fileTypeText.Text = Path.GetExtension(item.FileInfo.FilePath).ToUpper();
+                    }
+                }
+                else
+                {
+                    if (iconContainer != null)
                     {
                         iconContainer.Child = new FontIcon
                         {
-                            Glyph = "\uEB9F", // 图片图标
+                            Glyph = "\uE8A5",
                             FontSize = 20,
                             HorizontalAlignment = HorizontalAlignment.Center,
                             VerticalAlignment = VerticalAlignment.Center
                         };
                     }
-                }
-                if (fileTypeText != null)
-                {
-                    fileTypeText.Text = Path.GetExtension(item.FileInfo.FilePath).ToUpper();
+                    if (fileTypeText != null)
+                    {
+                        var ext = Path.GetExtension(item.FileInfo.FilePath);
+                        fileTypeText.Text = string.IsNullOrEmpty(ext) ? "文件" : ext.ToUpper();
+                    }
                 }
             }
-            else
+        }
+
+        private void TreeToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is GeFileView item)
             {
-                if (iconContainer != null)
-                {
-                    iconContainer.Child = new FontIcon
-                    {
-                        Glyph = "\uE8A5",
-                        FontSize = 20,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    };
-                }
-                if (fileTypeText != null)
-                {
-                    var ext = Path.GetExtension(item.FileInfo.FilePath);
-                    fileTypeText.Text = string.IsNullOrEmpty(ext) ? "文件" : ext.ToUpper();
-                }
+                if (item.IsExpanded)
+                    CollapseTreeNode(item);
+                else
+                    _ = ExpandTreeNodeAsync(item, btn);
+            }
+        }
+
+        private async Task ExpandTreeNodeAsync(GeFileView parentItem, Button toggleButton)
+        {
+            // 立即切换为加载图标，防止重复点击
+            toggleButton.IsEnabled = false;
+            toggleButton.Content = new ProgressRing
+            {
+                Width = 14,
+                Height = 14,
+                IsActive = true
+            };
+
+            try
+            {
+                var children = await _fileService.LoadFilesAsync(
+                    parentItem.FileInfo.FilePath, DispatcherQueue, _showHiddenFiles, _showExcludedFiles);
+
+                // 批量插入，减少多次 CollectionChanged 触发的视觉跳动
+                int insertIndex = FilesCollection.IndexOf(parentItem) + 1;
+                var newItems = children
+                    .Select(c => new GeFileView(c) { TreeLevel = parentItem.TreeLevel + 1 })
+                    .ToList();
+                foreach (var newItem in newItems)
+                    FilesCollection.Insert(insertIndex++, newItem);
+
+                parentItem.IsExpanded = true;
+                toggleButton.Content = new FontIcon { Glyph = "\uE70D", FontSize = 10 };
+            }
+            catch (Exception ex)
+            {
+                StatusBarText.Text = $"错误: 无法展开文件夹 - {ex.Message}";
+                toggleButton.Content = new FontIcon { Glyph = "\uE76C", FontSize = 10 };
+            }
+            finally
+            {
+                toggleButton.IsEnabled = true;
+            }
+        }
+
+        private void CollapseTreeNode(GeFileView parentItem)
+        {
+            int parentIndex = FilesCollection.IndexOf(parentItem);
+            if (parentIndex < 0) return;
+
+            // 移除所有后代（TreeLevel > 父节点级别的连续项）
+            while (parentIndex + 1 < FilesCollection.Count &&
+                   FilesCollection[parentIndex + 1].TreeLevel > parentItem.TreeLevel)
+            {
+                FilesCollection.RemoveAt(parentIndex + 1);
+            }
+
+            parentItem.IsExpanded = false;
+            UpdateTreeToggleIcon(parentItem);
+        }
+
+        private void UpdateTreeToggleIcon(GeFileView item)
+        {
+            if (FileListView.ContainerFromItem(item) is ListViewItem container &&
+                container.ContentTemplateRoot is Grid grid &&
+                grid.FindName("TreeToggleButton") is Button btn &&
+                btn.Content is FontIcon icon)
+            {
+                icon.Glyph = item.IsExpanded ? "\uE70D" : "\uE76C";
             }
         }
 
