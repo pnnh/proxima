@@ -116,25 +116,7 @@ struct PSMainPage: View {
     private var existingFileNames: Set<String> { Set(fileItems.map { $0.name }) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            TopToolbarView(
-                panelState: panelState,
-                canGoBack: canGoBack,
-                canGoForward: canGoForward,
-                canGoUp: canGoUp,
-                viewMode: $viewMode,
-                showHidden: $showHiddenFiles,
-                showExcluded: $showExcluded,
-                sortAscending: $sortAscending,
-                hasCurrentDirectory: currentDirectory != nil,
-                onBack: goBack,
-                onForward: goForward,
-                onUp: goUp,
-                onReturnToDirectory: backToDirectory,
-                onNewFolder: { showNewFolderSheet = true },
-                onNewFile: { showNewFileSheet = true }
-            )
-
+        Group {
             if case .directory = panelState {
                 HSplitView {
                     SidebarView(
@@ -161,10 +143,11 @@ struct PSMainPage: View {
                 rightPanel
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-
-            StatusBarView(currentPath: statusPath)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            StatusBarView(currentPath: statusPath)
+        }
         // Release security-scoped access when the view goes away
         .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
         // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
@@ -183,6 +166,106 @@ struct PSMainPage: View {
         }
         .sheet(isPresented: $showNewFileSheet) {
             NewFileSheet(existingNames: existingFileNames, onCreate: createTextFile)
+        }
+        .toolbar {
+            // ── Navigation (leading) ─────────────────────────────
+            ToolbarItemGroup(placement: .navigation) {
+                switch panelState {
+                case .directory:
+                    Button(action: goBack) {
+                        Image(systemName: "chevron.left")
+                    }
+                    .disabled(!canGoBack)
+                    .help("后退")
+
+                    Button(action: goForward) {
+                        Image(systemName: "chevron.right")
+                    }
+                    .disabled(!canGoForward)
+                    .help("前进")
+
+                    Button(action: goUp) {
+                        Image(systemName: "arrow.up")
+                    }
+                    .disabled(!canGoUp)
+                    .help("上级目录")
+
+                case .textPreview, .imagePreview:
+                    Button(action: backToDirectory) {
+                        Image(systemName: "chevron.left")
+                    }
+                    .help("返回目录")
+                }
+            }
+
+            // ── Current location title (centre) ──────────────────
+            ToolbarItem(placement: .principal) {
+                if let dir = currentDirectory {
+                    Text(principalTitle)
+                        .font(.headline)
+                        .help(dir.path)
+                } else {
+                    Text("Kepler")
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            // ── Actions (trailing) ───────────────────────────────
+            ToolbarItemGroup(placement: .primaryAction) {
+                if case .directory = panelState {
+                    Button(action: { showNewFolderSheet = true }) {
+                        Image(systemName: "folder.badge.plus")
+                    }
+                    .disabled(currentDirectory == nil)
+                    .help("新建文件夹")
+
+                    Button(action: { showNewFileSheet = true }) {
+                        Image(systemName: "doc.badge.plus")
+                    }
+                    .disabled(currentDirectory == nil)
+                    .help("新建文本文件")
+
+                    Divider()
+
+                    Button(action: { sortAscending.toggle() }) {
+                        Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
+                    }
+                    .help(sortAscending ? "升序（点击切换降序）" : "降序（点击切换升序）")
+
+                    Divider()
+
+                    Button(action: { showHiddenFiles.toggle() }) {
+                        Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
+                    }
+                    .help(showHiddenFiles ? "已显示隐藏文件" : "已隐藏隐藏文件")
+
+                    Button(action: { showExcluded.toggle() }) {
+                        Image(systemName: "xmark.circle")
+                    }
+                    .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
+                    .help(showExcluded ? "已显示排除文件" : "已隐藏排除文件")
+
+                    Divider()
+
+                    Picker("视图模式", selection: $viewMode) {
+                        Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
+                        Image(systemName: "list.bullet").tag(ViewMode.list)
+                    }
+                    .pickerStyle(.segmented)
+                    .help("切换视图模式")
+                    .frame(width: 64)
+                }
+            }
+        }
+    }
+
+    private var principalTitle: String {
+        switch panelState {
+        case .directory:
+            return currentDirectory?.lastPathComponent ?? "Kepler"
+        case .textPreview(let url), .imagePreview(let url):
+            return url.lastPathComponent
         }
     }
 
@@ -408,108 +491,6 @@ struct PSMainPage: View {
     }
 }
 
-// MARK: - Top Toolbar
-
-struct TopToolbarView: View {
-    let panelState: RightPanelState
-    let canGoBack: Bool
-    let canGoForward: Bool
-    let canGoUp: Bool
-    @Binding var viewMode: ViewMode
-    @Binding var showHidden: Bool
-    @Binding var showExcluded: Bool
-    @Binding var sortAscending: Bool
-    let hasCurrentDirectory: Bool
-    let onBack: () -> Void
-    let onForward: () -> Void
-    let onUp: () -> Void
-    let onReturnToDirectory: () -> Void
-    let onNewFolder: () -> Void
-    let onNewFile: () -> Void
-
-    var body: some View {
-        HStack(spacing: 2) {
-            switch panelState {
-            case .directory:
-                // Back
-                ToolbarButton(systemImage: "chevron.left", help: "后退", enabled: canGoBack, action: onBack)
-                // Forward
-                ToolbarButton(systemImage: "chevron.right", help: "前进", enabled: canGoForward, action: onForward)
-
-                Divider().frame(height: 16).padding(.horizontal, 6)
-
-                // Up
-                ToolbarButton(systemImage: "arrow.up", help: "上级目录", enabled: canGoUp, action: onUp)
-
-            case .textPreview, .imagePreview:
-                // Only back button in preview mode
-                ToolbarButton(systemImage: "chevron.left", help: "返回", enabled: true, action: onReturnToDirectory)
-            }
-
-            Spacer()
-
-            if case .directory = panelState {
-                ToolbarButton(systemImage: "folder.badge.plus", help: "新建文件夹", enabled: hasCurrentDirectory, action: onNewFolder)
-                ToolbarButton(systemImage: "doc.badge.plus", help: "新建文本文件", enabled: hasCurrentDirectory, action: onNewFile)
-                Divider().frame(height: 16).padding(.horizontal, 4)
-                ToolbarToggleButton(systemImage: sortAscending ? "arrow.up" : "arrow.down", help: sortAscending ? "升序（点击切换降序）" : "降序（点击切换升序）", isActive: false) { sortAscending.toggle() }
-                Divider().frame(height: 16).padding(.horizontal, 4)
-                ToolbarToggleButton(systemImage: showHidden ? "eye" : "eye.slash", help: showHidden ? "已显示隐藏文件" : "已隐藏隐藏文件", isActive: showHidden) { showHidden.toggle() }
-                ToolbarToggleButton(systemImage: "xmark.circle", help: showExcluded ? "已显示排除文件" : "已隐藏排除文件", isActive: showExcluded) { showExcluded.toggle() }
-                Divider().frame(height: 16).padding(.horizontal, 4)
-                ToolbarToggleButton(systemImage: "square.grid.2x2", help: "网格视图", isActive: viewMode == .grid) { viewMode = .grid }
-                ToolbarToggleButton(systemImage: "list.bullet", help: "列表视图", isActive: viewMode == .list) { viewMode = .list }
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color(NSColor.controlBackgroundColor))
-        .overlay(alignment: .bottom) { Divider() }
-    }
-}
-
-struct ToolbarButton: View {
-    let systemImage: String
-    let help: String
-    let enabled: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .medium))
-                .frame(width: 28, height: 28)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.35)
-        .help(help)
-    }
-}
-
-struct ToolbarToggleButton: View {
-    let systemImage: String
-    let help: String
-    let isActive: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .medium))
-                .frame(width: 28, height: 28)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusable(false)
-        .opacity(isActive ? 1 : 0.4)
-        .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 5))
-        .help(help)
-    }
-}
-
 // MARK: - New Folder / New File Sheets
 
 private func uniqueName(base: String, existingNames: Set<String>) -> String {
@@ -655,32 +636,38 @@ struct SidebarView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // ── Add folder button ─────────────────────────────────
-            Button(action: onOpenFolder) {
-                Label("打开文件夹", systemImage: "folder.badge.plus")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-            }
-            .buttonStyle(.plain)
-            .background(Color.accentColor.opacity(0.12))
-            .cornerRadius(7)
-            .padding(.horizontal, 10)
-            .padding(.top, 12)
-
-            // ── Saved locations list ──────────────────────────────
-            if !savedFolders.isEmpty {
-                Divider().padding(.vertical, 8)
-
+            // ── Saved locations header + add button ───────────────
+            HStack(spacing: 0) {
                 Text("位置")
                     .font(.caption)
                     .fontWeight(.semibold)
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 2)
+                Spacer()
+                Button(action: onOpenFolder) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("添加文件夹")
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 14)
+            .padding(.bottom, 4)
 
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 1) {
+            // ── Saved locations list ──────────────────────────────
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 1) {
+                    if savedFolders.isEmpty {
+                        Text("点击 + 添加文件夹")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                    } else {
                         ForEach(savedFolders) { folder in
                             SidebarFolderRow(
                                 folder: folder,
@@ -690,9 +677,9 @@ struct SidebarView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 8)
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 8)
             }
 
             Spacer()

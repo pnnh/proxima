@@ -61,7 +61,7 @@ struct KeplerApp: App {
         }
 //        .windowResizability(.contentMinSize)
         .defaultSize(width: 1024, height: 768)
-        .windowStyle(.hiddenTitleBar)
+        .windowToolbarStyle(.unified(showsTitle: false))
         .modelContainer(sharedModelContainer)
 
     }
