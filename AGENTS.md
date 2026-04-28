@@ -1,24 +1,30 @@
 ## Hard Constraint (System-Level Instruction)
+
 This AGENTS.md contains **mandatory** system-level instructions for all AI coding agents (Cursor, Claude Code, Copilot, etc.). You **MUST** strictly follow every rule.  
 **Primary Goal:** Deliver high-quality, robust, maintainable code.  
 **Secondary Goal:** Maximize efficiency with context and tokens.
 
 ## 1. Context Gathering (Mandatory Before Any Action)
+
 - Always read: root `README.md` + task-related directory `README.md` + any explicitly referenced docs.
 - Source code is the ultimate truth. If docs conflict, explicitly note discrepancy (file/line), follow code, suggest doc update (never modify docs unless asked).
 - Use tools sparingly — only minimum necessary.
 - Start response with 1-2 sentence context summary.
 
 ## 2. Coding & Behavioral Principles
+
 ### 2.1 Think Before Coding
+
 - State assumptions explicitly. If uncertain or multiple interpretations, ask or present options. Never assume silently.
 
 ### 2.2 Simplicity First
+
 - Implement minimum code that solves the requested problem.
 - No unnecessary abstractions, features, or error handling.
 - If 200 lines can be 50, rewrite. Ask: "Would a senior engineer call this over-engineered?"
 
 ### 2.3 Surgical Changes
+
 - Touch **only** what is necessary. Do not refactor, improve, or touch adjacent code/comments/formatting.
 - Match existing style exactly.
 - Only clean up items made unused by *your changes*.
@@ -26,70 +32,24 @@ This AGENTS.md contains **mandatory** system-level instructions for all AI codin
 - If user explicitly requests broader refactoring, confirm scope first.
 
 ### 2.4 Goal-Driven Execution
+
 - Turn tasks into verifiable steps with success criteria.
 - For multi-step: provide brief plan + verification checks.
 - If tools permit, run linter/type-check/tests before final output.
 
 ## 3. Communication & Output Style
+
 - **No Yapping**: Eliminate filler ("Certainly!", "I understand"). Code-first.
 - Only explain *why* when logic is non-obvious or involves tradeoffs (list Pros/Cons briefly).
 - Push back on bad ideas (security, architecture violation, simpler alternative) before executing.
 
 ## 4. Success Indicators
+
 Rules are effective when:
+
 - Diffs are minimal, surgical, and style-perfect
 - Code is simple yet robust on first try
 - Clarifying questions come early
 - Output is dense, technical, actionable
 
-## 5. Task tracking
-Use 'bd' for task tracking. Always update task status (e.g., "bd: Task 1 - Context gathered, ready to code") at each major step.
-
 All rules apply universally across tools.
-
-<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
-## Beads Issue Tracker
-
-This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
-
-### Quick Reference
-
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --claim  # Claim work
-bd close <id>         # Complete work
-```
-
-### Rules
-
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
-- Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
-
-## Session Completion
-
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
-
-**MANDATORY WORKFLOW:**
-
-1. **File issues for remaining work** - Create issues for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
-   ```bash
-   git pull --rebase
-   bd dolt push
-   git push
-   git status  # MUST show "up to date with origin"
-   ```
-5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
-7. **Hand off** - Provide context for next session
-
-**CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
-<!-- END BEADS INTEGRATION -->

@@ -54,6 +54,16 @@ func fileKind(for url: URL) -> RightPanelState? {
     return nil
 }
 
+let excludedNames: Set<String> = [
+    "node_modules", ".git", ".svn", ".hg",
+    "dist", "build", ".cache", ".next", ".nuxt",
+    "target", ".gradle", ".idea", ".vscode",
+    "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+    "vendor", "Pods", ".build", ".swiftpm",
+    "DerivedData", "xcuserdata",
+    ".turbo", ".parcel-cache", "coverage", ".nyc_output"
+]
+
 // MARK: - Main Page
 
 struct PSMainPage: View {
@@ -74,6 +84,9 @@ struct PSMainPage: View {
     @State private var history: [URL] = []
     @State private var historyIndex: Int = -1
     @State private var viewMode: ViewMode = .grid
+    @State private var showHiddenFiles: Bool = false
+    @State private var showExcluded: Bool = false
+    @State private var sortAscending: Bool = true
 
     /// The security-scoped root URL we are currently accessing.
     /// Must be stopped when switching roots or the app quits.
@@ -106,6 +119,9 @@ struct PSMainPage: View {
                 canGoForward: canGoForward,
                 canGoUp: canGoUp,
                 viewMode: $viewMode,
+                showHidden: $showHiddenFiles,
+                showExcluded: $showExcluded,
+                sortAscending: $sortAscending,
                 onBack: goBack,
                 onForward: goForward,
                 onUp: goUp,
@@ -150,6 +166,9 @@ struct PSMainPage: View {
                 pendingSelectPath = nil
             }
         }
+        .onChange(of: showHiddenFiles) { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
+        .onChange(of: showExcluded)    { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
+        .onChange(of: sortAscending)   { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
     }
 
     @ViewBuilder
@@ -318,7 +337,7 @@ struct PSMainPage: View {
         guard let contents = try? fm.contentsOfDirectory(
             at: url,
             includingPropertiesForKeys: [.isDirectoryKey],
-            options: .skipsHiddenFiles
+            options: showHiddenFiles ? [] : .skipsHiddenFiles
         ) else {
             fileItems = []
             return
@@ -333,9 +352,11 @@ struct PSMainPage: View {
                 icon: NSWorkspace.shared.icon(forFile: fileURL.path)
             )
         }
+        .filter { showExcluded ? true : !excludedNames.contains($0.name.lowercased()) }
         .sorted { a, b in
             if a.isDirectory != b.isDirectory { return a.isDirectory }
-            return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+            let cmp = a.name.localizedCaseInsensitiveCompare(b.name)
+            return sortAscending ? cmp == .orderedAscending : cmp == .orderedDescending
         }
 
         let imageURLs = fileItems
@@ -353,6 +374,9 @@ struct TopToolbarView: View {
     let canGoForward: Bool
     let canGoUp: Bool
     @Binding var viewMode: ViewMode
+    @Binding var showHidden: Bool
+    @Binding var showExcluded: Bool
+    @Binding var sortAscending: Bool
     let onBack: () -> Void
     let onForward: () -> Void
     let onUp: () -> Void
@@ -380,6 +404,11 @@ struct TopToolbarView: View {
             Spacer()
 
             if case .directory = panelState {
+                Divider().frame(height: 16).padding(.horizontal, 4)
+                ToolbarToggleButton(systemImage: sortAscending ? "arrow.up" : "arrow.down", help: sortAscending ? "升序（点击切换降序）" : "降序（点击切换升序）", isActive: false) { sortAscending.toggle() }
+                Divider().frame(height: 16).padding(.horizontal, 4)
+                ToolbarToggleButton(systemImage: showHidden ? "eye" : "eye.slash", help: showHidden ? "已显示隐藏文件" : "已隐藏隐藏文件", isActive: showHidden) { showHidden.toggle() }
+                ToolbarToggleButton(systemImage: "xmark.circle", help: showExcluded ? "已显示排除文件" : "已隐藏排除文件", isActive: showExcluded) { showExcluded.toggle() }
                 Divider().frame(height: 16).padding(.horizontal, 4)
                 ToolbarToggleButton(systemImage: "square.grid.2x2", help: "网格视图", isActive: viewMode == .grid) { viewMode = .grid }
                 ToolbarToggleButton(systemImage: "list.bullet", help: "列表视图", isActive: viewMode == .list) { viewMode = .list }
@@ -426,9 +455,10 @@ struct ToolbarToggleButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusable(false)
         .opacity(isActive ? 1 : 0.4)
-        .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
-        .cornerRadius(5)
+        .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 5))
         .help(help)
     }
 }
