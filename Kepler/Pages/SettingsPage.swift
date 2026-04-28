@@ -21,7 +21,7 @@ struct PSSettingsPage: View {
 
             Section(appLanguage.text(.appLanguageLabel)) {
                 Picker(appLanguage.text(.appLanguageLabel), selection: $draftLanguage) {
-                    ForEach(AppLanguage.allCases) { language in
+                    ForEach(AppLanguage.allCases, id: \.self) { language in
                         Text(language.localizedName(in: appLanguage.current))
                             .tag(language)
                     }

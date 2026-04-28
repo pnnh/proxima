@@ -86,13 +86,20 @@ final class AppLanguageStore: ObservableObject {
 
     init() {
         let savedValue = UserDefaults.standard.string(forKey: Self.storageKey)
-        current = AppLanguage(rawValue: savedValue ?? "") ?? .simplifiedChinese
+        let resolved = AppLanguage(rawValue: savedValue ?? "") ?? .simplifiedChinese
+        current = resolved
+        print("[AppLanguage] init: savedValue=\(savedValue ?? "nil") → current=\(resolved.rawValue)")
     }
 
     func apply(_ language: AppLanguage) {
-        guard language != current else { return }
-        current = language
+        guard language != current else {
+            print("[AppLanguage] apply: skipped (already \(current.rawValue))")
+            return
+        }
+        print("[AppLanguage] apply: \(current.rawValue) → \(language.rawValue)")
+        // Write to UserDefaults FIRST so any re-initialization reads the correct value
         UserDefaults.standard.set(language.rawValue, forKey: Self.storageKey)
+        current = language
     }
 
     func text(_ key: AppText) -> String {
