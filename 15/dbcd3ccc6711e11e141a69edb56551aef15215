@@ -1,0 +1,33 @@
+Kepler/Pages/MainPage.swift
+  h_0d098b1c016293 215,221,720
+.cbmignore
+  989178d2a79dd1e4 2-21,23-28,40,46-47
+  h_0d098b1c016293 1,22,29-39,41-45,48-49
+.agents/CODEBASE_MEMORY_GUIDELINES.md
+  h_0d098b1c016293 6,17,20,24,27-30,36,38-39,41-43,45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "15dbcd3ccc6711e11e141a69edb56551aef15215",
+  "prompts": {
+    "989178d2a79dd1e4": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "371def74-edea-4800-8095-61993762623f",
+        "model": "copilot/claude-sonnet-4.6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 29,
+      "total_deletions": 132,
+      "accepted_lines": 29,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}
