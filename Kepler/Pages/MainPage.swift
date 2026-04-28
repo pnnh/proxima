@@ -87,6 +87,8 @@ struct PSMainPage: View {
     @State private var showHiddenFiles: Bool = false
     @State private var showExcluded: Bool = false
     @State private var sortAscending: Bool = true
+    @State private var showNewFolderSheet = false
+    @State private var showNewFileSheet   = false
 
     /// The security-scoped root URL we are currently accessing.
     /// Must be stopped when switching roots or the app quits.
@@ -111,6 +113,8 @@ struct PSMainPage: View {
         }
     }
 
+    private var existingFileNames: Set<String> { Set(fileItems.map { $0.name }) }
+
     var body: some View {
         VStack(spacing: 0) {
             TopToolbarView(
@@ -122,10 +126,13 @@ struct PSMainPage: View {
                 showHidden: $showHiddenFiles,
                 showExcluded: $showExcluded,
                 sortAscending: $sortAscending,
+                hasCurrentDirectory: currentDirectory != nil,
                 onBack: goBack,
                 onForward: goForward,
                 onUp: goUp,
-                onReturnToDirectory: backToDirectory
+                onReturnToDirectory: backToDirectory,
+                onNewFolder: { showNewFolderSheet = true },
+                onNewFile: { showNewFileSheet = true }
             )
 
             if case .directory = panelState {
@@ -143,7 +150,9 @@ struct PSMainPage: View {
                         currentDirectory: currentDirectory,
                         viewMode: viewMode,
                         onNavigateInto: navigateInto,
-                        onOpenFile: openFile
+                        onOpenFile: openFile,
+                        onDelete: deleteItem,
+                        onRename: renameItem
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -169,6 +178,12 @@ struct PSMainPage: View {
         .onChange(of: showHiddenFiles) { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
         .onChange(of: showExcluded)    { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
         .onChange(of: sortAscending)   { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
+        .sheet(isPresented: $showNewFolderSheet) {
+            NewFolderSheet(existingNames: existingFileNames, onCreate: createFolder)
+        }
+        .sheet(isPresented: $showNewFileSheet) {
+            NewFileSheet(existingNames: existingFileNames, onCreate: createTextFile)
+        }
     }
 
     @ViewBuilder
@@ -180,7 +195,9 @@ struct PSMainPage: View {
                 currentDirectory: currentDirectory,
                 viewMode: viewMode,
                 onNavigateInto: navigateInto,
-                onOpenFile: openFile
+                onOpenFile: openFile,
+                onDelete: deleteItem,
+                onRename: renameItem
             )
         case .textPreview(let url):
             TextFilePreviewView(url: url)
@@ -364,6 +381,31 @@ struct PSMainPage: View {
             .map(\.url)
         ThumbnailService.shared.enqueue(contentsOf: imageURLs)
     }
+
+    private func createFolder(named name: String) {
+        guard let dir = currentDirectory else { return }
+        try? FileManager.default.createDirectory(
+            at: dir.appendingPathComponent(name), withIntermediateDirectories: false)
+        loadFiles(from: dir)
+    }
+
+    private func createTextFile(named name: String) {
+        guard let dir = currentDirectory else { return }
+        FileManager.default.createFile(
+            atPath: dir.appendingPathComponent(name).path, contents: nil)
+        loadFiles(from: dir)
+    }
+
+    private func deleteItem(_ item: FileItem) {
+        try? FileManager.default.trashItem(at: item.url, resultingItemURL: nil)
+        if let d = currentDirectory { loadFiles(from: d) }
+    }
+
+    private func renameItem(_ item: FileItem, to newName: String) {
+        let dest = item.url.deletingLastPathComponent().appendingPathComponent(newName)
+        try? FileManager.default.moveItem(at: item.url, to: dest)
+        if let d = currentDirectory { loadFiles(from: d) }
+    }
 }
 
 // MARK: - Top Toolbar
@@ -377,10 +419,13 @@ struct TopToolbarView: View {
     @Binding var showHidden: Bool
     @Binding var showExcluded: Bool
     @Binding var sortAscending: Bool
+    let hasCurrentDirectory: Bool
     let onBack: () -> Void
     let onForward: () -> Void
     let onUp: () -> Void
     let onReturnToDirectory: () -> Void
+    let onNewFolder: () -> Void
+    let onNewFile: () -> Void
 
     var body: some View {
         HStack(spacing: 2) {
@@ -404,6 +449,8 @@ struct TopToolbarView: View {
             Spacer()
 
             if case .directory = panelState {
+                ToolbarButton(systemImage: "folder.badge.plus", help: "新建文件夹", enabled: hasCurrentDirectory, action: onNewFolder)
+                ToolbarButton(systemImage: "doc.badge.plus", help: "新建文本文件", enabled: hasCurrentDirectory, action: onNewFile)
                 Divider().frame(height: 16).padding(.horizontal, 4)
                 ToolbarToggleButton(systemImage: sortAscending ? "arrow.up" : "arrow.down", help: sortAscending ? "升序（点击切换降序）" : "降序（点击切换升序）", isActive: false) { sortAscending.toggle() }
                 Divider().frame(height: 16).padding(.horizontal, 4)
@@ -460,6 +507,141 @@ struct ToolbarToggleButton: View {
         .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear,
                     in: RoundedRectangle(cornerRadius: 5))
         .help(help)
+    }
+}
+
+// MARK: - New Folder / New File Sheets
+
+private func uniqueName(base: String, existingNames: Set<String>) -> String {
+    if !existingNames.contains(base) { return base }
+    var i = 2
+    while existingNames.contains("\(base) \(i)") { i += 1 }
+    return "\(base) \(i)"
+}
+
+private func uniqueFileName(stem: String, ext: String, existingNames: Set<String>) -> String {
+    let full = ext.isEmpty ? stem : "\(stem).\(ext)"
+    if !existingNames.contains(full) { return full }
+    var i = 2
+    while true {
+        let candidate = ext.isEmpty ? "\(stem) \(i)" : "\(stem) \(i).\(ext)"
+        if !existingNames.contains(candidate) { return candidate }
+        i += 1
+    }
+}
+
+struct NewFolderSheet: View {
+    let existingNames: Set<String>
+    let onCreate: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+
+    init(existingNames: Set<String>, onCreate: @escaping (String) -> Void) {
+        self.existingNames = existingNames
+        self.onCreate = onCreate
+        _name = State(initialValue: uniqueName(base: "新建文件夹", existingNames: existingNames))
+    }
+
+    private var validationError: String? {
+        let t = name.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty { return "名称不能为空" }
+        if t.contains("/") || t.contains("\0") { return "名称包含非法字符" }
+        if t == "." || t == ".." { return "名称不合法" }
+        if existingNames.contains(t) { return "该名称已存在" }
+        return nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("新建文件夹").font(.headline)
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("文件夹名称", text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { confirm() }
+                if let err = validationError {
+                    Text(err).font(.caption).foregroundStyle(.red)
+                }
+            }
+            HStack {
+                Spacer()
+                Button("取消") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("创建") { confirm() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(validationError != nil)
+            }
+        }
+        .padding(20)
+        .frame(width: 320)
+    }
+
+    private func confirm() {
+        guard validationError == nil else { return }
+        onCreate(name.trimmingCharacters(in: .whitespaces))
+        dismiss()
+    }
+}
+
+struct NewFileSheet: View {
+    let existingNames: Set<String>
+    let onCreate: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+
+    init(existingNames: Set<String>, onCreate: @escaping (String) -> Void) {
+        self.existingNames = existingNames
+        self.onCreate = onCreate
+        _name = State(initialValue: uniqueFileName(stem: "新建文件", ext: "txt", existingNames: existingNames))
+    }
+
+    /// Final file name: appends .txt if no extension was typed
+    private var finalName: String {
+        let t = name.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return t }
+        return (t as NSString).pathExtension.isEmpty ? t + ".txt" : t
+    }
+
+    private var validationError: String? {
+        let t = name.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty { return "名称不能为空" }
+        if t.contains("/") || t.contains("\0") { return "名称包含非法字符" }
+        if t == "." || t == ".." { return "名称不合法" }
+        if existingNames.contains(finalName) { return "该名称已存在" }
+        return nil
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("新建文本文件").font(.headline)
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("文件名（可含扩展名）", text: $name)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit { confirm() }
+                if let err = validationError {
+                    Text(err).font(.caption).foregroundStyle(.red)
+                } else if !name.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text("将创建为：\(finalName)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                Spacer()
+                Button("取消") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("创建") { confirm() }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(validationError != nil)
+            }
+        }
+        .padding(20)
+        .frame(width: 320)
+    }
+
+    private func confirm() {
+        guard validationError == nil else { return }
+        onCreate(finalName)
+        dismiss()
     }
 }
 
@@ -562,6 +744,8 @@ struct ContentAreaView: View {
     let viewMode: ViewMode
     let onNavigateInto: (URL) -> Void
     let onOpenFile: (URL) -> Void
+    let onDelete: (FileItem) -> Void
+    let onRename: (FileItem, String) -> Void
 
     let columns = [GridItem(.adaptive(minimum: 80, maximum: 110), spacing: 12)]
 
@@ -586,7 +770,9 @@ struct ContentAreaView: View {
                                 FileItemView(
                                     item: item,
                                     onNavigateInto: onNavigateInto,
-                                    onOpenFile: onOpenFile
+                                    onOpenFile: onOpenFile,
+                                    onDelete: onDelete,
+                                    onRename: onRename
                                 )
                             }
                         }
@@ -597,7 +783,9 @@ struct ContentAreaView: View {
                         fileItems: fileItems,
                         currentDirectory: currentDirectory,
                         onNavigateInto: onNavigateInto,
-                        onOpenFile: onOpenFile
+                        onOpenFile: onOpenFile,
+                        onDelete: onDelete,
+                        onRename: onRename
                     )
                 }
             }
@@ -612,9 +800,16 @@ struct FileItemView: View {
     let item: FileItem
     let onNavigateInto: (URL) -> Void
     let onOpenFile: (URL) -> Void
+    let onDelete: (FileItem) -> Void
+    let onRename: (FileItem, String) -> Void
 
     @State private var thumbnail: NSImage? = nil
     @State private var isHovered = false
+    @State private var isRenaming = false
+    @State private var editingName = ""
+    @State private var showDeleteConfirm = false
+    @State private var pendingNewName: String? = nil
+    @FocusState private var nameFocused: Bool
 
     private var isImage: Bool {
         imageExtensions.contains(item.url.pathExtension.lowercased())
@@ -624,14 +819,12 @@ struct FileItemView: View {
         VStack(spacing: 6) {
             ZStack {
                 if let thumb = thumbnail {
-                    // Cached thumbnail ready
                     Image(nsImage: thumb)
                         .resizable()
                         .scaledToFill()
                         .frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 4))
                 } else if isImage {
-                    // Image file but thumbnail not yet generated — show spinner
                     ZStack {
                         RoundedRectangle(cornerRadius: 4)
                             .fill(Color.secondary.opacity(0.08))
@@ -640,7 +833,6 @@ struct FileItemView: View {
                     }
                     .frame(width: 56, height: 56)
                 } else {
-                    // Non-image file: use system icon
                     Image(nsImage: item.icon)
                         .resizable()
                         .scaledToFit()
@@ -649,34 +841,81 @@ struct FileItemView: View {
             }
             .frame(width: 56, height: 56)
 
-            Text(item.name)
-                .font(.caption)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 90)
-        }
-        .padding(8)
-        .background(isHovered ? Color.accentColor.opacity(0.12) : Color.clear)
-        .cornerRadius(7)
-        .onHover { isHovered = $0 }
-        .onTapGesture(count: 2) {
-            if item.isDirectory {
-                onNavigateInto(item.url)
+            if isRenaming {
+                TextField("", text: $editingName)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 90)
+                    .focused($nameFocused)
+                    .onSubmit { commitRename() }
+                    .onAppear { nameFocused = true }
+                    .onChange(of: nameFocused) { _, focused in
+                        if !focused { isRenaming = false }
+                    }
             } else {
-                onOpenFile(item.url)
+                Text(item.name)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 90)
+                    .help(item.name)
             }
         }
-        // On appear: hit the in-memory cache immediately (covers revisiting a directory)
+        .padding(8)
+        .background(isHovered ? Color.accentColor.opacity(0.12) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 7))
+        .onHover { isHovered = $0 }
+        .onTapGesture(count: 2) {
+            guard !isRenaming else { return }
+            if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
+        }
+        .contextMenu {
+            Button("重命名") { editingName = item.name; isRenaming = true }
+            Divider()
+            Button("删除", role: .destructive) { showDeleteConfirm = true }
+        }
+        .alert("确认删除", isPresented: $showDeleteConfirm) {
+            Button("删除", role: .destructive) { onDelete(item) }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("确定要将 \(item.name) 移到废纸篓吗？")
+        }
+        .alert("修改扩展名", isPresented: Binding(
+            get: { pendingNewName != nil },
+            set: { if !$0 { pendingNewName = nil } }
+        )) {
+            Button("确认修改") {
+                if let n = pendingNewName { onRename(item, n) }
+                pendingNewName = nil
+            }
+            Button("取消", role: .cancel) { pendingNewName = nil }
+        } message: {
+            Text("修改文件扩展名可能导致文件无法正常打开，确定要继续吗？")
+        }
         .onAppear {
             guard isImage else { return }
             thumbnail = ThumbnailService.shared.thumbnail(for: item.url)
         }
-        // Receive precise per-URL notification posted by ThumbnailService
         .onReceive(
             NotificationCenter.default.publisher(for: .thumbnailReady)
                 .filter { ($0.userInfo?[ThumbnailService.userInfoURLKey] as? URL) == item.url }
         ) { _ in
             thumbnail = ThumbnailService.shared.thumbnail(for: item.url)
+        }
+    }
+
+    private func commitRename() {
+        let newName = editingName.trimmingCharacters(in: .whitespaces)
+        guard !newName.isEmpty, newName != item.name else { isRenaming = false; return }
+        let oldExt = item.url.pathExtension.lowercased()
+        let newExt = (newName as NSString).pathExtension.lowercased()
+        if !item.isDirectory && !oldExt.isEmpty && oldExt != newExt {
+            pendingNewName = newName
+            isRenaming = false
+        } else {
+            onRename(item, newName)
+            isRenaming = false
         }
     }
 }
@@ -688,6 +927,8 @@ struct FileTreeView: View {
     let currentDirectory: URL?
     let onNavigateInto: (URL) -> Void
     let onOpenFile: (URL) -> Void
+    let onDelete: (FileItem) -> Void
+    let onRename: (FileItem, String) -> Void
 
     @State private var expandedPaths: Set<String> = []
 
@@ -700,7 +941,9 @@ struct FileTreeView: View {
                         level: 0,
                         expandedPaths: $expandedPaths,
                         onNavigateInto: onNavigateInto,
-                        onOpenFile: onOpenFile
+                        onOpenFile: onOpenFile,
+                        onDelete: onDelete,
+                        onRename: onRename
                     )
                     Divider().padding(.leading, 36)
                 }
@@ -721,9 +964,16 @@ struct FileTreeNode: View {
     @Binding var expandedPaths: Set<String>
     let onNavigateInto: (URL) -> Void
     let onOpenFile: (URL) -> Void
+    let onDelete: (FileItem) -> Void
+    let onRename: (FileItem, String) -> Void
 
     @State private var children: [FileItem] = []
     @State private var isHovered = false
+    @State private var isRenaming = false
+    @State private var editingName = ""
+    @State private var showDeleteConfirm = false
+    @State private var pendingNewName: String? = nil
+    @FocusState private var nameFocused: Bool
 
     private var indentation: CGFloat { 8 + CGFloat(level) * 20 }
     private var isExpanded: Bool { expandedPaths.contains(item.url.path) }
@@ -754,21 +1004,53 @@ struct FileTreeNode: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)
-                Text(item.name)
-                    .font(.system(size: 13))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                if isRenaming {
+                    TextField("", text: $editingName)
+                        .font(.system(size: 13))
+                        .focused($nameFocused)
+                        .onSubmit { commitRename() }
+                        .onAppear { nameFocused = true }
+                        .onChange(of: nameFocused) { _, focused in
+                            if !focused { isRenaming = false }
+                        }
+                } else {
+                    Text(item.name)
+                        .font(.system(size: 13))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(item.name)
+                }
                 Spacer()
             }
             .frame(height: 28)
             .background(isHovered ? Color.accentColor.opacity(0.08) : Color.clear)
             .onHover { isHovered = $0 }
             .onTapGesture(count: 2) {
-                if item.isDirectory {
-                    onNavigateInto(item.url)
-                } else {
-                    onOpenFile(item.url)
+                guard !isRenaming else { return }
+                if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
+            }
+            .contextMenu {
+                Button("重命名") { editingName = item.name; isRenaming = true }
+                Divider()
+                Button("删除", role: .destructive) { showDeleteConfirm = true }
+            }
+            .alert("确认删除", isPresented: $showDeleteConfirm) {
+                Button("删除", role: .destructive) { onDelete(item) }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("确定要将 \(item.name) 移到废纸篓吗？")
+            }
+            .alert("修改扩展名", isPresented: Binding(
+                get: { pendingNewName != nil },
+                set: { if !$0 { pendingNewName = nil } }
+            )) {
+                Button("确认修改") {
+                    if let n = pendingNewName { onRename(item, n) }
+                    pendingNewName = nil
                 }
+                Button("取消", role: .cancel) { pendingNewName = nil }
+            } message: {
+                Text("修改文件扩展名可能导致文件无法正常打开，确定要继续吗？")
             }
 
             if isExpanded && item.isDirectory {
@@ -792,7 +1074,9 @@ struct FileTreeNode: View {
                                 level: level + 1,
                                 expandedPaths: $expandedPaths,
                                 onNavigateInto: onNavigateInto,
-                                onOpenFile: onOpenFile
+                                onOpenFile: onOpenFile,
+                                onDelete: onDelete,
+                                onRename: onRename
                             )
                             Divider().padding(.leading, indentation + 44)
                         }
@@ -821,6 +1105,20 @@ struct FileTreeNode: View {
         .sorted {
             if $0.isDirectory != $1.isDirectory { return $0.isDirectory }
             return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }
+    }
+
+    private func commitRename() {
+        let newName = editingName.trimmingCharacters(in: .whitespaces)
+        guard !newName.isEmpty, newName != item.name else { isRenaming = false; return }
+        let oldExt = item.url.pathExtension.lowercased()
+        let newExt = (newName as NSString).pathExtension.lowercased()
+        if !item.isDirectory && !oldExt.isEmpty && oldExt != newExt {
+            pendingNewName = newName
+            isRenaming = false
+        } else {
+            onRename(item, newName)
+            isRenaming = false
         }
     }
 }
