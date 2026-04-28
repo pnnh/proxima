@@ -69,6 +69,7 @@ let excludedNames: Set<String> = [
 struct PSMainPage: View {
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var router: Router
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     /// All saved folders loaded from SQLite, sorted by addition time.
     @Query(sort: \SavedFolder.addedAt) private var savedFolders: [SavedFolder]
@@ -176,25 +177,25 @@ struct PSMainPage: View {
                         Image(systemName: "chevron.left")
                     }
                     .disabled(!canGoBack)
-                    .help("后退")
+                    .help(appLanguage.text(.back))
 
                     Button(action: goForward) {
                         Image(systemName: "chevron.right")
                     }
                     .disabled(!canGoForward)
-                    .help("前进")
+                    .help(appLanguage.text(.forward))
 
                     Button(action: goUp) {
                         Image(systemName: "arrow.up")
                     }
                     .disabled(!canGoUp)
-                    .help("上级目录")
+                    .help(appLanguage.text(.upLevel))
 
                 case .textPreview, .imagePreview:
                     Button(action: backToDirectory) {
                         Image(systemName: "chevron.left")
                     }
-                    .help("返回目录")
+                    .help(appLanguage.text(.returnToDirectory))
                 }
             }
 
@@ -218,44 +219,49 @@ struct PSMainPage: View {
                         Image(systemName: "folder.badge.plus")
                     }
                     .disabled(currentDirectory == nil)
-                    .help("新建文件夹")
+                    .help(appLanguage.text(.newFolder))
 
                     Button(action: { showNewFileSheet = true }) {
                         Image(systemName: "doc.badge.plus")
                     }
                     .disabled(currentDirectory == nil)
-                    .help("新建文本文件")
+                    .help(appLanguage.text(.newTextFile))
 
                     Divider()
 
                     Button(action: { sortAscending.toggle() }) {
                         Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
                     }
-                    .help(sortAscending ? "升序（点击切换降序）" : "降序（点击切换升序）")
+                    .help(sortAscending ? appLanguage.text(.sortAscendingHelp) : appLanguage.text(.sortDescendingHelp))
 
                     Divider()
 
                     Button(action: { showHiddenFiles.toggle() }) {
                         Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
                     }
-                    .help(showHiddenFiles ? "已显示隐藏文件" : "已隐藏隐藏文件")
+                    .help(showHiddenFiles ? appLanguage.text(.showHiddenFiles) : appLanguage.text(.hideHiddenFiles))
 
                     Button(action: { showExcluded.toggle() }) {
                         Image(systemName: "xmark.circle")
                     }
                     .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
-                    .help(showExcluded ? "已显示排除文件" : "已隐藏排除文件")
+                    .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
 
                     Divider()
 
-                    Picker("视图模式", selection: $viewMode) {
+                    Picker(appLanguage.text(.viewMode), selection: $viewMode) {
                         Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
                         Image(systemName: "list.bullet").tag(ViewMode.list)
                     }
                     .pickerStyle(.segmented)
-                    .help("切换视图模式")
+                    .help(appLanguage.text(.switchViewMode))
                     .frame(width: 64)
                 }
+
+                Button(action: { router.navigate(to: .settings) }) {
+                    Image(systemName: "gearshape")
+                }
+                .help(appLanguage.text(.settingsHelp))
             }
         }
     }
@@ -299,8 +305,8 @@ struct PSMainPage: View {
         panel.canChooseDirectories   = true
         panel.canChooseFiles         = false
         panel.showsHiddenFiles       = false
-        panel.message = "请选择一个文件夹"
-        panel.prompt  = "打开"
+        panel.message = appLanguage.text(.chooseFolder)
+        panel.prompt  = appLanguage.text(.open)
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
@@ -376,11 +382,11 @@ struct PSMainPage: View {
 
     private func showBookmarkError(for folder: SavedFolder) {
         let alert = NSAlert()
-        alert.messageText     = "无法访问 \"\(folder.displayName)\""
-        alert.informativeText = "书签已失效，可能是因为文件夹被移动或删除。请重新添加该目录。"
+        alert.messageText     = appLanguage.inaccessibleFolderTitle(folder.displayName)
+        alert.informativeText = appLanguage.text(.bookmarkInvalidDescription)
         alert.alertStyle      = .warning
-        alert.addButton(withTitle: "移除")
-        alert.addButton(withTitle: "取消")
+        alert.addButton(withTitle: appLanguage.text(.remove))
+        alert.addButton(withTitle: appLanguage.text(.cancel))
         if alert.runModal() == .alertFirstButtonReturn {
             modelContext.delete(folder)
         }
@@ -514,29 +520,30 @@ private func uniqueFileName(stem: String, ext: String, existingNames: Set<String
 struct NewFolderSheet: View {
     let existingNames: Set<String>
     let onCreate: (String) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
 
     init(existingNames: Set<String>, onCreate: @escaping (String) -> Void) {
         self.existingNames = existingNames
         self.onCreate = onCreate
-        _name = State(initialValue: uniqueName(base: "新建文件夹", existingNames: existingNames))
+        _name = State(initialValue: "")
     }
 
     private var validationError: String? {
         let t = name.trimmingCharacters(in: .whitespaces)
-        if t.isEmpty { return "名称不能为空" }
-        if t.contains("/") || t.contains("\0") { return "名称包含非法字符" }
-        if t == "." || t == ".." { return "名称不合法" }
-        if existingNames.contains(t) { return "该名称已存在" }
+        if t.isEmpty { return appLanguage.text(.nameCannotBeEmpty) }
+        if t.contains("/") || t.contains("\0") { return appLanguage.text(.nameContainsIllegalCharacters) }
+        if t == "." || t == ".." { return appLanguage.text(.invalidName) }
+        if existingNames.contains(t) { return appLanguage.text(.nameAlreadyExists) }
         return nil
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("新建文件夹").font(.headline)
+            Text(appLanguage.text(.newFolder)).font(.headline)
             VStack(alignment: .leading, spacing: 6) {
-                TextField("文件夹名称", text: $name)
+                TextField(appLanguage.text(.folderName), text: $name)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { confirm() }
                 if let err = validationError {
@@ -545,15 +552,20 @@ struct NewFolderSheet: View {
             }
             HStack {
                 Spacer()
-                Button("取消") { dismiss() }
+                Button(appLanguage.text(.cancel)) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("创建") { confirm() }
+                Button(appLanguage.text(.create)) { confirm() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(validationError != nil)
             }
         }
         .padding(20)
         .frame(width: 320)
+        .onAppear {
+            if name.isEmpty {
+                name = uniqueName(base: appLanguage.text(.newFolderDefaultName), existingNames: existingNames)
+            }
+        }
     }
 
     private func confirm() {
@@ -566,13 +578,14 @@ struct NewFolderSheet: View {
 struct NewFileSheet: View {
     let existingNames: Set<String>
     let onCreate: (String) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
 
     init(existingNames: Set<String>, onCreate: @escaping (String) -> Void) {
         self.existingNames = existingNames
         self.onCreate = onCreate
-        _name = State(initialValue: uniqueFileName(stem: "新建文件", ext: "txt", existingNames: existingNames))
+        _name = State(initialValue: "")
     }
 
     /// Final file name: appends .txt if no extension was typed
@@ -584,39 +597,44 @@ struct NewFileSheet: View {
 
     private var validationError: String? {
         let t = name.trimmingCharacters(in: .whitespaces)
-        if t.isEmpty { return "名称不能为空" }
-        if t.contains("/") || t.contains("\0") { return "名称包含非法字符" }
-        if t == "." || t == ".." { return "名称不合法" }
-        if existingNames.contains(finalName) { return "该名称已存在" }
+        if t.isEmpty { return appLanguage.text(.nameCannotBeEmpty) }
+        if t.contains("/") || t.contains("\0") { return appLanguage.text(.nameContainsIllegalCharacters) }
+        if t == "." || t == ".." { return appLanguage.text(.invalidName) }
+        if existingNames.contains(finalName) { return appLanguage.text(.nameAlreadyExists) }
         return nil
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("新建文本文件").font(.headline)
+            Text(appLanguage.text(.newTextFile)).font(.headline)
             VStack(alignment: .leading, spacing: 6) {
-                TextField("文件名（可含扩展名）", text: $name)
+                TextField(appLanguage.text(.fileNameOptionalExtension), text: $name)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { confirm() }
                 if let err = validationError {
                     Text(err).font(.caption).foregroundStyle(.red)
                 } else if !name.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Text("将创建为：\(finalName)")
+                    Text(appLanguage.fileCreationSummary(finalName))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             HStack {
                 Spacer()
-                Button("取消") { dismiss() }
+                Button(appLanguage.text(.cancel)) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("创建") { confirm() }
+                Button(appLanguage.text(.create)) { confirm() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(validationError != nil)
             }
         }
         .padding(20)
         .frame(width: 320)
+        .onAppear {
+            if name.isEmpty {
+                name = uniqueFileName(stem: appLanguage.text(.newFileDefaultName), ext: "txt", existingNames: existingNames)
+            }
+        }
     }
 
     private func confirm() {
@@ -633,12 +651,13 @@ struct SidebarView: View {
     let savedFolders: [SavedFolder]
     let selectedFolderID: PersistentIdentifier?
     let onSelectFolder: (SavedFolder) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // ── Saved locations header + add button ───────────────
             HStack(spacing: 0) {
-                Text("位置")
+                Text(appLanguage.text(.location))
                     .font(.caption)
                     .fontWeight(.semibold)
                     .foregroundStyle(.secondary)
@@ -651,7 +670,7 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help("添加文件夹")
+                .help(appLanguage.text(.addFolder))
             }
             .padding(.horizontal, 14)
             .padding(.top, 14)
@@ -661,7 +680,7 @@ struct SidebarView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 1) {
                     if savedFolders.isEmpty {
-                        Text("点击 + 添加文件夹")
+                        Text(appLanguage.text(.clickPlusToAddFolder))
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -733,6 +752,7 @@ struct ContentAreaView: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     let columns = [GridItem(.adaptive(minimum: 80, maximum: 110), spacing: 12)]
 
@@ -743,7 +763,7 @@ struct ContentAreaView: View {
                     Image(systemName: currentDirectory == nil ? "folder" : "folder.open")
                         .font(.system(size: 56))
                         .foregroundStyle(.secondary)
-                    Text(currentDirectory == nil ? "请在左侧点击「打开文件夹」" : "该文件夹为空")
+                    Text(currentDirectory == nil ? appLanguage.text(.openFolderFromSidebar) : appLanguage.text(.folderIsEmpty))
                         .font(.title3)
                         .foregroundStyle(.secondary)
                 }
@@ -789,6 +809,7 @@ struct FileItemView: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var thumbnail: NSImage? = nil
     @State private var isHovered = false
@@ -858,27 +879,27 @@ struct FileItemView: View {
             if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
         }
         .contextMenu {
-            Button("重命名") { editingName = item.name; isRenaming = true }
+            Button(appLanguage.text(.rename)) { editingName = item.name; isRenaming = true }
             Divider()
-            Button("删除", role: .destructive) { showDeleteConfirm = true }
+            Button(appLanguage.text(.delete), role: .destructive) { showDeleteConfirm = true }
         }
-        .alert("确认删除", isPresented: $showDeleteConfirm) {
-            Button("删除", role: .destructive) { onDelete(item) }
-            Button("取消", role: .cancel) {}
+        .alert(appLanguage.text(.confirmDelete), isPresented: $showDeleteConfirm) {
+            Button(appLanguage.text(.delete), role: .destructive) { onDelete(item) }
+            Button(appLanguage.text(.cancel), role: .cancel) {}
         } message: {
-            Text("确定要将 \(item.name) 移到废纸篓吗？")
+            Text(appLanguage.deletePrompt(item.name))
         }
-        .alert("修改扩展名", isPresented: Binding(
+        .alert(appLanguage.text(.changeExtension), isPresented: Binding(
             get: { pendingNewName != nil },
             set: { if !$0 { pendingNewName = nil } }
         )) {
-            Button("确认修改") {
+            Button(appLanguage.text(.confirmChangeExtension)) {
                 if let n = pendingNewName { onRename(item, n) }
                 pendingNewName = nil
             }
-            Button("取消", role: .cancel) { pendingNewName = nil }
+            Button(appLanguage.text(.cancel), role: .cancel) { pendingNewName = nil }
         } message: {
-            Text("修改文件扩展名可能导致文件无法正常打开，确定要继续吗？")
+            Text(appLanguage.text(.extensionChangeWarning))
         }
         .onAppear {
             guard isImage else { return }
@@ -953,6 +974,7 @@ struct FileTreeNode: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var children: [FileItem] = []
     @State private var isHovered = false
@@ -1017,27 +1039,27 @@ struct FileTreeNode: View {
                 if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
             }
             .contextMenu {
-                Button("重命名") { editingName = item.name; isRenaming = true }
+                Button(appLanguage.text(.rename)) { editingName = item.name; isRenaming = true }
                 Divider()
-                Button("删除", role: .destructive) { showDeleteConfirm = true }
+                Button(appLanguage.text(.delete), role: .destructive) { showDeleteConfirm = true }
             }
-            .alert("确认删除", isPresented: $showDeleteConfirm) {
-                Button("删除", role: .destructive) { onDelete(item) }
-                Button("取消", role: .cancel) {}
+            .alert(appLanguage.text(.confirmDelete), isPresented: $showDeleteConfirm) {
+                Button(appLanguage.text(.delete), role: .destructive) { onDelete(item) }
+                Button(appLanguage.text(.cancel), role: .cancel) {}
             } message: {
-                Text("确定要将 \(item.name) 移到废纸篓吗？")
+                Text(appLanguage.deletePrompt(item.name))
             }
-            .alert("修改扩展名", isPresented: Binding(
+            .alert(appLanguage.text(.changeExtension), isPresented: Binding(
                 get: { pendingNewName != nil },
                 set: { if !$0 { pendingNewName = nil } }
             )) {
-                Button("确认修改") {
+                Button(appLanguage.text(.confirmChangeExtension)) {
                     if let n = pendingNewName { onRename(item, n) }
                     pendingNewName = nil
                 }
-                Button("取消", role: .cancel) { pendingNewName = nil }
+                Button(appLanguage.text(.cancel), role: .cancel) { pendingNewName = nil }
             } message: {
-                Text("修改文件扩展名可能导致文件无法正常打开，确定要继续吗？")
+                Text(appLanguage.text(.extensionChangeWarning))
             }
 
             if isExpanded && item.isDirectory {
@@ -1047,7 +1069,7 @@ struct FileTreeNode: View {
                 } else if children.isEmpty {
                     HStack {
                         Spacer().frame(width: indentation + 36)
-                        Text("空文件夹")
+                        Text(appLanguage.text(.emptyFolder))
                             .font(.caption)
                             .foregroundStyle(.tertiary)
                         Spacer()
@@ -1114,6 +1136,7 @@ struct FileTreeNode: View {
 
 struct TextFilePreviewView: View {
     let url: URL
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var content: String = ""
     @State private var loadError = false
@@ -1135,7 +1158,7 @@ struct TextFilePreviewView: View {
                     Image(systemName: "exclamationmark.triangle")
                         .font(.system(size: 40))
                         .foregroundStyle(.secondary)
-                    Text("无法读取文件内容")
+                    Text(appLanguage.text(.unableToReadFile))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1169,6 +1192,7 @@ struct TextFilePreviewView: View {
 
 struct ImageFilePreviewView: View {
     let url: URL
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var nsImage: NSImage? = nil
 
@@ -1185,7 +1209,7 @@ struct ImageFilePreviewView: View {
                     Image(systemName: "photo")
                         .font(.system(size: 40))
                         .foregroundStyle(.secondary)
-                    Text("无法加载图片")
+                    Text(appLanguage.text(.unableToLoadImage))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1201,6 +1225,7 @@ struct ImageFilePreviewView: View {
 
 struct StatusBarView: View {
     let currentPath: URL?
+    @EnvironmentObject private var appLanguage: AppLanguageStore
 
     var body: some View {
         HStack(spacing: 6) {
@@ -1215,7 +1240,7 @@ struct StatusBarView: View {
                     .truncationMode(.middle)
                     .textSelection(.enabled)
             } else {
-                Text("未选择目录")
+                Text(appLanguage.text(.noDirectorySelected))
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }

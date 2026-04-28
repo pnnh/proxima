@@ -10,7 +10,8 @@ import Foundation
 struct KeplerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    @ObservedObject var router = Router()
+    @StateObject private var router = Router()
+    @StateObject private var appLanguage = AppLanguageStore()
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Item.self,
@@ -44,6 +45,8 @@ struct KeplerApp: App {
                                 .navigationBarBackButtonHidden(true)
                         case .images:
                             PSImagePage().navigationBarBackButtonHidden(true)
+                        case .settings:
+                            PSSettingsPage()
                         default:
                             PSMainPage().navigationBarBackButtonHidden(true)
                         }
@@ -57,6 +60,8 @@ struct KeplerApp: App {
                     alignment: .topLeading
                 )
                 .environmentObject(router)
+                .environmentObject(appLanguage)
+                .environment(\.locale, Locale(identifier: appLanguage.current.localeIdentifier))
                 .background(Color.gray)
         }
 //        .windowResizability(.contentMinSize)

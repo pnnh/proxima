@@ -52,4 +52,26 @@ Rules are effective when:
 - Clarifying questions come early
 - Output is dense, technical, actionable
 
+### 5. Task tracking
+
+All task tracking and session management **MUST** follow:
+
+→ **./.agents/BEADS_GUIDELINES.md**
+
+- Read it at the start of every session.
+- Use `bd` for ALL tracking (no markdown TODOs).
+- Strictly follow its Session Completion protocol (including mandatory `git push`).
+
+## 6. Codebase Intelligence & Memory
+
+All codebase exploration, semantic search, and persistent memory **MUST** follow:
+
+→ **./.agents/CODEBASE_MEMORY_GUIDELINES.md**
+
+- At the start of every session, read the guidelines in full and ensure both **IDE native semantic indexing** and **codebase-memory-mcp** are active.
+- Prefer MCP tools from `codebase-memory-mcp` (knowledge graph queries) over raw grep/read for structural understanding.
+- Use IDE built-in semantic/workspace indexing for natural language codebase search.
+- Strictly follow the memory management and query protocols in the guidelines file.
+- In VS Code / Cursor, also leverage native semantic indexing features for quick discovery.
+
 All rules apply universally across tools.

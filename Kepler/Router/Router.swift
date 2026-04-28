@@ -1,7 +1,6 @@
 import Foundation
 import SwiftUI
 
-@Observable
 final class Router: ObservableObject {
     
     public enum Destination: Codable, Hashable {
@@ -9,11 +8,12 @@ final class Router: ObservableObject {
         case files
         case notes(owner: String)
         case images
+        case settings
         case password
         case uuid
     }
     
-     var navPath = NavigationPath()
+    @Published var navPath = NavigationPath()
     
     func navigate(to destination: Destination) {
         navPath.append(destination)
