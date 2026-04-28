@@ -212,11 +212,13 @@ struct PSMainPage: View {
                 if let dir = currentDirectory {
                     Text(principalTitle)
                         .font(.headline)
+                        .background(Color.clear)
                         .help(dir.path)
                 } else {
                     Text("Kepler")
                         .font(.headline)
                         .foregroundStyle(.secondary)
+                        .background(Color.clear)
                 }
             }
 
@@ -715,6 +717,7 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
+                .focusable(false)
                 .help(appLanguage.text(.addFolder))
             }
             .padding(.horizontal, 14)
