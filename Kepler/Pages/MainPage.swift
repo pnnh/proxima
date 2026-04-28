@@ -30,6 +30,8 @@ enum RightPanelState {
     case imagePreview(URL)
 }
 
+enum ViewMode { case grid, list }
+
 // MARK: - File Type Sets (file-scope so all views can access)
 
 let imageExtensions: Set<String> = [
@@ -71,6 +73,7 @@ struct PSMainPage: View {
     // Browser-style navigation history
     @State private var history: [URL] = []
     @State private var historyIndex: Int = -1
+    @State private var viewMode: ViewMode = .grid
 
     /// The security-scoped root URL we are currently accessing.
     /// Must be stopped when switching roots or the app quits.
@@ -102,6 +105,7 @@ struct PSMainPage: View {
                 canGoBack: canGoBack,
                 canGoForward: canGoForward,
                 canGoUp: canGoUp,
+                viewMode: $viewMode,
                 onBack: goBack,
                 onForward: goForward,
                 onUp: goUp,
@@ -121,6 +125,7 @@ struct PSMainPage: View {
                     ContentAreaView(
                         fileItems: fileItems,
                         currentDirectory: currentDirectory,
+                        viewMode: viewMode,
                         onNavigateInto: navigateInto,
                         onOpenFile: openFile
                     )
@@ -154,6 +159,7 @@ struct PSMainPage: View {
             ContentAreaView(
                 fileItems: fileItems,
                 currentDirectory: currentDirectory,
+                viewMode: viewMode,
                 onNavigateInto: navigateInto,
                 onOpenFile: openFile
             )
@@ -245,7 +251,7 @@ struct PSMainPage: View {
     /// stops access for the previously accessed root.
     private func switchRootAccess(to newURL: URL, stopPrevious: Bool) {
         if stopPrevious { accessedRootURL?.stopAccessingSecurityScopedResource() }
-        newURL.startAccessingSecurityScopedResource()
+        _ = newURL.startAccessingSecurityScopedResource()
         accessedRootURL = newURL
     }
 
@@ -346,6 +352,7 @@ struct TopToolbarView: View {
     let canGoBack: Bool
     let canGoForward: Bool
     let canGoUp: Bool
+    @Binding var viewMode: ViewMode
     let onBack: () -> Void
     let onForward: () -> Void
     let onUp: () -> Void
@@ -371,6 +378,12 @@ struct TopToolbarView: View {
             }
 
             Spacer()
+
+            if case .directory = panelState {
+                Divider().frame(height: 16).padding(.horizontal, 4)
+                ToolbarToggleButton(systemImage: "square.grid.2x2", help: "网格视图", isActive: viewMode == .grid) { viewMode = .grid }
+                ToolbarToggleButton(systemImage: "list.bullet", help: "列表视图", isActive: viewMode == .list) { viewMode = .list }
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -395,6 +408,27 @@ struct ToolbarButton: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.35)
+        .help(help)
+    }
+}
+
+struct ToolbarToggleButton: View {
+    let systemImage: String
+    let help: String
+    let isActive: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .medium))
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isActive ? 1 : 0.4)
+        .background(isActive ? Color.accentColor.opacity(0.12) : Color.clear)
+        .cornerRadius(5)
         .help(help)
     }
 }
@@ -495,6 +529,7 @@ struct SidebarFolderRow: View {
 struct ContentAreaView: View {
     let fileItems: [FileItem]
     let currentDirectory: URL?
+    let viewMode: ViewMode
     let onNavigateInto: (URL) -> Void
     let onOpenFile: (URL) -> Void
 
@@ -513,17 +548,27 @@ struct ContentAreaView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(fileItems) { item in
-                            FileItemView(
-                                item: item,
-                                onNavigateInto: onNavigateInto,
-                                onOpenFile: onOpenFile
-                            )
+                switch viewMode {
+                case .grid:
+                    ScrollView {
+                        LazyVGrid(columns: columns, spacing: 16) {
+                            ForEach(fileItems) { item in
+                                FileItemView(
+                                    item: item,
+                                    onNavigateInto: onNavigateInto,
+                                    onOpenFile: onOpenFile
+                                )
+                            }
                         }
+                        .padding(20)
                     }
-                    .padding(20)
+                case .list:
+                    FileTreeView(
+                        fileItems: fileItems,
+                        currentDirectory: currentDirectory,
+                        onNavigateInto: onNavigateInto,
+                        onOpenFile: onOpenFile
+                    )
                 }
             }
         }
@@ -602,6 +647,150 @@ struct FileItemView: View {
                 .filter { ($0.userInfo?[ThumbnailService.userInfoURLKey] as? URL) == item.url }
         ) { _ in
             thumbnail = ThumbnailService.shared.thumbnail(for: item.url)
+        }
+    }
+}
+
+// MARK: - File Tree View
+
+struct FileTreeView: View {
+    let fileItems: [FileItem]
+    let currentDirectory: URL?
+    let onNavigateInto: (URL) -> Void
+    let onOpenFile: (URL) -> Void
+
+    @State private var expandedPaths: Set<String> = []
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(fileItems) { item in
+                    FileTreeNode(
+                        item: item,
+                        level: 0,
+                        expandedPaths: $expandedPaths,
+                        onNavigateInto: onNavigateInto,
+                        onOpenFile: onOpenFile
+                    )
+                    Divider().padding(.leading, 36)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .onChange(of: currentDirectory) { _, _ in
+            expandedPaths = []
+        }
+    }
+}
+
+// MARK: - File Tree Node
+
+struct FileTreeNode: View {
+    let item: FileItem
+    let level: Int
+    @Binding var expandedPaths: Set<String>
+    let onNavigateInto: (URL) -> Void
+    let onOpenFile: (URL) -> Void
+
+    @State private var children: [FileItem] = []
+    @State private var isHovered = false
+
+    private var indentation: CGFloat { 8 + CGFloat(level) * 20 }
+    private var isExpanded: Bool { expandedPaths.contains(item.url.path) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 4) {
+                Spacer().frame(width: indentation)
+                Group {
+                    if item.isDirectory {
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16, height: 16)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                if isExpanded {
+                                    expandedPaths.remove(item.url.path)
+                                } else {
+                                    expandedPaths.insert(item.url.path)
+                                }
+                            }
+                    } else {
+                        Color.clear.frame(width: 16, height: 16)
+                    }
+                }
+                Image(nsImage: item.icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
+                Text(item.name)
+                    .font(.system(size: 13))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+            }
+            .frame(height: 28)
+            .background(isHovered ? Color.accentColor.opacity(0.08) : Color.clear)
+            .onHover { isHovered = $0 }
+            .onTapGesture(count: 2) {
+                if item.isDirectory {
+                    onNavigateInto(item.url)
+                } else {
+                    onOpenFile(item.url)
+                }
+            }
+
+            if isExpanded && item.isDirectory {
+                if children.isEmpty {
+                    Color.clear
+                        .onAppear { loadChildren() }
+                } else if children.isEmpty {
+                    HStack {
+                        Spacer().frame(width: indentation + 36)
+                        Text("空文件夹")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                        Spacer()
+                    }
+                    .frame(height: 24)
+                } else {
+                    ForEach(children) { child in
+                        VStack(spacing: 0) {
+                            FileTreeNode(
+                                item: child,
+                                level: level + 1,
+                                expandedPaths: $expandedPaths,
+                                onNavigateInto: onNavigateInto,
+                                onOpenFile: onOpenFile
+                            )
+                            Divider().padding(.leading, indentation + 44)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func loadChildren() {
+        let fm = FileManager.default
+        guard let contents = try? fm.contentsOfDirectory(
+            at: item.url,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: .skipsHiddenFiles
+        ) else { return }
+        children = contents.map { fileURL in
+            let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+            return FileItem(
+                url: fileURL,
+                name: fileURL.lastPathComponent,
+                isDirectory: isDir,
+                icon: NSWorkspace.shared.icon(forFile: fileURL.path)
+            )
+        }
+        .sorted {
+            if $0.isDirectory != $1.isDirectory { return $0.isDirectory }
+            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
         }
     }
 }
