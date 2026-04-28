@@ -151,6 +151,7 @@ struct PSMainPage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .top) { Divider() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBarView(currentPath: statusPath)
         }
@@ -661,10 +662,13 @@ private struct SidebarResizeHandle: View {
     @State private var dragStartWidth: CGFloat = 0
 
     var body: some View {
-        Color(NSColor.separatorColor)
-            .frame(width: 1)
-            .contentShape(Rectangle())
+        Color(NSColor.windowBackgroundColor)
             .frame(width: 8)
+            .contentShape(Rectangle())
+            .overlay(alignment: .leading) {
+                Color(NSColor.separatorColor)
+                    .frame(width: 1)
+            }
             .onHover { inside in
                 if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
             }

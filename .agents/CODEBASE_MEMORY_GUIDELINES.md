@@ -30,6 +30,23 @@ This project uses:
    - Combine both tools: IDE semantic index for quick discovery + knowledge graph for deep structural analysis.
    - Use MCP tool calls whenever available in your current IDE/agent.
 
+## Indexing Performance (PROXIMA 项目)
+
+- First-time index can take 5-20 minutes due to large dependencies.
+- Always use: `--memory-budget 4096 --workers 4`
+- Create `.cbmignore` in root with heavy exclusions:
+
+node_modules/
+dist/
+build/
+target/
+*.onnx
+*.pt
+*.bin
+logs/
+*.log
+text- Run indexing with: `codebase-memory-mcp index --force --memory-budget 4096 --workers 4`
+
 **Goal**: Achieve maximum efficiency and structural understanding across any IDE.
 
 <!-- END CODEBASE MEMORY INTEGRATION -->
