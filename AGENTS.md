@@ -58,7 +58,7 @@ All task tracking and session management **MUST** follow:
 
 → **./.agents/BEADS_GUIDELINES.md**
 
-- Read it at the start of every session.
+- Read it + run `bd prime` at the start of every session.
 - Use `bd` for ALL tracking (no markdown TODOs).
 - Strictly follow its Session Completion protocol (including mandatory `git push`).
 

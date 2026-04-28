@@ -99,6 +99,8 @@ struct PSMainPage: View {
     /// so we can assign its PersistentIdentifier to selectedFolderID.
     @State private var pendingSelectPath: String? = nil
 
+    @State private var sidebarWidth: CGFloat = 220
+
     private var canGoBack: Bool    { historyIndex > 0 }
     private var canGoForward: Bool { historyIndex < history.count - 1 }
     private var canGoUp: Bool {
@@ -119,14 +121,17 @@ struct PSMainPage: View {
     var body: some View {
         Group {
             if case .directory = panelState {
-                HSplitView {
+                HStack(spacing: 0) {
                     SidebarView(
                         onOpenFolder: openFolder,
                         savedFolders: savedFolders,
                         selectedFolderID: selectedFolderID,
                         onSelectFolder: navigateToSavedFolder
                     )
-                    .frame(minWidth: 200, idealWidth: 220, maxWidth: 280)
+                    .frame(width: sidebarWidth)
+
+                    // Draggable resize handle — visually identical to status bar top border
+                    SidebarResizeHandle(sidebarWidth: $sidebarWidth)
 
                     ContentAreaView(
                         fileItems: fileItems,
@@ -149,6 +154,8 @@ struct PSMainPage: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBarView(currentPath: statusPath)
         }
+        .toolbarBackground(Color(NSColor.controlBackgroundColor), for: .windowToolbar)
+        .toolbarBackground(.visible, for: .windowToolbar)
         // Release security-scoped access when the view goes away
         .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
         // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
@@ -644,6 +651,40 @@ struct NewFileSheet: View {
     }
 }
 
+// MARK: - Sidebar Resize Handle
+
+private struct SidebarResizeHandle: View {
+    @Binding var sidebarWidth: CGFloat
+
+    private let minWidth: CGFloat = 160
+    private let maxWidth: CGFloat = 360
+    @State private var dragStartWidth: CGFloat = 0
+
+    var body: some View {
+        Color(NSColor.separatorColor)
+            .frame(width: 1)
+            .contentShape(Rectangle())
+            .frame(width: 8)
+            .onHover { inside in
+                if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+            }
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { value in
+                        // Capture width at drag start only on the first event
+                        if dragStartWidth == 0 { dragStartWidth = sidebarWidth }
+                        let newWidth = dragStartWidth + value.translation.width
+                        sidebarWidth = min(max(newWidth, minWidth), maxWidth)
+                    }
+                    .onEnded { value in
+                        let newWidth = dragStartWidth + value.translation.width
+                        sidebarWidth = min(max(newWidth, minWidth), maxWidth)
+                        dragStartWidth = 0
+                    }
+            )
+    }
+}
+
 // MARK: - Sidebar
 
 struct SidebarView: View {
@@ -703,6 +744,7 @@ struct SidebarView: View {
 
             Spacer()
         }
+        // No explicit right border — handled by the Divider in PSMainPage
         .background(Color(NSColor.controlBackgroundColor))
     }
 }

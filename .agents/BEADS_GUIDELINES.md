@@ -4,6 +4,12 @@
 
 This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
 
+## Current Beads Mode
+- Mode: Embedded (single writer)
+- Version: 1.0.3
+- Always run `bd prime` at session start for latest context.
+- Session end MUST include: git commit + git push (work is not done until pushed)
+
 ### Quick Reference
 
 ```bash
