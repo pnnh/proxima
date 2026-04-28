@@ -1,0 +1,41 @@
+AGENTS.md
+  h_0d098b1c016293 45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "af1ca41ac1cb3175d0fdc059936e9f069f67893c",
+  "prompts": {
+    "50318e5efb84d809": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b0aed371-8495-4a58-a621-e07abfdbd2a5",
+        "model": "copilot/claude-sonnet-4.6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 230,
+      "total_deletions": 39,
+      "accepted_lines": 204,
+      "overriden_lines": 0
+    },
+    "e249cae53478e24e": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1777274321113",
+        "model": "unknown"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 133,
+      "total_deletions": 1,
+      "accepted_lines": 133,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}
