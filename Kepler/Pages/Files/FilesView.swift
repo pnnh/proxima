@@ -41,7 +41,7 @@ struct PSFilesNavComponent: View {
     }
 }
 
-#Preview {
-    PSFilesView()
-        .modelContainer(for: Item.self, inMemory: true)
-}
+//#Preview {
+//    PSFilesView()
+//        .modelContainer(for: Item.self, inMemory: true)
+//}

@@ -151,12 +151,12 @@ struct PSMainPage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .safeAreaInset(edge: .top, spacing: 0) { Divider() }
+        .overlay(alignment: .top) { Divider() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBarView(currentPath: statusPath)
         }
-        .toolbarBackground(.hidden, for: .windowToolbar)
-        .background(ToolbarBorderFix())
+        .toolbarBackground(Color(NSColor.controlBackgroundColor), for: .windowToolbar)
+        .toolbarBackground(.visible, for: .windowToolbar)
         // Release security-scoped access when the view goes away
         .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
         // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
@@ -176,6 +176,7 @@ struct PSMainPage: View {
         .sheet(isPresented: $showNewFileSheet) {
             NewFileSheet(existingNames: existingFileNames, onCreate: createTextFile)
         }
+        .toolbar(removing: .title)
         .toolbar {
             // ── Navigation (leading) ─────────────────────────────
             ToolbarItemGroup(placement: .navigation) {
@@ -220,7 +221,7 @@ struct PSMainPage: View {
                         .foregroundStyle(.secondary)
                         .background(Color.clear)
                 }
-            }
+            }.sharedBackgroundVisibility(.hidden)
 
             // ── Actions (trailing) ───────────────────────────────
             ToolbarItemGroup(placement: .primaryAction) {
@@ -256,8 +257,6 @@ struct PSMainPage: View {
                     }
                     .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
                     .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
-
-                    Divider()
 
                     Picker(appLanguage.text(.viewMode), selection: $viewMode) {
                         Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
@@ -679,15 +678,11 @@ private struct SidebarResizeHandle: View {
     @State private var dragStartWidth: CGFloat = 0
 
     var body: some View {
-        Color.clear
+            Color(NSColor.windowBackgroundColor)
             .frame(width: 8)
             .contentShape(Rectangle())
             .overlay(alignment: .leading) {
-                GeometryReader { geo in
-                    Color(NSColor.separatorColor)
-                        .frame(width: 1)
-                        .padding(.top, geo.safeAreaInsets.top)
-                }
+                Color(NSColor.separatorColor)
                 .frame(width: 1)
             }
             .onHover { inside in
