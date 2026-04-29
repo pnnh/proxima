@@ -155,8 +155,8 @@ struct PSMainPage: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBarView(currentPath: statusPath)
         }
-        .toolbarBackground(Color(NSColor.controlBackgroundColor), for: .windowToolbar)
-        .toolbarBackground(.visible, for: .windowToolbar)
+        .toolbarBackground(.hidden, for: .windowToolbar)
+        .background(ToolbarBorderFix())
         // Release security-scoped access when the view goes away
         .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
         // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
@@ -656,6 +656,21 @@ struct NewFileSheet: View {
 
 // MARK: - Sidebar Resize Handle
 
+// Removes the rounded-rect border that macOS Sonoma/Sequoia automatically
+// sets on the .principal ToolbarItem (NSToolbarItem.isBordered = true).
+private struct ToolbarBorderFix: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async {
+            view.window?.toolbar?.items.forEach { $0.isBordered = false }
+        }
+        return view
+    }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        nsView.window?.toolbar?.items.forEach { $0.isBordered = false }
+    }
+}
+
 private struct SidebarResizeHandle: View {
     @Binding var sidebarWidth: CGFloat
 
@@ -664,7 +679,7 @@ private struct SidebarResizeHandle: View {
     @State private var dragStartWidth: CGFloat = 0
 
     var body: some View {
-        Color(NSColor.windowBackgroundColor)
+        Color.clear
             .frame(width: 8)
             .contentShape(Rectangle())
             .overlay(alignment: .leading) {

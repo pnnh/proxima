@@ -1,5 +1,25 @@
 {
   "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code post-task",
+            "type": "command"
+          }
+        ],
+        "matcher": "Task"
+      },
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code post-todo",
+            "type": "command"
+          }
+        ],
+        "matcher": "TodoWrite"
+      }
+    ],
     "PreCompact": [
       {
         "hooks": [
@@ -11,7 +31,38 @@
         "matcher": ""
       }
     ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code pre-task",
+            "type": "command"
+          }
+        ],
+        "matcher": "Task"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code session-end",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
     "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code session-start",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      },
       {
         "hooks": [
           {
@@ -21,6 +72,33 @@
         ],
         "matcher": ""
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code stop",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "entire hooks claude-code user-prompt-submit",
+            "type": "command"
+          }
+        ],
+        "matcher": ""
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.entire/metadata/**)"
     ]
   }
 }
