@@ -77,9 +77,9 @@ bd close <id>         # Complete work
 
 ### Rules
 
-- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
+- Use `bd` for ALL task tracking — prefer `bd` over TodoWrite/TaskCreate/markdown TODO lists when available
 - Run `bd prime` for detailed command reference and session close protocol
-- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
+- Use `bd remember` for persistent project knowledge; Claude Code's native memory (MEMORY.md) is allowed as a fallback when `bd` is unavailable
 
 ## Session Completion
 
@@ -103,8 +103,8 @@ bd close <id>         # Complete work
 
 **CRITICAL RULES:**
 - Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
+- Do not leave work uncommitted locally at session end
+- Before pushing, confirm with the user if this is the first push or affects shared branches
 - If push fails, resolve and retry until it succeeds
 <!-- END BEADS INTEGRATION -->
 
@@ -131,7 +131,7 @@ This project uses:
    - Natural language / high-level search: Use IDE built-in semantic indexing.
    - Fall back to grep/read **only** when both tools cannot answer.
    - Always prefer graph queries to minimize tokens and improve accuracy.
-   - In thinking: explicitly state "Using codebase-memory-mcp because..."
+   - When falling back to grep/read, briefly state in your response why graph tools were insufficient.
 
 3. **Memory Management**
    - Persist architectural decisions via `manage_adr` MCP tool (purpose-built for Architecture Decision Records).

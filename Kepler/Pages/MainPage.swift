@@ -151,7 +151,7 @@ struct PSMainPage: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay(alignment: .top) { Divider() }
+        .safeAreaInset(edge: .top, spacing: 0) { Divider() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StatusBarView(currentPath: statusPath)
         }
@@ -683,8 +683,12 @@ private struct SidebarResizeHandle: View {
             .frame(width: 8)
             .contentShape(Rectangle())
             .overlay(alignment: .leading) {
-                Color(NSColor.separatorColor)
-                    .frame(width: 1)
+                GeometryReader { geo in
+                    Color(NSColor.separatorColor)
+                        .frame(width: 1)
+                        .padding(.top, geo.safeAreaInsets.top)
+                }
+                .frame(width: 1)
             }
             .onHover { inside in
                 if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bd --version)",
+      "mcp__codebase-memory-mcp__index_status",
+      "mcp__codebase-memory-mcp__get_architecture",
+      "mcp__codebase-memory-mcp__search_graph",
+      "Bash(bun --version)",
+      "mcp__codebase-memory-mcp__get_code_snippet",
+      "Bash(xcodebuild -project ./Kepler.xcodeproj -scheme Kepler -destination 'platform=macOS' build)"
+    ]
+  }
+}
