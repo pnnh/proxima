@@ -42,13 +42,13 @@
         "matcher": "Task"
       },
       {
-        "matcher": "Skill",
         "hooks": [
           {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/check-gstack.sh\""
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/check-gstack.sh\"",
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "Skill"
       }
     ],
     "SessionEnd": [
@@ -108,6 +108,19 @@
   "permissions": {
     "deny": [
       "Read(./.entire/metadata/**)"
+    ],
+
+    "allow": [
+      "Bash(bd --version)",
+      "mcp__codebase-memory-mcp__index_status",
+      "mcp__codebase-memory-mcp__get_architecture",
+      "mcp__codebase-memory-mcp__search_graph",
+      "Bash(bun --version)",
+      "mcp__codebase-memory-mcp__get_code_snippet",
+      "Bash(xcodebuild -project ./Kepler.xcodeproj -scheme Kepler -destination 'platform=macOS' build)",
+      "Bash(rtk grep *)",
+      "Bash(rtk find *)",
+      "Bash(rtk ls *)"
     ]
   }
 }

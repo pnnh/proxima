@@ -143,7 +143,7 @@ This project uses:
    - Combine both tools: IDE semantic index for quick discovery + knowledge graph for deep structural analysis.
    - Use MCP tool calls whenever available in your current IDE/agent.
 
-## Indexing (PROXIMA Project)
+## Indexing (Users-Larry-Projects-PROXIMA-proxima Project)
 
 - With `.cbmignore` properly configured, indexing is extremely fast (467 source files).
 - **Trigger one-shot index** (CLI mode):
