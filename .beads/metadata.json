@@ -1,7 +1,0 @@
-{
-  "database": "dolt",
-  "backend": "dolt",
-  "dolt_mode": "embedded",
-  "dolt_database": "proxima",
-  "project_id": "d02cbd6a-e532-4d16-a109-9893f9d7d4cc"
-}
