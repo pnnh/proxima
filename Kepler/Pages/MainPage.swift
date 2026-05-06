@@ -1291,26 +1291,26 @@ struct StatusBarView: View {
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 10) {
             if let path = currentPath {
                 Image(systemName: statusIcon(for: path))
                     .foregroundStyle(.secondary)
-                    .font(.caption)
+                    .font(.footnote)
                 Text(path.path)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
             } else {
                 Text(appLanguage.text(.noDirectorySelected))
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.tertiary)
             }
             Spacer()
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 5)
+        .padding(.vertical, 9)
         .background(Color(NSColor.controlBackgroundColor))
         .overlay(alignment: .top) { Divider() }
     }
