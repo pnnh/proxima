@@ -126,7 +126,8 @@ struct PSMainPage: View {
                         onOpenFolder: openFolder,
                         savedFolders: savedFolders,
                         selectedFolderID: selectedFolderID,
-                        onSelectFolder: navigateToSavedFolder
+                        onSelectFolder: navigateToSavedFolder,
+                        onMove: moveItems
                     )
                     .frame(width: sidebarWidth)
 
@@ -140,7 +141,8 @@ struct PSMainPage: View {
                         onNavigateInto: navigateInto,
                         onOpenFile: openFile,
                         onDelete: deleteItem,
-                        onRename: renameItem
+                        onRename: renameItem,
+                        onMove: moveItems
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
@@ -295,7 +297,8 @@ struct PSMainPage: View {
                 onNavigateInto: navigateInto,
                 onOpenFile: openFile,
                 onDelete: deleteItem,
-                onRename: renameItem
+                onRename: renameItem,
+                onMove: moveItems
             )
         case .textPreview(let url):
             TextFilePreviewView(url: url)
@@ -502,6 +505,14 @@ struct PSMainPage: View {
     private func renameItem(_ item: FileItem, to newName: String) {
         let dest = item.url.deletingLastPathComponent().appendingPathComponent(newName)
         try? FileManager.default.moveItem(at: item.url, to: dest)
+        if let d = currentDirectory { loadFiles(from: d) }
+    }
+
+    private func moveItems(_ urls: [URL], to destination: URL) {
+        for src in urls where src != destination {
+            let dest = destination.appendingPathComponent(src.lastPathComponent)
+            try? FileManager.default.moveItem(at: src, to: dest)
+        }
         if let d = currentDirectory { loadFiles(from: d) }
     }
 }
@@ -712,6 +723,7 @@ struct SidebarView: View {
     let savedFolders: [SavedFolder]
     let selectedFolderID: PersistentIdentifier?
     let onSelectFolder: (SavedFolder) -> Void
+    let onMove: ([URL], URL) -> Void
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     var body: some View {
@@ -752,10 +764,10 @@ struct SidebarView: View {
                         ForEach(savedFolders) { folder in
                             SidebarFolderRow(
                                 folder: folder,
-                                isSelected: folder.id == selectedFolderID
-                            ) {
-                                onSelectFolder(folder)
-                            }
+                                isSelected: folder.id == selectedFolderID,
+                                onTap: { onSelectFolder(folder) },
+                                onMove: onMove
+                            )
                         }
                     }
                 }
@@ -776,8 +788,10 @@ struct SidebarFolderRow: View {
     let folder: SavedFolder
     let isSelected: Bool
     let onTap: () -> Void
+    let onMove: ([URL], URL) -> Void
 
     @State private var isHovered = false
+    @State private var isDropTargeted = false
 
     var body: some View {
         HStack(spacing: 7) {
@@ -795,13 +809,19 @@ struct SidebarFolderRow: View {
         .background(
             RoundedRectangle(cornerRadius: 5)
                 .fill(
-                    isSelected
-                        ? Color.accentColor.opacity(0.18)
-                        : (isHovered ? Color.secondary.opacity(0.08) : Color.clear)
+                    isDropTargeted
+                        ? Color.accentColor.opacity(0.3)
+                        : isSelected
+                            ? Color.accentColor.opacity(0.18)
+                            : (isHovered ? Color.secondary.opacity(0.08) : Color.clear)
                 )
         )
         .onHover { isHovered = $0 }
         .onTapGesture { onTap() }
+        .dropDestination(for: URL.self, action: { urls, _ in
+            onMove(urls, URL(fileURLWithPath: folder.path))
+            return true
+        }, isTargeted: { isDropTargeted = $0 })
     }
 }
 
@@ -815,6 +835,7 @@ struct ContentAreaView: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    let onMove: ([URL], URL) -> Void
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     let columns = [GridItem(.adaptive(minimum: 80, maximum: 110), spacing: 12)]
@@ -842,7 +863,8 @@ struct ContentAreaView: View {
                                     onNavigateInto: onNavigateInto,
                                     onOpenFile: onOpenFile,
                                     onDelete: onDelete,
-                                    onRename: onRename
+                                    onRename: onRename,
+                                    onMove: onMove
                                 )
                             }
                         }
@@ -855,7 +877,8 @@ struct ContentAreaView: View {
                         onNavigateInto: onNavigateInto,
                         onOpenFile: onOpenFile,
                         onDelete: onDelete,
-                        onRename: onRename
+                        onRename: onRename,
+                        onMove: onMove
                     )
                 }
             }
@@ -872,10 +895,12 @@ struct FileItemView: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    let onMove: ([URL], URL) -> Void
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var thumbnail: NSImage? = nil
     @State private var isHovered = false
+    @State private var isDropTargeted = false
     @State private var isRenaming = false
     @State private var editingName = ""
     @State private var showDeleteConfirm = false
@@ -934,9 +959,18 @@ struct FileItemView: View {
             }
         }
         .padding(8)
-        .background(isHovered ? Color.accentColor.opacity(0.12) : Color.clear,
-                    in: RoundedRectangle(cornerRadius: 7))
+        .background(
+            (item.isDirectory && isDropTargeted) ? Color.accentColor.opacity(0.25) :
+            isHovered ? Color.accentColor.opacity(0.12) : Color.clear,
+            in: RoundedRectangle(cornerRadius: 7)
+        )
         .onHover { isHovered = $0 }
+        .draggable(item.url)
+        .dropDestination(for: URL.self, action: { urls, _ in
+            guard item.isDirectory else { return false }
+            onMove(urls, item.url)
+            return true
+        }, isTargeted: { isDropTargeted = $0 })
         .onTapGesture(count: 2) {
             guard !isRenaming else { return }
             if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
@@ -1000,6 +1034,7 @@ struct FileTreeView: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    let onMove: ([URL], URL) -> Void
 
     @State private var expandedPaths: Set<String> = []
 
@@ -1014,7 +1049,8 @@ struct FileTreeView: View {
                         onNavigateInto: onNavigateInto,
                         onOpenFile: onOpenFile,
                         onDelete: onDelete,
-                        onRename: onRename
+                        onRename: onRename,
+                        onMove: onMove
                     )
                     Divider().padding(.leading, 36)
                 }
@@ -1037,10 +1073,12 @@ struct FileTreeNode: View {
     let onOpenFile: (URL) -> Void
     let onDelete: (FileItem) -> Void
     let onRename: (FileItem, String) -> Void
+    let onMove: ([URL], URL) -> Void
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var children: [FileItem] = []
     @State private var isHovered = false
+    @State private var isDropTargeted = false
     @State private var isRenaming = false
     @State private var editingName = ""
     @State private var showDeleteConfirm = false
@@ -1095,8 +1133,17 @@ struct FileTreeNode: View {
                 Spacer()
             }
             .frame(height: 28)
-            .background(isHovered ? Color.accentColor.opacity(0.08) : Color.clear)
+            .background(
+                (item.isDirectory && isDropTargeted) ? Color.accentColor.opacity(0.2) :
+                isHovered ? Color.accentColor.opacity(0.08) : Color.clear
+            )
             .onHover { isHovered = $0 }
+            .draggable(item.url)
+            .dropDestination(for: URL.self, action: { urls, _ in
+                guard item.isDirectory else { return false }
+                onMove(urls, item.url)
+                return true
+            }, isTargeted: { isDropTargeted = $0 })
             .onTapGesture(count: 2) {
                 guard !isRenaming else { return }
                 if item.isDirectory { onNavigateInto(item.url) } else { onOpenFile(item.url) }
@@ -1148,7 +1195,8 @@ struct FileTreeNode: View {
                                 onNavigateInto: onNavigateInto,
                                 onOpenFile: onOpenFile,
                                 onDelete: onDelete,
-                                onRename: onRename
+                                onRename: onRename,
+                                onMove: onMove
                             )
                             Divider().padding(.leading, indentation + 44)
                         }
