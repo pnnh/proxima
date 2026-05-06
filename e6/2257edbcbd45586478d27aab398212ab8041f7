@@ -1,0 +1,51 @@
+.beads/issues.jsonl
+  b21a6ab8507ea994 1-2
+CLAUDE.md
+  h_0d098b1c016293 1,3
+AGENTS.md
+  h_0d098b1c016293 146
+README.md
+  dfb7e00af093c9bf 1,3-199
+.claude/.gitignore
+  h_0d098b1c016293 1
+.claude/settings.json
+  h_0d098b1c016293 47-48,50-51,111-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "e62257edbcbd45586478d27aab398212ab8041f7",
+  "prompts": {
+    "b21a6ab8507ea994": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71e14eb9-4627-4c71-9150-ba97d0f0b33a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 8,
+      "total_deletions": 3,
+      "accepted_lines": 2,
+      "overriden_lines": 0
+    },
+    "dfb7e00af093c9bf": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a2a8e7f4-9817-4c2e-94f5-a87705f1928c",
+        "model": "copilot/auto"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 198,
+      "total_deletions": 2,
+      "accepted_lines": 198,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}
