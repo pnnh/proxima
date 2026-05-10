@@ -1,0 +1,20 @@
+.gitignore
+  h_6465a203f88bd5 125-126
+.cbmignore
+  h_6465a203f88bd5 49-175
+proxima.code-workspace
+  h_6465a203f88bd5 11-13
+.graphifyignore
+  h_6465a203f88bd5 1-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.1",
+  "base_commit_sha": "3f0214695f9d165b36fa015ac20536031cbd0566",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

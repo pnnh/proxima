@@ -1,0 +1,25 @@
+Kepler/Pages/MainPage.swift
+  f9106ff333d28072 129-130,144-145,300-301,510-517,726,767-770,791,794,812-816,821-824,838,866-867,880-881,898,903,962-966,968-973,1037,1052-1053,1076,1081,1136-1139,1141-1146,1198-1199
+.beads/issues.jsonl
+  f9106ff333d28072 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "c48190849015f3193f72fd7843d2d740ae70011d",
+  "prompts": {
+    "f9106ff333d28072": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "49a671a6-cbbe-46fc-af37-d44a66ee1246",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 71,
+      "total_deletions": 23,
+      "accepted_lines": 67,
+      "overriden_lines": 0
+    }
+  }
+}

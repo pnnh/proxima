@@ -1,0 +1,23 @@
+Kepler/Pages/MainPage.swift
+  f9106ff333d28072 1294,1298,1300,1307,1313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "3418925926b921a0edce846478ba57fc2b3372ad",
+  "prompts": {
+    "f9106ff333d28072": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "49a671a6-cbbe-46fc-af37-d44a66ee1246",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 6,
+      "total_deletions": 6,
+      "accepted_lines": 5,
+      "overriden_lines": 1
+    }
+  }
+}

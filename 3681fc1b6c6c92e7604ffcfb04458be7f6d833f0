@@ -1,0 +1,26 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "3681fc1b6c6c92e7604ffcfb04458be7f6d833f0",
+  "prompts": {
+    "f9106ff333d28072": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "49a671a6-cbbe-46fc-af37-d44a66ee1246",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 1,
+      "total_deletions": 1,
+      "accepted_lines": 0,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}
