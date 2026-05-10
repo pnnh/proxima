@@ -10,6 +10,10 @@
     <File Path="Directory.Build.props" />
   </Folder>
   <Project Path="build/windows/MTGliese.vcxproj" Id="cf478d08-f4ac-313d-90ac-c1e85c9b6a81" />
+  <Project Path="windows/WorkerProcess/WorkerProcess.vcxproj" Id="f3e2d1c0-b9a8-4567-89ab-cdef01234567">
+    <BuildType Solution="MinSizeRel|*" Project="Debug" />
+    <BuildType Solution="RelWithDebInfo|*" Project="Release" />
+  </Project>
   <Project Path="windows/CppWinRTComponent/CppWinRTComponent.vcxproj" Id="c7553fb9-0df2-4edb-9316-5b1852a444bf">
     <BuildType Solution="MinSizeRel|*" Project="Debug" />
     <BuildType Solution="RelWithDebInfo|*" Project="Release" />

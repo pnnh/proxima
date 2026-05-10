@@ -68,6 +68,21 @@
     <ProjectReference Include="..\CppWinRTProjection\CppWinRTProjection.csproj" />
   </ItemGroup>
 
+  <!--
+    Include WorkerProcess.exe in the MSIX package.
+    The native exe is built by WorkerProcess.vcxproj and placed in the same
+    output directory. CopyToPublishDirectory ensures it ends up in the AppX
+    bundle alongside CsWinRTApp.exe, so WorkerManager can find it via
+    GetModuleFileName-based path derivation.
+  -->
+  <ItemGroup>
+    <Content Include="..\WorkerProcess\$(Platform)\$(Configuration)\WorkerProcess.exe"
+             Condition="Exists('..\WorkerProcess\$(Platform)\$(Configuration)\WorkerProcess.exe')">
+      <Link>WorkerProcess.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
   <ItemGroup>
     <Content Update="Assets\bird.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

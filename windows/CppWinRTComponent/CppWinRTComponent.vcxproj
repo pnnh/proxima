@@ -121,6 +121,9 @@
     <ClInclude Include="SvgConverter.h">
       <DependentUpon>SvgConverter.cpp</DependentUpon>
     </ClInclude>
+    <ClInclude Include="WorkerManager.h">
+      <DependentUpon>WorkerManager.cpp</DependentUpon>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -128,6 +131,10 @@
     </ClCompile>
     <ClCompile Include="Class.cpp" />
     <ClCompile Include="SvgConverter.cpp" />
+    <ClCompile Include="WorkerManager.cpp" />
+    <ClCompile Include="..\common\pipe_channel.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -138,6 +145,10 @@
     <Midl Include="SvgConverter.idl">
       <SubType>Code</SubType>
       <DependentUpon>SvgConverter.cpp</DependentUpon>
+    </Midl>
+    <Midl Include="WorkerManager.idl">
+      <SubType>Code</SubType>
+      <DependentUpon>WorkerManager.cpp</DependentUpon>
     </Midl>
   </ItemGroup>
   <ItemGroup>

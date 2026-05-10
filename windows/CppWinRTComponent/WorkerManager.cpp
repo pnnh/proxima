@@ -1,0 +1,346 @@
+#include "pch.h"
+#include "WorkerManager.h"
+#if __has_include("WorkerManager.g.cpp")
+#include "WorkerManager.g.cpp"
+#endif
+
+namespace winrt::CppWinRTComponent::implementation
+{
+    // -----------------------------------------------------------------------
+    // Destructor
+    // -----------------------------------------------------------------------
+    WorkerManager::~WorkerManager()
+    {
+        Shutdown();
+    }
+
+    // -----------------------------------------------------------------------
+    // Public interface
+    // -----------------------------------------------------------------------
+    void WorkerManager::Initialize()
+    {
+        // Idempotency guard — call Shutdown() first to restart.
+        if (m_jobObject)
+        {
+            return;
+        }
+
+        // Reset crash counter when user re-initializes after a WorkerFailed event.
+        m_restartCount.store(0, std::memory_order_relaxed);
+        m_shuttingDown.store(false, std::memory_order_release);
+
+        // 1. Create Job Object with KILL_ON_JOB_CLOSE so the worker is
+        //    automatically terminated when the UI process exits and its last
+        //    handle to the Job Object is closed.
+        m_jobObject.reset(CreateJobObjectW(nullptr, nullptr));
+        if (!m_jobObject)
+        {
+            winrt::throw_last_error();
+        }
+
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(m_jobObject.get(),
+                                     JobObjectExtendedLimitInformation,
+                                     &jeli, sizeof(jeli)))
+        {
+            winrt::throw_last_error();
+        }
+
+        // 3. Generate a unique pipe name.
+        m_pipeName = L"\\\\.\\pipe\\proxima-worker-"
+            + std::to_wstring(GetCurrentProcessId())
+            + L"-"
+            + std::to_wstring(GetTickCount64());
+
+        // 4. Start the pipe server (creates the server end and waits for client
+        //    asynchronously on a background thread).
+        m_pipeServer.Start(m_pipeName);
+
+        // 5. Launch the worker process.
+        LaunchWorkerInternal();
+    }
+
+    void WorkerManager::Shutdown()
+    {
+        m_shuttingDown.store(true, std::memory_order_release);
+
+        // Extract the wait handle under the lock so we can unregister it
+        // safely outside the lock (UnregisterWaitEx may block).
+        HANDLE waitHandle = nullptr;
+        {
+            auto lock = winrt::slim_lock_guard(m_mutex);
+            waitHandle = m_waitHandle;
+            m_waitHandle = nullptr;
+        }
+
+        if (waitHandle)
+        {
+            // INVALID_HANDLE_VALUE: block until any in-flight callbacks finish.
+            // This guarantees that WaitCallbackThunk will not execute after this
+            // returns, making it safe to destroy member data.
+            UnregisterWaitEx(waitHandle, INVALID_HANDLE_VALUE);
+        }
+
+        // Terminate the worker if it is still alive.
+        {
+            auto lock = winrt::slim_lock_guard(m_mutex);
+            if (m_processHandle)
+            {
+                TerminateProcess(m_processHandle.get(), 0);
+                WaitForSingleObject(m_processHandle.get(), 3000);
+                m_processHandle.reset();
+            }
+        }
+
+        m_pipeServer.Stop();
+    }
+
+    int32_t WorkerManager::MaxRestartCount() const noexcept
+    {
+        return m_maxRestartCount;
+    }
+
+    void WorkerManager::MaxRestartCount(int32_t value) noexcept
+    {
+        m_maxRestartCount = value;
+    }
+
+    int32_t WorkerManager::RestartCount() const noexcept
+    {
+        return m_restartCount.load(std::memory_order_relaxed);
+    }
+
+    winrt::hstring WorkerManager::PipeName() const noexcept
+    {
+        return winrt::hstring{ m_pipeName };
+    }
+
+    // -----------------------------------------------------------------------
+    // Events
+    // -----------------------------------------------------------------------
+    winrt::event_token WorkerManager::WorkerStarted(
+        Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler)
+    {
+        return m_workerStarted.add(handler);
+    }
+    void WorkerManager::WorkerStarted(winrt::event_token const& token) noexcept
+    {
+        m_workerStarted.remove(token);
+    }
+
+    winrt::event_token WorkerManager::WorkerStopped(
+        Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler)
+    {
+        return m_workerStopped.add(handler);
+    }
+    void WorkerManager::WorkerStopped(winrt::event_token const& token) noexcept
+    {
+        m_workerStopped.remove(token);
+    }
+
+    winrt::event_token WorkerManager::WorkerCrashed(
+        Windows::Foundation::TypedEventHandler<CppWinRTComponent::WorkerManager,
+                                               CppWinRTComponent::WorkerCrashInfo> const& handler)
+    {
+        return m_workerCrashed.add(handler);
+    }
+    void WorkerManager::WorkerCrashed(winrt::event_token const& token) noexcept
+    {
+        m_workerCrashed.remove(token);
+    }
+
+    winrt::event_token WorkerManager::WorkerFailed(
+        Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler)
+    {
+        return m_workerFailed.add(handler);
+    }
+    void WorkerManager::WorkerFailed(winrt::event_token const& token) noexcept
+    {
+        m_workerFailed.remove(token);
+    }
+
+    // -----------------------------------------------------------------------
+    // Private helpers
+    // -----------------------------------------------------------------------
+    void WorkerManager::LaunchWorkerInternal()
+    {
+        // Derive WorkerProcess.exe path from the current executable's directory.
+        wchar_t exePath[MAX_PATH]{};
+        if (!GetModuleFileNameW(nullptr, exePath, MAX_PATH))
+        {
+            winrt::throw_last_error();
+        }
+
+        wchar_t* lastSlash = wcsrchr(exePath, L'\\');
+        if (!lastSlash)
+        {
+            winrt::throw_hresult(E_UNEXPECTED);
+        }
+
+        constexpr wchar_t kWorkerName[] = L"WorkerProcess.exe";
+        const size_t remainingChars = MAX_PATH - static_cast<size_t>(lastSlash - exePath) - 1;
+        if (wcslen(kWorkerName) >= remainingChars)
+        {
+            winrt::throw_hresult(E_UNEXPECTED);
+        }
+        wcscpy_s(lastSlash + 1, remainingChars, kWorkerName);
+
+        // Build command line: WorkerProcess.exe --pipe <pipeName>
+        // Must be a mutable buffer; CreateProcess may modify it.
+        std::wstring cmdLine = std::wstring(exePath) + L" --pipe " + m_pipeName;
+
+        STARTUPINFOW si{};
+        si.cb = sizeof(si);
+        si.dwFlags = STARTF_USESHOWWINDOW;
+        si.wShowWindow = SW_HIDE;
+
+        PROCESS_INFORMATION pi{};
+        if (!CreateProcessW(
+                exePath,
+                cmdLine.data(),
+                nullptr,   // default process security
+                nullptr,   // default thread security
+                FALSE,     // do not inherit handles
+                CREATE_NO_WINDOW,
+                nullptr,   // inherit environment
+                nullptr,   // inherit working directory
+                &si,
+                &pi))
+        {
+            winrt::throw_last_error();
+        }
+
+        // Close the thread handle immediately; we only care about the process.
+        CloseHandle(pi.hThread);
+        m_processHandle.reset(pi.hProcess);
+
+        // Assign the new process to the Job Object.
+        AssignProcessToJobObject(m_jobObject.get(), m_processHandle.get());
+
+        // Register an async wait for process exit.
+        HANDLE waitHandle = nullptr;
+        RegisterWaitForSingleObject(
+            &waitHandle,
+            m_processHandle.get(),
+            WaitCallbackThunk,
+            this,       // raw this; lifetime guaranteed by Shutdown/destructor
+            INFINITE,
+            WT_EXECUTEONLYONCE);
+
+        {
+            auto lock = winrt::slim_lock_guard(m_mutex);
+            m_waitHandle = waitHandle;
+        }
+
+        // Notify listeners that the worker has started.
+        m_workerStarted(*this, nullptr);
+    }
+
+    void WorkerManager::OnWorkerExited(DWORD exitCode) noexcept
+    {
+        if (m_shuttingDown.load(std::memory_order_acquire))
+        {
+            // Intentional shutdown — fire WorkerStopped.
+            m_workerStopped(*this, nullptr);
+            return;
+        }
+
+        if (exitCode != 0)
+        {
+            // Unexpected crash — fire WorkerCrashed and schedule a restart.
+            CppWinRTComponent::WorkerCrashInfo info{ static_cast<int32_t>(exitCode) };
+            m_workerCrashed(*this, info);
+
+            const int32_t attempt = m_restartCount.fetch_add(1, std::memory_order_relaxed) + 1;
+            if (attempt > m_maxRestartCount)
+            {
+                // Exceeded consecutive crash limit.
+                OutputDebugStringW((L"[WorkerManager] Crash limit reached after " +
+                    std::to_wstring(attempt - 1) + L" restarts. Giving up.\n").c_str());
+                m_workerFailed(*this, nullptr);
+                return;
+            }
+
+            // Exponential back-off: 1 s / 2 s / 4 s / 8 s / … capped at 30 s.
+            constexpr uint32_t kMaxDelayMs = 30000u;
+            const uint32_t delayMs = std::min(
+                1000u << static_cast<uint32_t>(std::min(attempt - 1, 4)),
+                kMaxDelayMs);
+
+            OutputDebugStringW((L"[WorkerManager] Worker crashed (exit=" +
+                std::to_wstring(exitCode) + L"), restarting in " +
+                std::to_wstring(delayMs) + L" ms (attempt " +
+                std::to_wstring(attempt) + L").\n").c_str());
+
+            RestartAfterDelay(delayMs);
+        }
+        else
+        {
+            // Clean exit without a Shutdown() call — treat as stopped.
+            m_workerStopped(*this, nullptr);
+        }
+    }
+
+    winrt::fire_and_forget WorkerManager::RestartAfterDelay(uint32_t delayMs)
+    {
+        // Keep the object alive for the duration of the delay.
+        auto strong = get_strong();
+
+        co_await winrt::resume_after(std::chrono::milliseconds(delayMs));
+
+        if (strong->m_shuttingDown.load(std::memory_order_acquire))
+        {
+            co_return;
+        }
+
+        // Regenerate the pipe name for the new worker instance.
+        strong->m_pipeName = L"\\\\.\\pipe\\proxima-worker-"
+            + std::to_wstring(GetCurrentProcessId())
+            + L"-"
+            + std::to_wstring(GetTickCount64());
+
+        // Restart the pipe server with the new name.
+        strong->m_pipeServer.Stop();
+        strong->m_pipeServer.Start(strong->m_pipeName);
+
+        try
+        {
+            strong->LaunchWorkerInternal();
+        }
+        catch (...)
+        {
+            OutputDebugStringW(L"[WorkerManager] Failed to restart worker process.\n");
+        }
+    }
+
+    // Static thread-pool callback: `lpParameter` is a raw `WorkerManager*`.
+    // The object is guaranteed alive because Shutdown()/destructor blocks in
+    // UnregisterWaitEx(INVALID_HANDLE_VALUE) until this function returns.
+    /*static*/
+    VOID CALLBACK WorkerManager::WaitCallbackThunk(
+        PVOID lpParameter, BOOLEAN /*timerOrWaitFired*/) noexcept
+    {
+        auto* self = static_cast<WorkerManager*>(lpParameter);
+
+        DWORD exitCode = 0;
+        GetExitCodeProcess(self->m_processHandle.get(), &exitCode);
+
+        // Clean up the wait registration (non-blocking; we are the callback).
+        HANDLE waitHandle = nullptr;
+        {
+            auto lock = winrt::slim_lock_guard(self->m_mutex);
+            waitHandle = self->m_waitHandle;
+            self->m_waitHandle = nullptr;
+        }
+        if (waitHandle)
+        {
+            // nullptr: do not wait for other callbacks (there are none for
+            // WT_EXECUTEONLYONCE, and calling with INVALID_HANDLE_VALUE here
+            // would deadlock since we are on the callback thread).
+            UnregisterWaitEx(waitHandle, nullptr);
+        }
+
+        self->OnWorkerExited(exitCode);
+    }
+}

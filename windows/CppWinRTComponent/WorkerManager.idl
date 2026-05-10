@@ -1,0 +1,43 @@
+namespace CppWinRTComponent
+{
+    struct WorkerCrashInfo
+    {
+        Int32 ExitCode;
+    };
+
+    [default_interface]
+    runtimeclass WorkerManager
+    {
+        WorkerManager();
+
+        // Launches WorkerProcess.exe under a Windows Job Object.
+        // Throws on failure to create the Job Object or launch the process.
+        void Initialize();
+
+        // Signals the worker to stop and waits for it to exit.
+        // Safe to call multiple times.
+        void Shutdown();
+
+        // Read-write: maximum consecutive crash restarts before giving up.
+        Int32 MaxRestartCount;
+
+        // Read-only: number of restarts performed since Initialize().
+        Int32 RestartCount { get; };
+
+        // Read-only: Named Pipe name passed to the worker process.
+        String PipeName { get; };
+
+        // Raised after the worker process starts successfully.
+        event Windows.Foundation.EventHandler<Object> WorkerStarted;
+
+        // Raised when the worker exits cleanly (exit code 0 or Shutdown called).
+        event Windows.Foundation.EventHandler<Object> WorkerStopped;
+
+        // Raised when the worker exits with a non-zero exit code.
+        event Windows.Foundation.TypedEventHandler<WorkerManager, WorkerCrashInfo> WorkerCrashed;
+
+        // Raised when consecutive crashes exceed MaxRestartCount. No further
+        // restart is attempted until Initialize() is called again.
+        event Windows.Foundation.EventHandler<Object> WorkerFailed;
+    }
+}
