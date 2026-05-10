@@ -1,8 +1,17 @@
 #include "pch.h"
 #include "../common/pipe_channel.h"
 #include "../common/ipc_protocol.h"
+#include "model_loader.h"
+#include "analysis_engine.h"
 
-// Parse --pipe <name> from command line arguments.
+#include <fstream>
+#include <iterator>
+#include <msgpack.hpp>
+
+// -----------------------------------------------------------------------
+// Helpers
+// -----------------------------------------------------------------------
+
 static std::wstring ParsePipeArg(int argc, wchar_t* argv[])
 {
     for (int i = 1; i < argc - 1; ++i)
@@ -14,6 +23,55 @@ static std::wstring ParsePipeArg(int argc, wchar_t* argv[])
     }
     return {};
 }
+
+// Serialize a TextAnalysisResult into MessagePack bytes.
+static std::vector<uint8_t> PackTextResult(
+    const WorkerAI::TextAnalysisResult& r)
+{
+    msgpack::sbuffer buf;
+    msgpack::packer<msgpack::sbuffer> pk(buf);
+    pk.pack_map(3);
+    pk.pack(std::string("tags"));
+    pk.pack(r.tags);
+    pk.pack(std::string("summary"));
+    pk.pack(r.summary);
+    pk.pack(std::string("language"));
+    pk.pack(r.language);
+    return { reinterpret_cast<const uint8_t*>(buf.data()),
+             reinterpret_cast<const uint8_t*>(buf.data()) + buf.size() };
+}
+
+// Serialize an ImageAnalysisResult into MessagePack bytes.
+static std::vector<uint8_t> PackImageResult(
+    const WorkerAI::ImageAnalysisResult& r)
+{
+    msgpack::sbuffer buf;
+    msgpack::packer<msgpack::sbuffer> pk(buf);
+    pk.pack_map(3);
+    pk.pack(std::string("tags"));
+    pk.pack(r.tags);
+    pk.pack(std::string("description"));
+    pk.pack(r.description);
+    pk.pack(std::string("confidence"));
+    pk.pack(r.confidence);
+    return { reinterpret_cast<const uint8_t*>(buf.data()),
+             reinterpret_cast<const uint8_t*>(buf.data()) + buf.size() };
+}
+
+// Read a UTF-8 text file; returns empty string on error.
+static std::string ReadTextFile(const std::wstring& wpath)
+{
+    const std::string path(wpath.begin(), wpath.end());
+    std::ifstream ifs(path, std::ios::binary);
+    if (!ifs) return {};
+    return std::string(
+        std::istreambuf_iterator<char>(ifs),
+        std::istreambuf_iterator<char>());
+}
+
+// -----------------------------------------------------------------------
+// Main
+// -----------------------------------------------------------------------
 
 int wmain(int argc, wchar_t* argv[])
 {
@@ -28,38 +86,98 @@ int wmain(int argc, wchar_t* argv[])
 
     OutputDebugStringW((L"[WorkerProcess] Starting. Pipe: " + pipeName + L"\n").c_str());
 
+    // ---- Model initialisation ----
+    // A single ModelLoader is shared across all requests (single-threaded).
+    const WorkerAI::Backend backend = WorkerAI::DetectBestBackend();
+    OutputDebugStringW((std::wstring(L"[WorkerProcess] Selected backend: ") +
+        std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(
+            WorkerAI::BackendName(backend)) + L"\n").c_str());
+
+    WorkerAI::ModelLoader modelLoader;
+
+    // Attempt to load the default text model on startup; failure is non-fatal —
+    // analyse_image/analyse_text will return error if no model is loaded.
+    constexpr const char* kDefaultTextModel = "text-model.gguf";
+    try
+    {
+        modelLoader.Load(kDefaultTextModel, backend);
+        OutputDebugStringW(L"[WorkerProcess] Text model loaded.\n");
+    }
+    catch (const std::exception& ex)
+    {
+        OutputDebugStringW((std::wstring(L"[WorkerProcess] Text model not found: ") +
+            std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(ex.what()) +
+            L"\n").c_str());
+    }
+
+    // ---- Request dispatcher (runs on this thread; serialises all inference) ----
     ProximaIpc::PipeClient client;
 
-    // Register the request dispatcher.
     client.SetRequestHandler(
-        [](uint64_t id,
-           const std::string& type,
-           const std::vector<uint8_t>& /*data*/,
-           std::function<void(bool, std::vector<uint8_t>, std::string)> reply)
+        [&modelLoader](
+            uint64_t /*id*/,
+            const std::string& type,
+            const std::vector<uint8_t>& data,
+            std::function<void(bool, std::vector<uint8_t>, std::string)> reply)
         {
+            // The file path is the raw data field (UTF-8 encoded wide path bytes).
+            const std::wstring filePath(
+                reinterpret_cast<const wchar_t*>(data.data()),
+                data.size() / sizeof(wchar_t));
+
             if (type == ProximaIpc::kTypePing)
             {
                 reply(true, {}, {});
+                return;
             }
-            else if (type == ProximaIpc::kTypeAnalyzeImage ||
-                     type == ProximaIpc::kTypeAnalyzeText)
+
+            if (type == ProximaIpc::kTypeAnalyzeText)
             {
-                // TODO (proxima-c9k / proxima-4rl): dispatch to the llama.cpp
-                // inference engine. For now return a placeholder response.
-                reply(false, {}, "not implemented");
+                try
+                {
+                    const std::string content = ReadTextFile(filePath);
+                    if (content.empty())
+                    {
+                        reply(false, {}, "Empty or unreadable file.");
+                        return;
+                    }
+                    WorkerAI::TextAnalyzer analyzer(modelLoader);
+                    const auto result = analyzer.Analyze(content);
+                    reply(true, PackTextResult(result), {});
+                }
+                catch (const std::exception& ex)
+                {
+                    reply(false, {}, ex.what());
+                }
+                return;
             }
-            else if (type == ProximaIpc::kTypeCancel)
+
+            if (type == ProximaIpc::kTypeAnalyzeImage)
             {
-                // TODO (proxima-quk): implement cancellation.
+                try
+                {
+                    WorkerAI::ImageAnalyzer analyzer(modelLoader);
+                    const auto result = analyzer.Analyze(filePath);
+                    reply(true, PackImageResult(result), {});
+                }
+                catch (const std::exception& ex)
+                {
+                    reply(false, {}, ex.what());
+                }
+                return;
+            }
+
+            if (type == ProximaIpc::kTypeCancel)
+            {
+                // Cancellation is handled at the IPC layer by closing the pipe.
                 reply(true, {}, {});
+                return;
             }
-            else
-            {
-                reply(false, {}, "unknown request type: " + type);
-            }
+
+            reply(false, {}, "unknown request type: " + type);
         });
 
-    // Connect to the Named Pipe server (created by WorkerManager).
+    // ---- Connect to WorkerManager's Named Pipe server ----
     try
     {
         client.Connect(pipeName);
@@ -72,12 +190,11 @@ int wmain(int argc, wchar_t* argv[])
     }
 
     OutputDebugStringW(L"[WorkerProcess] Connected to pipe. Entering message loop.\n");
-
-    // Blocking message loop; returns when the pipe is disconnected or Stop() fires.
     client.Run();
 
     OutputDebugStringW(L"[WorkerProcess] Pipe disconnected. Exiting cleanly.\n");
     winrt::uninit_apartment();
     return 0;
 }
+
 

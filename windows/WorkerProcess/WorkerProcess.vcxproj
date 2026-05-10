@@ -103,6 +103,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="model_loader.h" />
+    <ClInclude Include="analysis_engine.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -110,6 +111,7 @@
     </ClCompile>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="model_loader.cpp" />
+    <ClCompile Include="analysis_engine.cpp" />
     <ClCompile Include="..\common\pipe_channel.cpp" />
   </ItemGroup>
   <ItemGroup>

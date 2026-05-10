@@ -4,6 +4,8 @@
 #include "WorkerManager.g.cpp"
 #endif
 
+#include <msgpack.hpp>
+
 namespace winrt::CppWinRTComponent::implementation
 {
     // -----------------------------------------------------------------------
@@ -55,6 +57,24 @@ namespace winrt::CppWinRTComponent::implementation
 
         // 4. Start the pipe server (creates the server end and waits for client
         //    asynchronously on a background thread).
+        m_pipeServer.SetResponseHandler(
+            [this](ProximaIpc::PipeServer::Response response)
+            {
+                PendingCallback cb;
+                {
+                    std::lock_guard<std::mutex> lock(m_pendingMutex);
+                    auto it = m_pending.find(response.id);
+                    if (it != m_pending.end())
+                    {
+                        cb = std::move(it->second);
+                        m_pending.erase(it);
+                    }
+                }
+                if (cb)
+                {
+                    cb(response.ok, std::move(response.data), std::move(response.error));
+                }
+            });
         m_pipeServer.Start(m_pipeName);
 
         // 5. Launch the worker process.
@@ -342,5 +362,133 @@ namespace winrt::CppWinRTComponent::implementation
         }
 
         self->OnWorkerExited(exitCode);
+    }
+
+    // -----------------------------------------------------------------------
+    // AI analysis async methods
+    // -----------------------------------------------------------------------
+
+    // Internal: send a request and resume the coroutine when the response arrives.
+    Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+        WorkerManager::SendAnalysisRequestAsync(
+            std::string_view requestType,
+            winrt::hstring filePath)
+    {
+        if (!m_pipeServer.IsConnected())
+        {
+            throw winrt::hresult_error(E_NOT_VALID_STATE,
+                L"Worker is not connected. Call Initialize() first.");
+        }
+
+        // Encode the file path as raw wchar_t bytes — matches WorkerProcess decoding.
+        const std::wstring wpath{ filePath };
+        std::vector<uint8_t> data(
+            reinterpret_cast<const uint8_t*>(wpath.data()),
+            reinterpret_cast<const uint8_t*>(wpath.data()) + wpath.size() * sizeof(wchar_t));
+
+        // Allocate a request ID and register a promise.
+        uint64_t requestId = 0;
+        {
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            requestId = m_nextRequestId++;
+        }
+
+        // Create a Win32 event to signal coroutine completion.
+        wil::unique_event completionEvent(wil::EventOptions::None);
+        bool responseOk = false;
+        std::vector<uint8_t> responseData;
+        std::string responseError;
+
+        {
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            m_pending[requestId] =
+                [&responseOk, &responseData, &responseError, &completionEvent](
+                    bool ok, std::vector<uint8_t> data_, std::string error_)
+                {
+                    responseOk = ok;
+                    responseData = std::move(data_);
+                    responseError = std::move(error_);
+                    completionEvent.SetEvent();
+                };
+        }
+
+        try
+        {
+            m_pipeServer.Send(requestId, requestType, std::move(data));
+        }
+        catch (...)
+        {
+            // Remove the pending entry on send failure.
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            m_pending.erase(requestId);
+            throw;
+        }
+
+        // Await the event on a background thread.
+        co_await winrt::resume_background();
+        completionEvent.wait();
+
+        if (!responseOk)
+        {
+            throw winrt::hresult_error(E_FAIL,
+                winrt::to_hstring(responseError));
+        }
+
+        // Decode the MessagePack payload into AnalysisResult.
+        CppWinRTComponent::AnalysisResult result{};
+        try
+        {
+            auto oh = msgpack::unpack(
+                reinterpret_cast<const char*>(responseData.data()),
+                responseData.size());
+            auto obj = oh.get();
+            auto& map = obj.via.map;
+            for (uint32_t i = 0; i < map.size; ++i)
+            {
+                const auto& k = map.ptr[i].key.as<std::string>();
+                const auto& v = map.ptr[i].val;
+                if (k == "tags")
+                {
+                    const auto tags = v.as<std::vector<std::string>>();
+                    std::wstring joined;
+                    for (const auto& t : tags)
+                    {
+                        if (!joined.empty()) joined += L' ';
+                        joined += winrt::to_hstring(t);
+                    }
+                    result.Tags = winrt::hstring{ joined };
+                }
+                else if (k == "summary" || k == "description")
+                {
+                    result.Description = winrt::to_hstring(v.as<std::string>());
+                }
+                else if (k == "language")
+                {
+                    result.Language = winrt::to_hstring(v.as<std::string>());
+                }
+                else if (k == "confidence")
+                {
+                    result.Confidence = v.as<double>();
+                }
+            }
+        }
+        catch (const std::exception&)
+        {
+            // Partial or malformed payload: return what we have.
+        }
+
+        co_return result;
+    }
+
+    Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+        WorkerManager::AnalyzeImageAsync(winrt::hstring filePath)
+    {
+        return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeImage, filePath);
+    }
+
+    Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+        WorkerManager::AnalyzeTextAsync(winrt::hstring filePath)
+    {
+        return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeText, filePath);
     }
 }

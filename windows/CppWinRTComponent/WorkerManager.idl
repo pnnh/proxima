@@ -5,6 +5,22 @@ namespace CppWinRTComponent
         Int32 ExitCode;
     };
 
+    // Result returned by AnalyzeImageAsync / AnalyzeTextAsync.
+    struct AnalysisResult
+    {
+        // Space-separated tags inferred from the file content.
+        String Tags;
+
+        // One-sentence description (image) or summary (text).
+        String Description;
+
+        // BCP-47 language code for text files; empty for images.
+        String Language;
+
+        // Confidence in [0, 1]. 1.0 for text files, OCR-based for images.
+        Double Confidence;
+    };
+
     [default_interface]
     runtimeclass WorkerManager
     {
@@ -39,5 +55,15 @@ namespace CppWinRTComponent
         // Raised when consecutive crashes exceed MaxRestartCount. No further
         // restart is attempted until Initialize() is called again.
         event Windows.Foundation.EventHandler<Object> WorkerFailed;
+
+        // Sends an image-analysis request to the worker process and returns
+        // the combined tags + description once inference completes.
+        // Throws if the worker is not running or the pipe is disconnected.
+        Windows.Foundation.IAsyncOperation<AnalysisResult> AnalyzeImageAsync(String filePath);
+
+        // Sends a text-analysis request to the worker process and returns
+        // the combined tags + summary + language once inference completes.
+        // Throws if the worker is not running or the pipe is disconnected.
+        Windows.Foundation.IAsyncOperation<AnalysisResult> AnalyzeTextAsync(String filePath);
     }
 }

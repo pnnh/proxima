@@ -4,6 +4,10 @@
 #include <wil/resource.h>
 #include "../common/pipe_channel.h"
 
+#include <atomic>
+#include <mutex>
+#include <unordered_map>
+
 namespace winrt::CppWinRTComponent::implementation
 {
     struct WorkerManager : WorkerManagerT<WorkerManager>
@@ -31,6 +35,12 @@ namespace winrt::CppWinRTComponent::implementation
         winrt::event_token WorkerFailed(Windows::Foundation::EventHandler<Windows::Foundation::IInspectable> const& handler);
         void WorkerFailed(winrt::event_token const& token) noexcept;
 
+        Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+            AnalyzeImageAsync(winrt::hstring filePath);
+
+        Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+            AnalyzeTextAsync(winrt::hstring filePath);
+
     private:
         void LaunchWorkerInternal();
         void OnWorkerExited(DWORD exitCode) noexcept;
@@ -38,6 +48,10 @@ namespace winrt::CppWinRTComponent::implementation
 
         // Thread-pool wait callback: fires when the worker process exits.
         static VOID CALLBACK WaitCallbackThunk(PVOID lpParameter, BOOLEAN timerOrWaitFired) noexcept;
+
+        // Sends filePath as raw wchar_t bytes and awaits the response.
+        Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+            SendAnalysisRequestAsync(std::string_view requestType, winrt::hstring filePath);
 
         // Job Object: ensures worker is killed when the UI process exits.
         wil::unique_handle m_jobObject;
@@ -60,6 +74,13 @@ namespace winrt::CppWinRTComponent::implementation
         // Named Pipe server — created before the worker is launched so the
         // server end exists by the time the worker tries to connect.
         ProximaIpc::PipeServer m_pipeServer;
+
+        // Pending analysis requests: request-id → completion callback.
+        // The callback receives (ok, msgpack-payload, error-string).
+        using PendingCallback = std::function<void(bool, std::vector<uint8_t>, std::string)>;
+        std::mutex m_pendingMutex;
+        uint64_t   m_nextRequestId{ 1 };
+        std::unordered_map<uint64_t, PendingCallback> m_pending;
 
         winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> m_workerStarted;
         winrt::event<Windows::Foundation::EventHandler<Windows::Foundation::IInspectable>> m_workerStopped;

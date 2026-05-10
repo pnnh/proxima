@@ -143,5 +143,37 @@ namespace CsWinRTApp.Services
                 Debug.WriteLine($"[WorkerService] Error during shutdown: {ex.Message}");
             }
         }
+
+        // ----------------------------------------------------------------
+        // AI analysis
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Sends an image analysis request to the worker process and awaits the result.
+        /// The returned <see cref="AnalysisResult"/> contains Tags, Description, and Confidence.
+        /// </summary>
+        /// <param name="filePath">Absolute path to the image file on disk.</param>
+        public async Task<AnalysisResult> AnalyzeImageAsync(string filePath)
+        {
+            if (!_initialized)
+            {
+                throw new InvalidOperationException("WorkerService is not started. Call Start() first.");
+            }
+            return await _manager.AnalyzeImageAsync(filePath).AsTask();
+        }
+
+        /// <summary>
+        /// Sends a text analysis request to the worker process and awaits the result.
+        /// The returned <see cref="AnalysisResult"/> contains Tags, Description, and Language.
+        /// </summary>
+        /// <param name="filePath">Absolute path to the text file on disk.</param>
+        public async Task<AnalysisResult> AnalyzeTextAsync(string filePath)
+        {
+            if (!_initialized)
+            {
+                throw new InvalidOperationException("WorkerService is not started. Call Start() first.");
+            }
+            return await _manager.AnalyzeTextAsync(filePath).AsTask();
+        }
     }
 }
