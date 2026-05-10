@@ -2,13 +2,11 @@
   "hooks": {
     "PostToolUse": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": "Task"
       },
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": "TodoWrite"
       }
     ],
@@ -25,8 +23,7 @@
     ],
     "PreToolUse": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": "Task"
       },
       {
@@ -41,15 +38,13 @@
     ],
     "SessionEnd": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": ""
       }
     ],
     "SessionStart": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": ""
       },
       {
@@ -64,23 +59,18 @@
     ],
     "Stop": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": ""
       }
     ],
     "UserPromptSubmit": [
       {
-        "hooks": [ 
-        ],
+        "hooks": [],
         "matcher": ""
       }
     ]
   },
   "permissions": {
-    "deny": [
-    ],
-
     "allow": [
       "Bash(bd --version)",
       "mcp__codebase-memory-mcp__index_status",
@@ -92,6 +82,7 @@
       "Bash(rtk grep *)",
       "Bash(rtk find *)",
       "Bash(rtk ls *)"
-    ]
+    ],
+    "deny": []
   }
 }
