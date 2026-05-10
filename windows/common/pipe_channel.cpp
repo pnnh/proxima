@@ -1,4 +1,4 @@
-#include "pipe_channel.h"
+﻿#include "pipe_channel.h"
 
 namespace ProximaIpc
 {
@@ -338,14 +338,14 @@ namespace ProximaIpc
         WriteFrame(m_pipe.get(), payload);
     }
 
-    bool PipeClient::ReadFrame(void* buf, DWORD bytes)
+    bool PipeClient::ReadExact(void* buf, DWORD bytes)
     {
         // Delegate to the free-function overload using our pipe handle.
         std::vector<uint8_t> tmp;
         return ::ProximaIpc::ReadFrame(m_pipe.get(), tmp);
     }
 
-    bool PipeClient::WriteFrame(const void* buf, DWORD bytes)
+    bool PipeClient::WriteExact(const void* buf, DWORD bytes)
     {
         std::vector<uint8_t> tmp(static_cast<const uint8_t*>(buf),
                                   static_cast<const uint8_t*>(buf) + bytes);

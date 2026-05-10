@@ -112,11 +112,10 @@
       "name": "lunasvg"
     },
     {
-      "name": "msgpack-cxx"
+      "name": "msgpack"
     },
     {
-      "name": "llama-cpp",
-      "features": ["cpu"]
+      "name": "llama-cpp"
     }
   ],
   "overrides": []

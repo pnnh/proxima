@@ -330,7 +330,7 @@ if (WIN32)
     set(WIN_LIB_NAME "MTGliese")
     file(GLOB_RECURSE GLIESE_SOURCES
             common/*.cpp
-            windows/*.cpp)
+            windows/gliese/*.cpp)
 
     add_library(${WIN_LIB_NAME} SHARED)
     target_sources(${WIN_LIB_NAME} PUBLIC ${GLIESE_SOURCES})
