@@ -336,10 +336,10 @@ if (WIN32)
     target_sources(${WIN_LIB_NAME} PUBLIC ${GLIESE_SOURCES})
 
     generate_export_header(${WIN_LIB_NAME}
-            BASE_NAME MTGliese           # 决定生成的宏前缀
+            BASE_NAME MTGliese        # 决定生成的宏前缀
             EXPORT_FILE_NAME          # 指定输出路径
-            "${CMAKE_CURRENT_SOURCE_DIR}/windows/gliese.h"
-            EXPORT_MACRO_NAME GEAPI
+            "${CMAKE_CURRENT_SOURCE_DIR}/common/export.h"
+            EXPORT_MACRO_NAME MTAPI
     )
 
     # 让使用方能找到生成的头文件

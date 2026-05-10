@@ -1,10 +1,10 @@
 #pragma once
 
 #include <string>
-#include "windows/gliese.h"
+#include "common/export.h"
 
 namespace gliese {
-    class GEAPI Logger {
+    class MTAPI Logger {
     public:
         static void LogInfo(const std::string &message);
     };

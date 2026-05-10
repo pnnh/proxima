@@ -8,11 +8,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		Directory.Build.props = Directory.Build.props
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CsWinRTApp", "CsWinRTApp\CsWinRTApp.csproj", "{0B29EFFA-87C7-4650-B9F4-8ABC835658CC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CsWinRTApp", "windows\CsWinRTApp\CsWinRTApp.csproj", "{0B29EFFA-87C7-4650-B9F4-8ABC835658CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CppWinRTProjection", "CppWinRTProjection\CppWinRTProjection.csproj", "{116A3840-DD99-4ABC-A480-A6552D479309}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CppWinRTProjection", "windows\CppWinRTProjection\CppWinRTProjection.csproj", "{116A3840-DD99-4ABC-A480-A6552D479309}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppWinRTComponent", "CppWinRTComponent\CppWinRTComponent.vcxproj", "{C7553FB9-0DF2-4EDB-9316-5B1852A444BF}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CppWinRTComponent", "windows\CppWinRTComponent\CppWinRTComponent.vcxproj", "{C7553FB9-0DF2-4EDB-9316-5B1852A444BF}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MTGliese", "build\windows\MTGliese.vcxproj", "{CF478D08-F4AC-313D-90AC-C1E85C9B6A81}"
 EndProject

@@ -1,11 +1,12 @@
 ﻿#pragma once
 
 #include <string>
+#include "common/export.h"
 
 namespace proxima::common {
     const int SEResultOk = 0;
     const int SEResultError = 1;
 
-    int MTSvgToPng(const std::string &srcFilePath, const std::string &destFilePath);
+    MTAPI int MTSvgToPng(const std::string &srcFilePath, const std::string &destFilePath);
 }
 
