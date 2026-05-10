@@ -1,0 +1,28 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="MinSizeRel" />
+    <BuildType Name="Release" />
+    <BuildType Name="RelWithDebInfo" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Project Path="build/windows/MTGliese.vcxproj" Id="cf478d08-f4ac-313d-90ac-c1e85c9b6a81" />
+  <Project Path="windows/CppWinRTComponent/CppWinRTComponent.vcxproj" Id="c7553fb9-0df2-4edb-9316-5b1852a444bf">
+    <BuildType Solution="MinSizeRel|*" Project="Debug" />
+    <BuildType Solution="RelWithDebInfo|*" Project="Release" />
+  </Project>
+  <Project Path="windows/CppWinRTProjection/CppWinRTProjection.csproj">
+    <BuildType Solution="MinSizeRel|*" Project="Debug" />
+    <BuildType Solution="RelWithDebInfo|*" Project="Release" />
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="windows/CsWinRTApp/CsWinRTApp.csproj">
+    <BuildType Solution="MinSizeRel|*" Project="Debug" />
+    <BuildType Solution="RelWithDebInfo|*" Project="Release" />
+    <Platform Project="x64" />
+    <Deploy />
+  </Project>
+</Solution>
