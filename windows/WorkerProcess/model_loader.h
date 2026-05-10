@@ -2,6 +2,7 @@
 
 #include <windows.h>
 #include <string>
+#include <vector>
 #include <filesystem>
 #include <stdexcept>
 
@@ -34,8 +35,10 @@ namespace WorkerAI
     // ModelLoader — loads and holds a GGUF model for the lifetime of the
     // worker process.
     //
-    // Model files are expected at:
-    //   %LOCALAPPDATA%\CsWinRTApp\models\
+    // Model probe order:
+    //   1. ./models                          (development working directory)
+    //   2. %LOCALAPPDATA%\CsWinRTApp\models  (installed / production)
+    //   3. ~/.cache/models                   (shared user cache)
     // -----------------------------------------------------------------------
     class ModelLoader
     {
@@ -48,13 +51,13 @@ namespace WorkerAI
         ModelLoader& operator=(const ModelLoader&) = delete;
 
         /// <summary>
-        /// Returns the models directory path, creating it if necessary.
+        /// Returns all candidate model directories in probe order.
         /// </summary>
-        static std::filesystem::path ModelsDirectory();
+        static std::vector<std::filesystem::path> CandidateDirectories();
 
         /// <summary>
-        /// Loads a GGUF model from <c>ModelsDirectory() / filename</c>.
-        /// Throws std::runtime_error if the file does not exist or load fails.
+        /// Loads a GGUF model by probing each CandidateDirectories() entry in order.
+        /// Logs and throws std::runtime_error if the file is not found in any location.
         /// </summary>
         /// <param name="filename">Filename (not full path) of the GGUF file.</param>
         /// <param name="backend">Backend to use for the llama_model_params.</param>

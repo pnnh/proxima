@@ -120,16 +120,42 @@ int wmain(int argc, wchar_t* argv[])
             const std::vector<uint8_t>& data,
             std::function<void(bool, std::vector<uint8_t>, std::string)> reply)
         {
-            // The file path is the raw data field (UTF-8 encoded wide path bytes).
-            const std::wstring filePath(
-                reinterpret_cast<const wchar_t*>(data.data()),
-                data.size() / sizeof(wchar_t));
-
             if (type == ProximaIpc::kTypePing)
             {
                 reply(true, {}, {});
                 return;
             }
+
+            // generate: payload is raw UTF-8 prompt text.
+            if (type == ProximaIpc::kTypeGenerate)
+            {
+                try
+                {
+                    if (!modelLoader.IsLoaded())
+                    {
+                        reply(false, {}, "No model loaded.");
+                        return;
+                    }
+                    const std::string prompt(
+                        reinterpret_cast<const char*>(data.data()), data.size());
+                    const std::string generated = WorkerAI::DoInference(
+                        modelLoader.Model(), modelLoader.Context(), prompt, 512);
+                    const std::vector<uint8_t> out(
+                        reinterpret_cast<const uint8_t*>(generated.data()),
+                        reinterpret_cast<const uint8_t*>(generated.data()) + generated.size());
+                    reply(true, out, {});
+                }
+                catch (const std::exception& ex)
+                {
+                    reply(false, {}, ex.what());
+                }
+                return;
+            }
+
+            // analyze_text / analyze_image: payload is raw wchar_t file path bytes.
+            const std::wstring filePath(
+                reinterpret_cast<const wchar_t*>(data.data()),
+                data.size() / sizeof(wchar_t));
 
             if (type == ProximaIpc::kTypeAnalyzeText)
             {
@@ -169,7 +195,6 @@ int wmain(int argc, wchar_t* argv[])
 
             if (type == ProximaIpc::kTypeCancel)
             {
-                // Cancellation is handled at the IPC layer by closing the pipe.
                 reply(true, {}, {});
                 return;
             }

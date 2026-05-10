@@ -5,8 +5,22 @@
 #include <vector>
 #include <cstdint>
 
+// Forward declarations (avoids pulling llama.h into every TU).
+struct llama_model;
+struct llama_context;
+
 namespace WorkerAI
 {
+    // -----------------------------------------------------------------------
+    // Raw inference helper — exposed for direct use by the generate handler.
+    // Tokenizes the prompt, runs greedy decoding, returns generated text.
+    // -----------------------------------------------------------------------
+    std::string DoInference(
+        llama_model* model,
+        llama_context* ctx,
+        const std::string& prompt,
+        int maxNewTokens);
+
     // -----------------------------------------------------------------------
     // TextAnalyzer
     //

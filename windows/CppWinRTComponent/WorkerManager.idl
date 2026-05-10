@@ -65,5 +65,10 @@ namespace CppWinRTComponent
         // the combined tags + summary + language once inference completes.
         // Throws if the worker is not running or the pipe is disconnected.
         Windows.Foundation.IAsyncOperation<AnalysisResult> AnalyzeTextAsync(String filePath);
+
+        // Sends a raw prompt to the worker process and returns the generated
+        // text once inference completes. Model must be loaded in the worker.
+        // Throws if the worker is not running or the pipe is disconnected.
+        Windows.Foundation.IAsyncOperation<String> GenerateAsync(String prompt);
     }
 }

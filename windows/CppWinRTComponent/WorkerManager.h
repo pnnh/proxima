@@ -41,6 +41,9 @@ namespace winrt::CppWinRTComponent::implementation
         Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
             AnalyzeTextAsync(winrt::hstring filePath);
 
+        Windows::Foundation::IAsyncOperation<winrt::hstring>
+            GenerateAsync(winrt::hstring prompt);
+
     private:
         void LaunchWorkerInternal();
         void OnWorkerExited(DWORD exitCode) noexcept;

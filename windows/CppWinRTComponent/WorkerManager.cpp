@@ -486,9 +486,67 @@ namespace winrt::CppWinRTComponent::implementation
         return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeImage, filePath);
     }
 
-    Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
-        WorkerManager::AnalyzeTextAsync(winrt::hstring filePath)
+    Windows::Foundation::IAsyncOperation<winrt::hstring>
+        WorkerManager::GenerateAsync(winrt::hstring prompt)
     {
-        return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeText, filePath);
+        if (!m_pipeServer.IsConnected())
+        {
+            throw winrt::hresult_error(E_NOT_VALID_STATE,
+                L"Worker is not connected. Call Initialize() first.");
+        }
+
+        // Payload: raw UTF-8 bytes of the prompt string.
+        const std::string utf8 = winrt::to_string(prompt);
+        std::vector<uint8_t> data(
+            reinterpret_cast<const uint8_t*>(utf8.data()),
+            reinterpret_cast<const uint8_t*>(utf8.data()) + utf8.size());
+
+        uint64_t requestId = 0;
+        {
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            requestId = m_nextRequestId++;
+        }
+
+        wil::unique_event completionEvent(wil::EventOptions::None);
+        bool responseOk = false;
+        std::vector<uint8_t> responseData;
+        std::string responseError;
+
+        {
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            m_pending[requestId] =
+                [&responseOk, &responseData, &responseError, &completionEvent](
+                    bool ok, std::vector<uint8_t> d, std::string err)
+                {
+                    responseOk = ok;
+                    responseData = std::move(d);
+                    responseError = std::move(err);
+                    completionEvent.SetEvent();
+                };
+        }
+
+        try
+        {
+            m_pipeServer.Send(requestId, ProximaIpc::kTypeGenerate, std::move(data));
+        }
+        catch (...)
+        {
+            std::lock_guard<std::mutex> lock(m_pendingMutex);
+            m_pending.erase(requestId);
+            throw;
+        }
+
+        co_await winrt::resume_background();
+        completionEvent.wait();
+
+        if (!responseOk)
+        {
+            throw winrt::hresult_error(E_FAIL, winrt::to_hstring(responseError));
+        }
+
+        // Response data is raw UTF-8 generated text.
+        const std::string generated(
+            reinterpret_cast<const char*>(responseData.data()), responseData.size());
+        co_return winrt::to_hstring(generated);
     }
 }

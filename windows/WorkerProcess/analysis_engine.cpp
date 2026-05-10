@@ -23,7 +23,7 @@ namespace WorkerAI
     // -----------------------------------------------------------------------
 
     // Tokenize and decode a single inference run.
-    static std::string DoInference(
+    std::string DoInference(
         llama_model* model,
         llama_context* ctx,
         const std::string& prompt,

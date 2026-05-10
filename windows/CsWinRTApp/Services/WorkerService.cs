@@ -175,5 +175,19 @@ namespace CsWinRTApp.Services
             }
             return await _manager.AnalyzeTextAsync(filePath).AsTask();
         }
+
+        /// <summary>
+        /// Sends a raw prompt to the worker process and returns the generated text.
+        /// The model must be loaded in the worker process.
+        /// </summary>
+        /// <param name="prompt">The prompt text to send to the model.</param>
+        public async Task<string> GenerateAsync(string prompt)
+        {
+            if (!_initialized)
+            {
+                throw new InvalidOperationException("WorkerService is not started. Call Start() first.");
+            }
+            return await _manager.GenerateAsync(prompt).AsTask();
+        }
     }
 }

@@ -25,6 +25,7 @@ namespace ProximaIpc
     // Well-known request type strings.
     inline constexpr const char* kTypeAnalyzeImage = "analyze_image";
     inline constexpr const char* kTypeAnalyzeText  = "analyze_text";
+    inline constexpr const char* kTypeGenerate      = "generate";
     inline constexpr const char* kTypeCancel        = "cancel";
     inline constexpr const char* kTypePing          = "ping";
 

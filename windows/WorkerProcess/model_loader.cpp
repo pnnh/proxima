@@ -56,37 +56,73 @@ namespace WorkerAI
     // ModelLoader
     // -----------------------------------------------------------------------
 
-    /*static*/ std::filesystem::path ModelLoader::ModelsDirectory()
+    // Returns all candidate model directories in probe order:
+    //   1. ./models           — development working directory
+    //   2. %LOCALAPPDATA%\CsWinRTApp\models  — installed / production
+    //   3. ~/.cache/models    — shared user cache (HuggingFace-style layout)
+    /*static*/ std::vector<std::filesystem::path> ModelLoader::CandidateDirectories()
     {
-        // Resolve %LOCALAPPDATA%\CsWinRTApp\models
-        wchar_t* localAppData = nullptr;
-        const HRESULT hr = SHGetKnownFolderPath(
-            FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localAppData);
+        std::vector<std::filesystem::path> candidates;
 
-        if (FAILED(hr) || !localAppData)
+        // 1. Development: ./models relative to the current working directory.
+        candidates.push_back(std::filesystem::current_path() / L"models");
+
+        // 2. Production: %LOCALAPPDATA%\CsWinRTApp\models
+        wchar_t* localAppData = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderPath(
+                FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localAppData))
+            && localAppData)
         {
-            throw std::runtime_error("Cannot determine LocalAppData path.");
+            std::filesystem::path appDataDir =
+                std::filesystem::path(localAppData) / L"CsWinRTApp" / L"models";
+            CoTaskMemFree(localAppData);
+            std::error_code ec;
+            std::filesystem::create_directories(appDataDir, ec);
+            candidates.push_back(std::move(appDataDir));
         }
 
-        std::filesystem::path dir = std::filesystem::path(localAppData) / L"CsWinRTApp" / L"models";
-        CoTaskMemFree(localAppData);
+        // 3. User cache: %USERPROFILE%\.cache\models  (~/.cache/models)
+        wchar_t* userProfile = nullptr;
+        if (SUCCEEDED(SHGetKnownFolderPath(
+                FOLDERID_Profile, KF_FLAG_DEFAULT, nullptr, &userProfile))
+            && userProfile)
+        {
+            candidates.push_back(
+                std::filesystem::path(userProfile) / L".cache" / L"models");
+            CoTaskMemFree(userProfile);
+        }
 
-        std::error_code ec;
-        std::filesystem::create_directories(dir, ec);
-        // Ignore ec — if the directory cannot be created Load() will fail below.
-
-        return dir;
+        return candidates;
     }
 
     void ModelLoader::Load(const std::string& filename, Backend backend)
     {
         Unload();
 
-        const std::filesystem::path modelPath = ModelsDirectory() / filename;
-        if (!std::filesystem::exists(modelPath))
+        // Probe each candidate directory in order and use the first hit.
+        const auto candidates = CandidateDirectories();
+        std::filesystem::path modelPath;
+        for (const auto& dir : candidates)
         {
-            throw std::runtime_error(
-                "Model file not found: " + modelPath.string());
+            const auto candidate = dir / filename;
+            if (std::filesystem::exists(candidate))
+            {
+                modelPath = candidate;
+                break;
+            }
+        }
+
+        if (modelPath.empty())
+        {
+            // Build a human-readable list of all paths that were tried.
+            std::string tried;
+            for (const auto& dir : candidates)
+            {
+                tried += "\n  " + (dir / filename).string();
+            }
+            const std::string msg = "Model file not found. Tried:" + tried;
+            OutputDebugStringA(("[ModelLoader] " + msg + "\n").c_str());
+            throw std::runtime_error(msg);
         }
 
         llama_backend_init();

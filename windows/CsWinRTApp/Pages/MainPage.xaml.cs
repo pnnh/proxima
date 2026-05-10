@@ -104,6 +104,11 @@ namespace CsWinRTApp
             }
         }
 
+        private void SettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.Frame.Navigate(typeof(Pages.SettingsPage));
+        }
+
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrEmpty(_currentDirectory) && _currentDirectory != _rootDirectory)

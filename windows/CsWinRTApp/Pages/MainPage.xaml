@@ -85,12 +85,20 @@
                 </ToggleButton>
             </StackPanel>
 
-            <TextBlock Grid.Column="1" 
-                       Text="文件浏览器" 
-                       VerticalAlignment="Center"
-                       Margin="16,0,0,0"
-                       FontSize="16"
-                       FontWeight="SemiBold"/>
+            <Grid Grid.Column="1">
+                <TextBlock Text="文件浏览器" 
+                           VerticalAlignment="Center"
+                           Margin="16,0,0,0"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+                <Button x:Name="SettingsButton"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Click="SettingsButton_Click"
+                        ToolTipService.ToolTip="设置">
+                    <FontIcon Glyph="&#xE713;" FontSize="16"/>
+                </Button>
+            </Grid>
         </Grid>
 
         <!-- 中间内容区域 - 左侧导航栏 + 右侧文件视图 -->
