@@ -1,4 +1,13 @@
 #include "pch.h"
+// UTF-8 to wstring helper
+static std::wstring Utf8ToWide(const std::string& s)
+{
+    if (s.empty()) return {};
+    int len = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, nullptr, 0);
+    std::wstring w(len - 1, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, w.data(), len);
+    return w;
+}
 #include "../common/pipe_channel.h"
 #include "../common/ipc_protocol.h"
 #include "model_loader.h"
@@ -90,7 +99,7 @@ int wmain(int argc, wchar_t* argv[])
     // A single ModelLoader is shared across all requests (single-threaded).
     const WorkerAI::Backend backend = WorkerAI::DetectBestBackend();
     OutputDebugStringW((std::wstring(L"[WorkerProcess] Selected backend: ") +
-        std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(
+        Utf8ToWide(
             WorkerAI::BackendName(backend)) + L"\n").c_str());
 
     WorkerAI::ModelLoader modelLoader;
@@ -106,7 +115,7 @@ int wmain(int argc, wchar_t* argv[])
     catch (const std::exception& ex)
     {
         OutputDebugStringW((std::wstring(L"[WorkerProcess] Text model not found: ") +
-            std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(ex.what()) +
+            Utf8ToWide(ex.what()) +
             L"\n").c_str());
     }
 

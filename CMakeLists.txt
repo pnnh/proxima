@@ -376,4 +376,7 @@ if (WIN32)
     find_package(lunasvg CONFIG REQUIRED)
     target_link_libraries(${WIN_LIB_NAME} PRIVATE lunasvg::lunasvg)
 
+    find_package(llama CONFIG REQUIRED)
+    target_link_libraries(${WIN_LIB_NAME} PRIVATE llama)
+
 endif ()

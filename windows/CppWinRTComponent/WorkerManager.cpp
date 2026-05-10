@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "WorkerManager.h"
 #if __has_include("WorkerManager.g.cpp")
 #include "WorkerManager.g.cpp"
@@ -484,6 +484,12 @@ namespace winrt::CppWinRTComponent::implementation
         WorkerManager::AnalyzeImageAsync(winrt::hstring filePath)
     {
         return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeImage, filePath);
+    }
+
+    Windows::Foundation::IAsyncOperation<CppWinRTComponent::AnalysisResult>
+        WorkerManager::AnalyzeTextAsync(winrt::hstring filePath)
+    {
+        return SendAnalysisRequestAsync(ProximaIpc::kTypeAnalyzeText, filePath);
     }
 
     Windows::Foundation::IAsyncOperation<winrt::hstring>

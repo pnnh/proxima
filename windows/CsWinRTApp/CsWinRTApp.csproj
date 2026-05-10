@@ -59,8 +59,6 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
-    <PackageReference Include="System.Private.Uri" Version="4.3.2" />
-    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
@@ -70,15 +68,22 @@
 
   <!--
     Include WorkerProcess.exe in the MSIX package.
-    The native exe is built by WorkerProcess.vcxproj and placed in the same
-    output directory. CopyToPublishDirectory ensures it ends up in the AppX
-    bundle alongside CsWinRTApp.exe, so WorkerManager can find it via
-    GetModuleFileName-based path derivation.
   -->
   <ItemGroup>
-    <Content Include="..\WorkerProcess\$(Platform)\$(Configuration)\WorkerProcess.exe"
-             Condition="Exists('..\WorkerProcess\$(Platform)\$(Configuration)\WorkerProcess.exe')">
+    <Content Include="$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe"
+             Condition="Exists('$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe')">
       <Link>WorkerProcess.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!--
+    Include CppWinRTComponent.dll in the MSIX package.
+  -->
+  <ItemGroup>
+    <Content Include="$(SolutionDir)\_build\x64\$(Configuration)\CppWinRTComponent\bin\CppWinRTComponent.dll"
+             Condition="Exists('$(SolutionDir)\_build\x64\$(Configuration)\CppWinRTComponent\bin\CppWinRTComponent.dll')">
+      <Link>CppWinRTComponent.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -123,6 +128,10 @@
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-	  <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)build\windows\Debug\*.dll&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
+    <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)build\windows\Debug\*.dll&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
+    <!-- Copy WorkerProcess.exe to AppX -->
+    <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
+    <!-- Copy CppWinRTComponent.dll to AppX -->
+    <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)\_build\x64\$(Configuration)\CppWinRTComponent\bin\CppWinRTComponent.dll&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
   </Target>
 </Project>

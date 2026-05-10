@@ -157,12 +157,12 @@ namespace WorkerAI
         cparams.n_ctx    = 2048;   // context window
         cparams.n_batch  = 512;    // logical batch size
 
-        m_ctx = llama_new_context_with_model(m_model, cparams);
+        m_ctx = llama_init_from_model(m_model, cparams);
         if (!m_ctx)
         {
             llama_model_free(m_model);
             m_model = nullptr;
-            throw std::runtime_error("llama_new_context_with_model failed.");
+            throw std::runtime_error("llama_init_from_model failed.");
         }
     }
 

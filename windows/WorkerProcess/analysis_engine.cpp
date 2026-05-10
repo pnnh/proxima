@@ -30,17 +30,16 @@ namespace WorkerAI
         int maxNewTokens)
     {
         // Tokenize the prompt.
-        const int nPromptTokens = -llama_tokenize(
-            model, prompt.c_str(), static_cast<int>(prompt.size()),
+        const int nPromptTokens = -llama_tokenize(llama_model_get_vocab(model), prompt.c_str(), static_cast<int>(prompt.size()),
             nullptr, 0, /*add_special=*/true, /*parse_special=*/false);
 
         std::vector<llama_token> tokens(nPromptTokens);
-        llama_tokenize(model, prompt.c_str(), static_cast<int>(prompt.size()),
+        llama_tokenize(llama_model_get_vocab(model), prompt.c_str(), static_cast<int>(prompt.size()),
                        tokens.data(), nPromptTokens,
                        /*add_special=*/true, /*parse_special=*/false);
 
         // Feed prompt.
-        llama_kv_cache_clear(ctx);
+        llama_memory_clear(llama_get_memory(ctx), true);
 
         llama_batch batch = llama_batch_get_one(tokens.data(), static_cast<int>(tokens.size()));
         if (llama_decode(ctx, batch) != 0)

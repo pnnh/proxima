@@ -41,6 +41,9 @@
         Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:InitialRotationPreference>
+          <uap:Rotation Preference="landscape"/>
+          <uap:Rotation Preference="landscapeFlipped"/></uap:InitialRotationPreference>
       </uap:VisualElements>
     </Application>
   </Applications>
@@ -48,4 +51,22 @@
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
   </Capabilities>
+
+  <Extensions>
+    <!--
+      Register CppWinRTComponent.dll as an in-process WinRT server.
+      Required for packaged (MSIX) apps so that RoGetActivationFactory can
+      resolve CppWinRTComponent.* activation class IDs to the native DLL.
+      Without this entry the runtime raises REGDB_E_CLASSNOTREG (0x80040154).
+    -->
+    <Extension Category="windows.activatableClass.inProcessServer">
+      <InProcessServer>
+        <Path>CppWinRTComponent.dll</Path>
+        <ActivatableClass ActivatableClassId="CppWinRTComponent.Class" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="CppWinRTComponent.SvgConverter" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="CppWinRTComponent.WorkerManager" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="CppWinRTComponent.XamlMetaDataProvider" ThreadingModel="both" />
+      </InProcessServer>
+    </Extension>
+  </Extensions>
 </Package>
