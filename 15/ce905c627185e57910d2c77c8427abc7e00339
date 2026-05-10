@@ -1,0 +1,91 @@
+windows/CsWinRTApp/App.xaml.cs
+  s_f451e782e2205e::t_9a3bcce3a90845 240-253
+windows/WorkerProcess/model_loader.h
+  s_f451e782e2205e::t_c5077c40ae3069 1-77
+vcpkg.json
+  s_f451e782e2205e::t_14f6a87d6bcd08 116-119
+  s_f451e782e2205e::t_6e22f6891fc1dc 113-115
+windows/WorkerProcess/model_loader.cpp
+  s_f451e782e2205e::t_2801bb30b8524b 1-152
+.beads/interactions.jsonl
+  s_f451e782e2205e::t_fdc71fc9938ce9 6
+  s_f451e782e2205e::t_69291be4d89113 3
+  s_f451e782e2205e::t_a4d8ad3886e6d1 4
+  s_f451e782e2205e::t_85477fb311c45d 2
+  s_f451e782e2205e::t_adffb4dab5ca20 5
+  s_f451e782e2205e::t_01f21bf0bef6b9 7
+  s_f451e782e2205e::t_2faf24e1d11f33 1
+windows/common/ipc_protocol.h
+  s_f451e782e2205e::t_c6e7f27ce09e3b 1-33
+windows/CppWinRTComponent/WorkerManager.cpp
+  s_f451e782e2205e::t_f485ba999a6ee8 95-96
+  s_f451e782e2205e::t_064526a9594e61 22,27-30
+  s_f451e782e2205e::t_d62cc7dcc9584e 251,255-276,282-296,298-301,306-313
+  s_f451e782e2205e::t_9eb45a10b7d9b8 153-162
+  s_f451e782e2205e::t_173df0da08a179 50,56-60
+  s_f451e782e2205e::t_cbbb7dde3724ec 1-21,23-26,31-49,51-55,61-94,97-152,163-250,252-254,277-281,314-346
+  s_f451e782e2205e::t_22e7f69f5f9945 297,302-305
+windows/WorkerProcess/pch.h
+  s_f451e782e2205e::t_c49abe3e90c411 1-22
+windows/WorkerProcess/WorkerProcess.vcxproj
+  s_f451e782e2205e::t_1f34a48f3b9945 1-71,73-82,87-95,98-101,103-108,111-140
+  s_f451e782e2205e::t_a755e870bcd1be 72,110
+  s_f451e782e2205e::t_dcbf0115079ae1 83-86,96-97,102,109
+windows/CppWinRTComponent/WorkerManager.idl
+  s_f451e782e2205e::t_ac98396cdc6dfb 38-41
+  s_f451e782e2205e::t_e5d67dd4ea7d34 1-37,42-43
+windows/WorkerProcess/pch.cpp
+  s_f451e782e2205e::t_c04693bb48899e 1
+Gliese.slnx
+  s_f451e782e2205e::t_ca1b3c10fc126c 13-16
+windows/CsWinRTApp/Services/WorkerService.cs
+  s_f451e782e2205e::t_cb25b9ed3e86c4 1-147
+windows/common/pipe_channel.cpp
+  s_f451e782e2205e::t_ca8fdd124f7920 1-354
+windows/WorkerProcess/packages.config
+  s_f451e782e2205e::t_87b65da39fb165 1-11
+windows/CppWinRTComponent/CppWinRTComponent.vcxproj
+  s_f451e782e2205e::t_ad4b34f7045bec 124-126,134,149-152
+  s_f451e782e2205e::t_9e412099821335 135-137
+windows/CsWinRTApp/CsWinRTApp.csproj
+  s_f451e782e2205e::t_1a07ae636639b3 71-85
+windows/CppWinRTComponent/WorkerManager.h
+  s_f451e782e2205e::t_67acf1852b91d8 5
+  s_f451e782e2205e::t_99479e7fc810a9 60-63
+  s_f451e782e2205e::t_00a16bca8b80cc 67
+  s_f451e782e2205e::t_621503d63f0bfc 1-4,6-30,34-36,38-59,64-66,68-76
+  s_f451e782e2205e::t_f272391cd70baa 31-33,37
+.beads/issues.jsonl
+  s_f451e782e2205e::t_adffb4dab5ca20 2
+  s_f451e782e2205e::t_69291be4d89113 3-4
+  s_f451e782e2205e::t_a4d8ad3886e6d1 1
+  s_f451e782e2205e::t_2faf24e1d11f33 5
+  s_f451e782e2205e::t_01f21bf0bef6b9 7
+  s_f451e782e2205e::t_fdc71fc9938ce9 8
+windows/WorkerProcess/main.cpp
+  s_f451e782e2205e::t_4c077b88ac1386 1,4-30,32,68,72,75,80-82
+  s_f451e782e2205e::t_fe6b7e0e4a889d 2-3,31,33-67,69-71,73-74,76-79,83
+windows/common/pipe_channel.h
+  s_f451e782e2205e::t_deb632ad27169f 1-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "15ce905c627185e57910d2c77c8427abc7e00339",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f451e782e2205e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5518a212-364e-41ae-a567-fb4b6a29bfb5",
+        "model": "unknown"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
