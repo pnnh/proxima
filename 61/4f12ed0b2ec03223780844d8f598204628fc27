@@ -1,0 +1,27 @@
+CMakeLists.txt
+  h_6465a203f88bd5 329-330
+.beads/issues.jsonl
+  s_2990514232d748::t_ba980422dce372 1-4,15
+  s_2990514232d748::t_c66c68bb4da123 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "614f12ed0b2ec03223780844d8f598204628fc27",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_2990514232d748": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "67b6069e-9cec-4c08-925a-b4304b2d6051",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
