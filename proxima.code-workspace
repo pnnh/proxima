@@ -11,6 +11,19 @@
 		},
 		"chat.tools.terminal.autoApprove": {
 			"rtk": true
+		},
+		"search.useIgnoreFiles": false,
+		"search.exclude": {
+			"build/macos/vcpkg_installed/**": true,
+			"build/macos/CMakeFiles/**": true,
+			"build/macos/build/**": true,
+			"build/macos/meta_types/**": true,
+			"build/macos/MTKepler_autogen/**": true,
+			"**/node_modules/**": true,
+			"**/target/debug/**": true,
+			"**/target/release/**": true,
+			"**/.dolt/**": true,
+			"graphify-out/**": true
 		}
 	}
 }

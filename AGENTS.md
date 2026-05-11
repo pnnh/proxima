@@ -104,15 +104,20 @@ bd close <id>         # Complete work
 
 <!-- BEGIN CODEBASE-MEMORY-MCP INTEGRATION -->
 CRITICAL - Code Discovery Protocol:
-1. ALWAYS use codebase-memory-mcp tools FIRST for ANY code exploration:
+1. ALWAYS use codebase-memory-mcp tools FIRST for source code exploration (`.cpp`, `.mm`, `.swift`, `.rs`, `.ts`, `.py`, etc.):
    - search_graph(name_pattern/label/qn_pattern) to find functions/classes/routes
    - trace_path(function_name, mode=calls|data_flow|cross_service) for call chains
    - get_code_snippet(qualified_name) to read source (NOT Read/cat)
    - query_graph(query) for complex Cypher patterns
    - get_architecture(aspects) for project structure
    - search_code(pattern) for text search (graph-augmented grep)
-2. Fall back to Grep/Glob/Read ONLY for text content, config values, non-code files.
-3. If a project is not indexed yet, run index_repository FIRST.
+2. Use `read_file` DIRECTLY (no graph lookup needed) for:
+   - Build/config files: `CMakeLists.txt`, `*.toml`, `*.json`, `*.yaml`, `*.cmake`, `*.pbxproj`, `*.xcworkspacedata`, `*.modulemap`
+   - Header files read for their content (not symbol lookup): `*.h`, `*.hpp`
+   - System-generated tool output files (paths under `/Users/*/Library/Application Support/Code/`)
+   - Any file explicitly referenced by path in user's message
+3. Use `grep_search` with `includeIgnoredFiles: true` when searching inside gitignored directories (e.g., `build/`).
+4. If a project is not indexed yet, run index_repository FIRST.
 
 ## Codebase Memory MCP
 
@@ -136,7 +141,7 @@ mcp_codebase-memo_get_architecture({ "project": "<display_name>" })
 2. Call `get_architecture(project)` to understand the codebase structure.
 3. Use `search_graph` to find relevant symbols, `trace_call_path` for call chains.
 4. Use `get_code_snippet` to read specific function implementations.
-5. Only use `read_file` when you need exact raw content to edit a specific line.
+5. Use `read_file` when you need exact raw content to edit a specific line, OR for any file type listed in rule 2 of the Code Discovery Protocol above.
 
 ### Available Tools (14 MCP tools)
 
