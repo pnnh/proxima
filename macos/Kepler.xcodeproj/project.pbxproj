@@ -18,6 +18,23 @@
 		A1KW00010000000000000001 /* KeplerWorker.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = A1KW00020000000000000002 /* KeplerWorker.xpc */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		46A56E2F2FB1F9A20047337B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1KW00050000000000000005 /* KeplerWorker.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = B3KW00070000000000000007;
+			remoteInfo = KeplerWorker;
+		};
+		A1KW00060000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1KW00050000000000000005 /* KeplerWorker.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = B3KW00020000000000000002;
+			remoteInfo = KeplerWorker;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		46CD6A1A2FB1A68000277216 /* Embed Libraries */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -64,6 +81,7 @@
 		46EE3C20254B142200EC17BB /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		46EE3C22254B142200EC17BB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1KW00020000000000000002 /* KeplerWorker.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = KeplerWorker.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1KW00050000000000000005 /* KeplerWorker.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = KeplerWorker.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -106,6 +124,14 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		46A56E2C2FB1F9A00047337B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				46A56E302FB1F9A20047337B /* KeplerWorker */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 		46EE3C0A254B142000EC17BB = {
 			isa = PBXGroup;
 			children = (
@@ -113,6 +139,7 @@
 				46EE3C14254B142000EC17BB /* Products */,
 				45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */,
 				37508AEFE740CC69BDAB8CAC /* Frameworks */,
+				A1KW00050000000000000005 /* KeplerWorker.xcodeproj */,
 			);
 			sourceTree = "<group>";
 		};
@@ -171,6 +198,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				A1KW00070000000000000007 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				463413042CDB13BB00EE94E8 /* Services */,
@@ -218,12 +246,28 @@
 			);
 			productRefGroup = 46EE3C14254B142000EC17BB /* Products */;
 			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = 46A56E2C2FB1F9A00047337B /* Products */;
+					ProjectRef = A1KW00050000000000000005 /* KeplerWorker.xcodeproj */;
+				},
+			);
 			projectRoot = "";
 			targets = (
 				46EE3C12254B142000EC17BB /* Kepler */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXReferenceProxy section */
+		46A56E302FB1F9A20047337B /* KeplerWorker */ = {
+			isa = PBXReferenceProxy;
+			fileType = "compiled.mach-o.executable";
+			path = KeplerWorker;
+			remoteRef = 46A56E2F2FB1F9A20047337B /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXReferenceProxy section */
 
 /* Begin PBXResourcesBuildPhase section */
 		46EE3C11254B142000EC17BB /* Resources */ = {
@@ -313,6 +357,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A1KW00070000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = KeplerWorker;
+			targetProxy = A1KW00060000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		46EE3C1F254B142200EC17BB /* Main.storyboard */ = {

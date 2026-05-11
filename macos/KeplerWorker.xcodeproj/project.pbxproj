@@ -78,7 +78,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = B3KW00160000000000000016 /* Build configuration list for PBXNativeTarget "KeplerWorker" */;
 			buildPhases = (
-				B3KW00110000000000000011 /* Copy CMake dylibs to BUILT_PRODUCTS_DIR */,
 				B3KW00120000000000000012 /* Sources */,
 				B3KW00130000000000000013 /* Frameworks */,
 				B3KW00140000000000000014 /* Resources */,
@@ -134,29 +133,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		B3KW00110000000000000011 /* Copy CMake dylibs to BUILT_PRODUCTS_DIR */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/../build/macos/$(CONFIGURATION)/libMTKepler.dylib",
-			);
-			name = "Copy CMake dylibs to BUILT_PRODUCTS_DIR";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(BUILT_PRODUCTS_DIR)/libMTKepler.dylib",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "set -e\nSRC=\"${SRCROOT}/../build/macos/${CONFIGURATION}/libMTKepler.dylib\"\nDST=\"${BUILT_PRODUCTS_DIR}/libMTKepler.dylib\"\nif [ -f \"$SRC\" ]; then\n    cp -f \"$SRC\" \"$DST\"\nelse\n    echo \"warning: libMTKepler.dylib not found at $SRC — run CMake build first\"\nfi\n";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B3KW00120000000000000012 /* Sources */ = {
@@ -330,8 +306,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
-					"-lspdlog",
-				);
+					"-lspdlog",					"-lfmt",				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.proxima.kepler.worker;
 				PRODUCT_NAME = KeplerWorker;
 				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/native";
@@ -378,8 +353,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
-					"-lspdlog",
-				);
+					"-lspdlog",					"-lfmt",				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.proxima.kepler.worker;
 				PRODUCT_NAME = KeplerWorker;
 				SWIFT_COMPILATION_MODE = wholemodule;
