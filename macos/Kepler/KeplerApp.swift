@@ -81,7 +81,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 尝试调用SPM里的Swift-log来打印日志
         let logger = Logger(label: "xyz.huable.kepler.main")
         logger.info("Hello Kepler")
-        
-        // 打印相关工作目录
+
+        WorkerService.shared.start()
     }
 }
