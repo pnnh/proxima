@@ -326,9 +326,6 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     find_package(llama CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE llama)
 
-    # KeplerWorker is now built by macos/KeplerWorker.xcodeproj (Swift + C++).
-    # CMake only builds libMTKepler.dylib; Xcode links it via BUILT_PRODUCTS_DIR.
-
 endif ()
 #======================windows config=============================#
 

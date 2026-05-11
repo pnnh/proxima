@@ -91,12 +91,17 @@ namespace WorkerAI
             CoTaskMemFree(userProfile);
         }
 #elif defined(__APPLE__)
-        // $HOME/Library/Application Support/Kepler/models
-        // In a sandboxed app $HOME resolves to the container root, which is correct.
         if (const char* home = getenv("HOME"))
         {
+            std::filesystem::path h(home);
+            // Priority matches ModelDiscoveryService.swift on the UI side:
+            // 1. ~/.cache/models (requires temp-exception entitlement)
+            candidates.push_back(h / ".cache" / "models");
+            // 2. ~/.local/models (requires temp-exception entitlement)
+            candidates.push_back(h / ".local" / "models");
+            // 3. ~/Library/Application Support/Kepler/models (container, always accessible)
             std::filesystem::path dir =
-                std::filesystem::path(home) / "Library/Application Support/Kepler/models";
+                h / "Library" / "Application Support" / "Kepler" / "models";
             std::error_code ec;
             std::filesystem::create_directories(dir, ec);
             candidates.push_back(dir);
@@ -113,24 +118,39 @@ namespace WorkerAI
     {
         Unload();
 
-        const auto candidates = CandidateDirectories();
         std::filesystem::path modelPath;
-        for (const auto& dir : candidates)
-        {
-            const auto candidate = dir / filename;
-            if (std::filesystem::exists(candidate))
-            {
-                modelPath = candidate;
-                break;
-            }
-        }
 
-        if (modelPath.empty())
+        // If the caller supplied an absolute path, use it directly.
+        // This handles the case where the UI process resolves the real path
+        // and passes it to the sandboxed Worker (whose HOME differs).
+        if (!filename.empty() && filename[0] == '/')
         {
-            std::string tried;
+            std::filesystem::path abs(filename);
+            if (std::filesystem::exists(abs))
+                modelPath = abs;
+            else
+                throw std::runtime_error("Model file not found at path: " + filename);
+        }
+        else
+        {
+            const auto candidates = CandidateDirectories();
             for (const auto& dir : candidates)
-                tried += "\n  " + (dir / filename).string();
-            throw std::runtime_error("Model file not found. Tried:" + tried);
+            {
+                const auto candidate = dir / filename;
+                if (std::filesystem::exists(candidate))
+                {
+                    modelPath = candidate;
+                    break;
+                }
+            }
+
+            if (modelPath.empty())
+            {
+                std::string tried;
+                for (const auto& dir : candidates)
+                    tried += "\n  " + (dir / filename).string();
+                throw std::runtime_error("Model file not found. Tried:" + tried);
+            }
         }
 
         llama_backend_init();

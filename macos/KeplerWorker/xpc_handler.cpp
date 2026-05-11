@@ -53,6 +53,31 @@ void KWHandleMessage(void* peer_ptr, void* event_ptr)
     {
         xpc_dictionary_set_bool(reply, "ok", true);
     }
+    else if (std::string(msgType) == ProximaIpc::kTypeLoadModel)
+    {
+        const char* filename = xpc_dictionary_get_string(event, "data");
+        if (!filename || filename[0] == '\0')
+        {
+            xpc_dictionary_set_bool(reply, "ok", false);
+            xpc_dictionary_set_string(reply, "error", "missing filename");
+        }
+        else
+        {
+            try
+            {
+                const WorkerAI::Backend backend = WorkerAI::DetectBestBackend();
+                GetLoader().Load(std::string(filename), backend);
+                spdlog::info("[KeplerWorker] Loaded model: {}", filename);
+                xpc_dictionary_set_bool(reply, "ok", true);
+            }
+            catch (const std::exception& ex)
+            {
+                spdlog::warn("[KeplerWorker] Load model failed: {}", ex.what());
+                xpc_dictionary_set_bool(reply, "ok", false);
+                xpc_dictionary_set_string(reply, "error", ex.what());
+            }
+        }
+    }
     else if (std::string(msgType) == ProximaIpc::kTypeGenerate)
     {
         auto& loader = GetLoader();

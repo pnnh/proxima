@@ -4,6 +4,7 @@
 #include <xpc/xpc.h>
 #include <atomic>
 #include <mutex>
+#include <string>
 #include "common/ipc/ipc_protocol.h"
 
 static constexpr const char* kServiceName = "com.proxima.kepler.worker";
@@ -23,7 +24,20 @@ void WorkerManagerStart(void)
     xpc_connection_set_event_handler(g_conn, ^(xpc_object_t event) {
         if (xpc_get_type(event) == XPC_TYPE_ERROR) {
             g_running.store(false);
-            if (g_crashCallback) g_crashCallback(g_crashCtx);
+            // Capture callback and ctx under mutex to avoid race with WorkerManagerStop.
+            CrashCallback cb = nullptr;
+            void* ctx = nullptr;
+            {
+                std::lock_guard<std::mutex> lock(g_mutex);
+                cb  = g_crashCallback;
+                ctx = g_crashCtx;
+            }
+            // Dispatch to main queue: the Swift callback relies on @MainActor
+            // isolation; calling it directly from the XPC queue triggers a
+            // Swift runtime EXC_BREAKPOINT.
+            if (cb) {
+                dispatch_async(dispatch_get_main_queue(), ^{ cb(ctx); });
+            }
         }
     });
     xpc_connection_resume(g_conn);
@@ -68,6 +82,38 @@ void WorkerManagerGenerate(const char* prompt, GenerateCallback cb, void* ctx)
         } else {
             const char* err = xpc_dictionary_get_string(reply, "error");
             cb(nullptr, err ? err : "unknown error", ctx);
+        }
+    });
+    xpc_release(msg);
+}
+
+void WorkerManagerLoadModel(const char* filename, LoadModelCallback cb, void* ctx)
+{
+    xpc_connection_t conn;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        conn = g_conn;
+    }
+    if (!conn) {
+        if (cb) dispatch_async(dispatch_get_main_queue(), ^{ cb("WorkerManager not started", ctx); });
+        return;
+    }
+
+    xpc_object_t msg = xpc_dictionary_create(nullptr, nullptr, 0);
+    xpc_dictionary_set_string(msg, "type", ProximaIpc::kTypeLoadModel);
+    xpc_dictionary_set_string(msg, "data", filename ? filename : "");
+
+    xpc_connection_send_message_with_reply(conn, msg, nullptr, ^(xpc_object_t reply) {
+        if (xpc_get_type(reply) == XPC_TYPE_ERROR) {
+            dispatch_async(dispatch_get_main_queue(), ^{ if (cb) cb("XPC connection error", ctx); });
+            return;
+        }
+        if (xpc_dictionary_get_bool(reply, "ok")) {
+            dispatch_async(dispatch_get_main_queue(), ^{ if (cb) cb(nullptr, ctx); });
+        } else {
+            const char* err = xpc_dictionary_get_string(reply, "error");
+            std::string errCopy = err ? err : "unknown error";
+            dispatch_async(dispatch_get_main_queue(), ^{ if (cb) cb(errCopy.c_str(), ctx); });
         }
     });
     xpc_release(msg);

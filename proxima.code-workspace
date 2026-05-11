@@ -10,7 +10,9 @@
 			"**/.git": true
 		},
 		"chat.tools.terminal.autoApprove": {
-			"rtk": true
+			"rtk": true,
+			"bd": true,
+			"SRCROOT": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {
