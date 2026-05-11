@@ -47,6 +47,8 @@ struct KeplerApp: App {
                             PSImagePage().navigationBarBackButtonHidden(true)
                         case .settings:
                             PSSettingsPage()
+                        case .modelTest:
+                            PSModelTestPage().navigationBarBackButtonHidden(true)
                         default:
                             PSMainPage().navigationBarBackButtonHidden(true)
                         }

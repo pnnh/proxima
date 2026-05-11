@@ -11,6 +11,7 @@ final class Router: ObservableObject {
         case settings
         case password
         case uuid
+        case modelTest
     }
     
     @Published var navPath = NavigationPath()
