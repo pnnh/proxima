@@ -1,0 +1,46 @@
+windows/WorkerProcess/WorkerProcess.vcxproj
+  s_f451e782e2205e::t_70b5bf42b2c0c2 106,114
+windows/WorkerProcess/main.cpp
+  s_f451e782e2205e::t_39bd6e55163b1a 4-13,27-75,89-113,117-121,123-127,131,133-134,136-152,154-155,157-167,169-170,172-174,176-177,180,200
+windows/WorkerProcess/pch.h
+  s_f451e782e2205e::t_7d983dc70747e8 12-14,26-27
+windows/CppWinRTComponent/WorkerManager.h
+  s_f451e782e2205e::t_e1a693e46987ab 7-10,38-43,52-55,78-84
+windows/WorkerProcess/analysis_engine.cpp
+  s_f451e782e2205e::t_2c4adb6c285fd0 1-286
+windows/WorkerProcess/analysis_engine.h
+  s_f451e782e2205e::t_954419d574bc0a 1-78
+.beads/issues.jsonl
+  s_f451e782e2205e::t_1fd9790891f8a6 6,10
+  s_f451e782e2205e::t_3347d1e80cc8e2 9
+windows/CppWinRTComponent/WorkerManager.idl
+  s_f451e782e2205e::t_e10fe760395d6a 8-23
+  s_f451e782e2205e::t_f532e529b2e774 58-67
+windows/CppWinRTComponent/WorkerManager.cpp
+  s_f451e782e2205e::t_2560f5d9828680 60-77
+  s_f451e782e2205e::t_bf368b084ece07 7-8
+  s_f451e782e2205e::t_1b38c4eba94630 366-493
+windows/CsWinRTApp/Services/WorkerService.cs
+  s_f451e782e2205e::t_72e1991dd42e50 146-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "5f22d72980d1dd5c6ca31f1930bbe7b6ffeb5f97",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f451e782e2205e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5518a212-364e-41ae-a567-fb4b6a29bfb5",
+        "model": "unknown"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

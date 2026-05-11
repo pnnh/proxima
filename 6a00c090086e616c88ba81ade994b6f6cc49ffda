@@ -1,0 +1,12 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "6a00c090086e616c88ba81ade994b6f6cc49ffda",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

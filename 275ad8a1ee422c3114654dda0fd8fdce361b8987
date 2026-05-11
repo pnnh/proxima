@@ -1,0 +1,18 @@
+CLAUDE.md
+  h_d02c471fbc535d 4
+.gitignore
+  h_d02c471fbc535d 132-134
+AGENTS.md
+  h_d02c471fbc535d 116,118,120,122,124,128,132,134,140,142,148,160-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "275ad8a1ee422c3114654dda0fd8fdce361b8987",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
