@@ -1,10 +1,10 @@
 #pragma once
 
 #include <string>
-#include "macos/kepler.h"
+#include "common/export.h"
 
 namespace kepler {
-    class KPAPI KPLogger {
+    class MTAPI KPLogger {
     public:
         static void LogInfo(const std::string &message);
     };

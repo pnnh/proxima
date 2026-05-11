@@ -1,10 +1,10 @@
 #pragma once
 
 #include <string>
-#include "macos/kepler.h"
+#include "common/export.h"
 
 namespace kepler {
-    class KPAPI KPSvgConverter {
+    class MTAPI KPSvgConverter {
     public:
         /// Convert an SVG file to a 128×128 PNG thumbnail.
         /// @param svgFilePath  Absolute path to the source SVG file.

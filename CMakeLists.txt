@@ -273,21 +273,17 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
 
     file(GLOB_RECURSE KEPLER_SOURCES
             common/*.cpp
-            macos/*.cpp)
+            macos/native/*.cpp
+            macos/native/*.mm
+            macos/native/module.modulemap)
 
-    file(GLOB_RECURSE DARWIN_SOURCES
-            proxima/macos/*.cpp
-            proxima/macos/*.mm
-            module.modulemap)
-    list(APPEND PROXIMA_SOURCES ${DARWIN_SOURCES})
-
-    add_library(${MAC_LIB_NAME} SHARED ${KEPLER_SOURCES} macos/module.modulemap)
+    add_library(${MAC_LIB_NAME} SHARED ${KEPLER_SOURCES})
 
     generate_export_header(${MAC_LIB_NAME}
             BASE_NAME MTKepler           # 决定生成的宏前缀
             EXPORT_FILE_NAME          # 指定输出路径
-            "${CMAKE_CURRENT_SOURCE_DIR}/macos/kepler.h"
-            EXPORT_MACRO_NAME KPAPI
+            "${CMAKE_CURRENT_SOURCE_DIR}/common/export.h"
+            EXPORT_MACRO_NAME MTAPI
     )
 
     # 让使用方能找到生成的头文件
