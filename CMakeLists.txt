@@ -318,6 +318,37 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     find_package(lunasvg CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE lunasvg::lunasvg)
 
+    # 查找并引用msgpack库（WorkerManager XPC payload 序列化）
+    find_package(msgpack-cxx CONFIG REQUIRED)
+    target_link_libraries(${MAC_LIB_NAME} PRIVATE msgpack-cxx)
+
+    #=====================KeplerWorker XPC Service=========================#
+    set(KEPLER_WORKER_NAME "KeplerWorker")
+
+    file(GLOB_RECURSE KEPLER_WORKER_SOURCES
+            common/ipc/*.cpp
+            common/services/model_loader/*.cpp
+            macos/KeplerWorker/*.cpp
+            macos/KeplerWorker/*.mm)
+
+    add_executable(${KEPLER_WORKER_NAME} ${KEPLER_WORKER_SOURCES})
+
+    target_include_directories(${KEPLER_WORKER_NAME}
+            PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+
+    # llama.cpp 推理引擎（仅 KeplerWorker 链接，MTKepler.dylib 不链接）
+    find_package(llama CONFIG REQUIRED)
+    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE llama)
+
+    # 日志库
+    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE spdlog::spdlog)
+
+    install(TARGETS ${KEPLER_WORKER_NAME}
+            RUNTIME DESTINATION
+            "Kepler.app/Contents/XPCServices/KeplerWorker.xpc/Contents/MacOS")
+
 endif ()
 #======================windows config=============================#
 
