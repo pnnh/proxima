@@ -146,6 +146,7 @@
             buildConfigurationList = 46EE3C26254B142200EC17BB /* Build configuration list for PBXNativeTarget "Kepler" */;
             buildPhases = (
                 07D1863C4541D09A46A42294 /* [CP] Check Pods Manifest.lock */,
+                A1B2C3D4E5F60001A2B3C4D5 /* Copy CMake dylibs to BUILT_PRODUCTS_DIR */,
                 46EE3C0F254B142000EC17BB /* Sources */,
                 46EE3C10254B142000EC17BB /* Frameworks */,
                 46EE3C11254B142000EC17BB /* Resources */,
@@ -243,6 +244,26 @@
             shellPath = /bin/sh;
             shellScript = "";
             showEnvVarsInLog = 0;
+        };
+        A1B2C3D4E5F60001A2B3C4D5 /* Copy CMake dylibs to BUILT_PRODUCTS_DIR */ = {
+            isa = PBXShellScriptBuildPhase;
+            buildActionMask = 2147483647;
+            files = (
+            );
+            inputFileListPaths = (
+            );
+            inputPaths = (
+                "$(SRCROOT)/../build/macos/$(CONFIGURATION)/libMTKepler.dylib",
+            );
+            name = "Copy CMake dylibs to BUILT_PRODUCTS_DIR";
+            outputFileListPaths = (
+            );
+            outputPaths = (
+                "$(BUILT_PRODUCTS_DIR)/libMTKepler.dylib",
+            );
+            runOnlyForDeploymentPostprocessing = 0;
+            shellPath = /bin/sh;
+            shellScript = "set -e\nSRC=\"${SRCROOT}/../build/macos/${CONFIGURATION}/libMTKepler.dylib\"\nDST=\"${BUILT_PRODUCTS_DIR}/libMTKepler.dylib\"\nif [ -f \"$SRC\" ]; then\n    cp -f \"$SRC\" \"$DST\"\nelse\n    echo \"warning: libMTKepler.dylib not found at $SRC\"\nfi\n";
         };
 /* End PBXShellScriptBuildPhase section */
 
@@ -416,6 +437,7 @@
                 HEADER_SEARCH_PATHS = (
                     "$(inherited)",
                     "\"$(SRCROOT)\"",
+                    "\"$(SRCROOT)/..\"",
                     "\"$(SRCROOT)/build/macos/vcpkg_installed/arm64-osx/include\"",
                 );
                 INFOPLIST_FILE = Kepler/Info.plist;
@@ -467,6 +489,7 @@
                 HEADER_SEARCH_PATHS = (
                     "$(inherited)",
                     "\"$(SRCROOT)\"",
+                    "\"$(SRCROOT)/..\"",
                     "\"$(SRCROOT)/build/macos/vcpkg_installed/arm64-osx/include\"",
                 );
                 INFOPLIST_FILE = Kepler/Info.plist;
