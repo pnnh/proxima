@@ -326,30 +326,8 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     find_package(llama CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE llama)
 
-    #=====================KeplerWorker XPC Service=========================#
-    set(KEPLER_WORKER_NAME "KeplerWorker")
-
-    file(GLOB_RECURSE KEPLER_WORKER_SOURCES
-            common/ipc/*.cpp
-            macos/KeplerWorker/*.cpp
-            macos/KeplerWorker/*.mm)
-
-    add_executable(${KEPLER_WORKER_NAME} ${KEPLER_WORKER_SOURCES})
-
-    target_include_directories(${KEPLER_WORKER_NAME}
-            PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-
-    # MTKepler.dylib（model_loader 现由 MTKepler 封装，xpc_handler.cpp 需链接）
-    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE ${MAC_LIB_NAME})
-
-    # 日志库
-    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE spdlog::spdlog)
-
-    install(TARGETS ${KEPLER_WORKER_NAME}
-            RUNTIME DESTINATION
-            "Kepler.app/Contents/XPCServices/KeplerWorker.xpc/Contents/MacOS")
+    # KeplerWorker is now built by macos/KeplerWorker.xcodeproj (Swift + C++).
+    # CMake only builds libMTKepler.dylib; Xcode links it via BUILT_PRODUCTS_DIR.
 
 endif ()
 #======================windows config=============================#
