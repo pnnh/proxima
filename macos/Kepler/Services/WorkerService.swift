@@ -18,6 +18,12 @@ final class WorkerService: ObservableObject {
     @Published private(set) var isRunning = false
 
     func start() {
+        let ptr = Unmanaged.passUnretained(self).toOpaque()
+        WorkerManagerSetCrashCallback({ ctx in
+            guard let ctx else { return }
+            let svc = Unmanaged<WorkerService>.fromOpaque(ctx).takeUnretainedValue()
+            Task { @MainActor in svc.isRunning = false }
+        }, ptr)
         WorkerManagerStart()
         isRunning = true
     }

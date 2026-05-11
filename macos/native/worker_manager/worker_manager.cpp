@@ -9,6 +9,8 @@
 static constexpr const char* kServiceName = "com.proxima.kepler.worker";
 
 static xpc_connection_t  g_conn{nullptr};
+static CrashCallback     g_crashCallback{nullptr};
+static void*             g_crashCtx{nullptr};
 static std::atomic<bool> g_running{false};
 static std::mutex        g_mutex;
 
@@ -19,8 +21,10 @@ void WorkerManagerStart(void)
 
     g_conn = xpc_connection_create(kServiceName, nullptr);
     xpc_connection_set_event_handler(g_conn, ^(xpc_object_t event) {
-        if (xpc_get_type(event) == XPC_TYPE_ERROR)
+        if (xpc_get_type(event) == XPC_TYPE_ERROR) {
             g_running.store(false);
+            if (g_crashCallback) g_crashCallback(g_crashCtx);
+        }
     });
     xpc_connection_resume(g_conn);
     g_running.store(true);
@@ -30,6 +34,8 @@ void WorkerManagerStop(void)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_conn) return;
+    g_crashCallback = nullptr;
+    g_crashCtx = nullptr;
     xpc_connection_cancel(g_conn);
     xpc_release(g_conn);
     g_conn = nullptr;
@@ -70,4 +76,10 @@ void WorkerManagerGenerate(const char* prompt, GenerateCallback cb, void* ctx)
 bool WorkerManagerIsRunning(void)
 {
     return g_running.load();
+}
+
+void WorkerManagerSetCrashCallback(CrashCallback cb, void* ctx)
+{
+    g_crashCallback = cb;
+    g_crashCtx = ctx;
 }
