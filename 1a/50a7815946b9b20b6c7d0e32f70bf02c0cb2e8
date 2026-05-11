@@ -1,0 +1,9 @@
+macos/Kepler.xcodeproj/project.pbxproj
+  ai_agent 3-7,10-18,22-43,47-66,70-75,79-87,91-154,158-190,194-225,229-239,243-303,307-314,318-325,329-558,562-579,583-590,594-598,600-601
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "1a50a7815946b9b20b6c7d0e32f70bf02c0cb2e8",
+  "prompts": {}
+}
