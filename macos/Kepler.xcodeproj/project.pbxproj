@@ -289,7 +289,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"$(SRCROOT)/../build/macos/$(CONFIGURATION)/KeplerWorker",
+				"$(BUILT_PRODUCTS_DIR)/KeplerWorker",
 			);
 			name = "Package KeplerWorker.xpc";
 			outputFileListPaths = (
@@ -299,7 +299,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nEXE=\"${SRCROOT}/../build/macos/${CONFIGURATION}/KeplerWorker\"\nXPC_DIR=\"${BUILT_PRODUCTS_DIR}/KeplerWorker.xpc\"\nMACOS_DIR=\"${XPC_DIR}/Contents/MacOS\"\nmkdir -p \"${MACOS_DIR}\"\ncp -f \"${SRCROOT}/KeplerWorker/Info.plist\" \"${XPC_DIR}/Contents/Info.plist\"\nif [ -f \"${EXE}\" ]; then\n    cp -f \"${EXE}\" \"${MACOS_DIR}/KeplerWorker\"\n    chmod +x \"${MACOS_DIR}/KeplerWorker\"\nelse\n    echo \"warning: KeplerWorker not found at ${EXE}\"\nfi\n";
+			shellScript = "set -e\nEXE=\"${BUILT_PRODUCTS_DIR}/KeplerWorker\"\nXPC_DIR=\"${BUILT_PRODUCTS_DIR}/KeplerWorker.xpc\"\nMACOS_DIR=\"${XPC_DIR}/Contents/MacOS\"\nmkdir -p \"${MACOS_DIR}\"\ncp -f \"${SRCROOT}/KeplerWorker/Info.plist\" \"${XPC_DIR}/Contents/Info.plist\"\nif [ -f \"${EXE}\" ]; then\n    cp -f \"${EXE}\" \"${MACOS_DIR}/KeplerWorker\"\n    chmod +x \"${MACOS_DIR}/KeplerWorker\"\nelse\n    echo \"warning: KeplerWorker not found at ${EXE} — build KeplerWorker target first\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

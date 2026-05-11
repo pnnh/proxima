@@ -13,6 +13,9 @@ extern "C" {
 
 void KWHandleMessage(void* peer, void* event);
 
+// Loads the default model at startup; safe to call from Swift (C linkage).
+void KWTryLoadDefaultModel(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -15,6 +15,21 @@ WorkerAI::ModelLoader& GetLoader()
     return loader;
 }
 
+void KWTryLoadDefaultModel(void)
+{
+    const WorkerAI::Backend backend = WorkerAI::DetectBestBackend();
+    spdlog::info("[KeplerWorker] Backend: {}", WorkerAI::BackendName(backend));
+    try
+    {
+        GetLoader().Load("text-model.gguf", backend);
+        spdlog::info("[KeplerWorker] Default model loaded");
+    }
+    catch (const std::exception& ex)
+    {
+        spdlog::warn("[KeplerWorker] Default model not found: {}", ex.what());
+    }
+}
+
 void KWHandleMessage(void* peer_ptr, void* event_ptr)
 {
     xpc_connection_t peer  = reinterpret_cast<xpc_connection_t>(peer_ptr);

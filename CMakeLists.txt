@@ -322,12 +322,15 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     find_package(msgpack-cxx CONFIG REQUIRED)
     target_link_libraries(${MAC_LIB_NAME} PRIVATE msgpack-cxx)
 
+    # llama.cpp 推理引擎（model_loader 由 MTKepler.dylib 封装，KeplerWorker 通过 dylib 调用）
+    find_package(llama CONFIG REQUIRED)
+    target_link_libraries(${MAC_LIB_NAME} PRIVATE llama)
+
     #=====================KeplerWorker XPC Service=========================#
     set(KEPLER_WORKER_NAME "KeplerWorker")
 
     file(GLOB_RECURSE KEPLER_WORKER_SOURCES
             common/ipc/*.cpp
-            common/services/model_loader/*.cpp
             macos/KeplerWorker/*.cpp
             macos/KeplerWorker/*.mm)
 
@@ -338,9 +341,8 @@ if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
             ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
-    # llama.cpp 推理引擎（仅 KeplerWorker 链接，MTKepler.dylib 不链接）
-    find_package(llama CONFIG REQUIRED)
-    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE llama)
+    # MTKepler.dylib（model_loader 现由 MTKepler 封装，xpc_handler.cpp 需链接）
+    target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE ${MAC_LIB_NAME})
 
     # 日志库
     target_link_libraries(${KEPLER_WORKER_NAME} PRIVATE spdlog::spdlog)
