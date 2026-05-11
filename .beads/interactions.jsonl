@@ -20,3 +20,4 @@
 {"id":"int-8f82bca8","kind":"field_change","created_at":"2026-05-11T08:49:11.615066Z","actor":"larry","issue_id":"proxima-6fe","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
 {"id":"int-2fe53e7c","kind":"field_change","created_at":"2026-05-11T08:49:11.834809Z","actor":"larry","issue_id":"proxima-uq0","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
 {"id":"int-9f214d3c","kind":"field_change","created_at":"2026-05-11T08:53:55.071634Z","actor":"larry","issue_id":"proxima-3i8","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-52cb6517","kind":"field_change","created_at":"2026-05-11T08:55:18.647781Z","actor":"larry","issue_id":"proxima-f3b","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}

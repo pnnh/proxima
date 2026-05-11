@@ -32,6 +32,14 @@ struct PSSettingsPage: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            #if DEBUG
+            Section("开发者工具") {
+                NavigationLink(value: Router.Destination.modelTest) {
+                    Label("模型测试", systemImage: "cpu")
+                }
+            }
+            #endif
         }
         .formStyle(.grouped)
         .navigationTitle(appLanguage.text(.settings))
