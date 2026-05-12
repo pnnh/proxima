@@ -116,6 +116,12 @@
     },
     {
       "name": "llama-cpp"
+    },
+    {
+      "name": "grpc"
+    },
+    {
+      "name": "protobuf"
     }
   ],
   "overrides": []

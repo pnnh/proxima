@@ -1,6 +1,6 @@
 #include "analysis_engine.h"
-#include "llava.h"
-#include "clip.h"
+#include <mtmd.h>
+#include <mtmd-helper.h>
 #include <llama.h>
 #include <llama-cpp.h>
 #include <string>
@@ -67,51 +67,57 @@ namespace WorkerAI
         const std::string&              clipModelPath,
         int                             maxNewTokens)
     {
-        auto* clipCtx = clip_model_load(clipModelPath.c_str(), 0);
-        if (!clipCtx)
+        // Initialize the mtmd context (replaces clip_model_load).
+        mtmd_context_params ctxParams = mtmd_context_params_default();
+        ctxParams.n_threads = 4;
+        mtmd_context* mtmdCtx = mtmd_init_from_file(clipModelPath.c_str(), model, ctxParams);
+        if (!mtmdCtx)
             return "[error: failed to load clip model from " + clipModelPath + "]";
 
-        llava_image_embed* embed = llava_image_embed_make_with_filename(
-            clipCtx, 4, imagePath.string().c_str());
-        if (!embed)
+        // Load image from file into a bitmap (replaces llava_image_embed_make_with_filename).
+        mtmd_bitmap* bitmap = mtmd_helper_bitmap_init_from_file(mtmdCtx, imagePath.string().c_str());
+        if (!bitmap)
         {
-            clip_free(clipCtx);
+            mtmd_free(mtmdCtx);
             return "[error: failed to embed image at " + imagePath.string() + "]";
         }
 
-        const std::string sysPrompt =
+        // Build the prompt using the mtmd media marker (<__media__>) in place of <image>.
+        const std::string marker   = mtmd_default_marker();
+        const std::string fullPrompt =
             "A chat between a curious user and an assistant. "
             "The assistant gives helpful, concise answers.\n"
-            "USER: <image>\n" + prompt + "\nASSISTANT:";
+            "USER: " + marker + "\n" + prompt + "\nASSISTANT:";
 
-        const auto vocab = llama_model_get_vocab(model);
-        llama_memory_clear(llama_get_memory(ctx), true);
-
-        const std::string prefix = sysPrompt.substr(0, sysPrompt.find("<image>"));
-        const int nPrefix = -llama_tokenize(vocab, prefix.c_str(),
-            static_cast<int>(prefix.size()), nullptr, 0, true, false);
-        std::vector<llama_token> prefixTokens(nPrefix);
-        llama_tokenize(vocab, prefix.c_str(), static_cast<int>(prefix.size()),
-            prefixTokens.data(), nPrefix, true, false);
-        llama_batch batchPre = llama_batch_get_one(prefixTokens.data(),
-            static_cast<int>(prefixTokens.size()));
-        llama_decode(ctx, batchPre);
-
-        llava_eval_image_embed(ctx, embed, 512, nullptr);
-
-        const std::string suffix = sysPrompt.substr(sysPrompt.find("<image>") + 7);
-        if (!suffix.empty())
+        // Tokenize the text+image into a list of chunks.
+        mtmd_input_chunks* chunks     = mtmd_input_chunks_init();
+        mtmd_input_text    inputText  = { fullPrompt.c_str(), /*add_special=*/true, /*parse_special=*/false };
+        const mtmd_bitmap* bitmaps[]  = { bitmap };
+        if (mtmd_tokenize(mtmdCtx, chunks, &inputText, bitmaps, 1) != 0)
         {
-            const int nSuffix = -llama_tokenize(vocab, suffix.c_str(),
-                static_cast<int>(suffix.size()), nullptr, 0, false, false);
-            std::vector<llama_token> suffixTokens(nSuffix);
-            llama_tokenize(vocab, suffix.c_str(), static_cast<int>(suffix.size()),
-                suffixTokens.data(), nSuffix, false, false);
-            llama_batch batchSuf = llama_batch_get_one(suffixTokens.data(),
-                static_cast<int>(suffixTokens.size()));
-            llama_decode(ctx, batchSuf);
+            mtmd_input_chunks_free(chunks);
+            mtmd_bitmap_free(bitmap);
+            mtmd_free(mtmdCtx);
+            return "[error: failed to tokenize input]";
         }
 
+        // Eval all chunks (text via llama_decode, image via mtmd_encode + embedding injection).
+        llama_memory_clear(llama_get_memory(ctx), true);
+        llama_pos nPast = 0;
+        if (mtmd_helper_eval_chunks(mtmdCtx, ctx, chunks, /*n_past=*/0, /*seq_id=*/0,
+                                    /*n_batch=*/512, /*logits_last=*/false, &nPast) != 0)
+        {
+            mtmd_input_chunks_free(chunks);
+            mtmd_bitmap_free(bitmap);
+            mtmd_free(mtmdCtx);
+            return "[error: failed to eval chunks]";
+        }
+
+        mtmd_input_chunks_free(chunks);
+        mtmd_bitmap_free(bitmap);
+
+        // Greedy decode.
+        const llama_vocab* vocab = llama_model_get_vocab(model);
         llama_sampler_ptr sampler{
             llama_sampler_chain_init(llama_sampler_chain_default_params()) };
         llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(0.1f));
@@ -131,8 +137,7 @@ namespace WorkerAI
             llama_decode(ctx, next);
         }
 
-        llava_image_embed_free(embed);
-        clip_free(clipCtx);
+        mtmd_free(mtmdCtx);
         return result;
     }
 }

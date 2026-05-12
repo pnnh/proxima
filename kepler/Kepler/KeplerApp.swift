@@ -1,7 +1,7 @@
 import AppKit
 import Cocoa
 import Logging
-import MTKepler
+import MTGravity
 import SwiftData
 import SwiftUI
 import Foundation
@@ -78,7 +78,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 尝试调用C++侧的日志打印
-        MTKepler.kepler.KPLogger.LogInfo("Call From Swift")
+        MTGravity.kepler.KPLogger.LogInfo("Call From Swift")
 
         // 尝试调用SPM里的Swift-log来打印日志
         let logger = Logger(label: "xyz.huable.kepler.main")

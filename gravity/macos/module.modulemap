@@ -1,4 +1,4 @@
-module MTKepler {
+module MTGravity {
 	header "logger/logger.h"
 	header "svgutil/svgutil.h"
 	header "worker_manager/worker_manager.h"

@@ -287,7 +287,7 @@ endif ()
 add_library(${LIB_GRAVITY_NAME} SHARED ${GRAVITY_SOURCES})
 
 generate_export_header(${LIB_GRAVITY_NAME}
-        BASE_NAME MTKepler           # 决定生成的宏前缀
+        BASE_NAME MTGravity           # 决定生成的宏前缀
         EXPORT_FILE_NAME          # 指定输出路径
         "${CMAKE_CURRENT_SOURCE_DIR}/gravity/export.h"
         EXPORT_MACRO_NAME MTAPI
@@ -329,7 +329,7 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE lunasvg::lunasvg)
 find_package(msgpack-cxx CONFIG REQUIRED)
 target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE msgpack-cxx)
 
-# llama.cpp 推理引擎（model_loader 由 MTKepler.dylib 封装，KeplerWorker 通过 dylib 调用）
+# llama.cpp 推理引擎
 find_package(llama CONFIG REQUIRED)
 target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
 
