@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include <string>
-#include "common/export.h"
+#include "gravity/export.h"
 
 namespace proxima::common {
     const int SEResultOk = 0;

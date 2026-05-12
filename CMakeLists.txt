@@ -29,7 +29,7 @@ include_directories(${PROJECT_BINARY_DIR})
 link_directories(${PROJECT_BINARY_DIR})
 
 # 隐藏默认符号
-set_target_properties(${WIN_LIB_NAME} PROPERTIES
+set_target_properties(${LIB_GRAVITY_NAME} PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
         C_VISIBILITY_PRESET hidden
@@ -55,6 +55,9 @@ endif ()
 
 # 引用头文件导出助手函数
 include(GenerateExportHeader)
+
+# 跨平台库名称定义
+set(LIB_GRAVITY_NAME "MTGravity")
 
 #=====================PULSAR APP CONFIG=========================#
 if (LINUX)
@@ -268,119 +271,64 @@ endif ()
 
 #=====================macOS config========================#
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
-
-    set(MAC_LIB_NAME "MTKepler")
-
-    file(GLOB_RECURSE KEPLER_SOURCES
-            common/*.cpp
-            macos/native/*.cpp
-            macos/native/*.mm
-            macos/native/module.modulemap)
-
-    add_library(${MAC_LIB_NAME} SHARED ${KEPLER_SOURCES})
-
-    generate_export_header(${MAC_LIB_NAME}
-            BASE_NAME MTKepler           # 决定生成的宏前缀
-            EXPORT_FILE_NAME          # 指定输出路径
-            "${CMAKE_CURRENT_SOURCE_DIR}/common/export.h"
-            EXPORT_MACRO_NAME MTAPI
-    )
-
-    # 让使用方能找到生成的头文件
-    target_include_directories(${MAC_LIB_NAME}
-            PUBLIC
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"
-            "$<INSTALL_INTERFACE:include>"
-    )
-
-    # 查找并引用日志库
-    find_package(spdlog CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE spdlog::spdlog)
-
-    # 查找并引用Boost库
-    find_package(Boost COMPONENTS system thread chrono filesystem url REQUIRED)
-    target_include_directories(${MAC_LIB_NAME} PRIVATE ${Boost_INCLUDE_DIRS})
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE ${Boost_LIBRARIES})
-
-    # 查找并引用Markdown解析库
-    find_package(cmark CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE cmark::cmark)
-
-    # 查找并引用Sqlite解析库
-    find_package(unofficial-sqlite3 CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE unofficial::sqlite3::sqlite3)
-
-    # 查找并引用yaml-cpp解析库
-    find_package(yaml-cpp CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE yaml-cpp::yaml-cpp)
-
-    # 查找并引用lunasvg库（SVG缩略图生成）
-    find_package(lunasvg CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE lunasvg::lunasvg)
-
-    # 查找并引用msgpack库（WorkerManager XPC payload 序列化）
-    find_package(msgpack-cxx CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE msgpack-cxx)
-
-    # llama.cpp 推理引擎（model_loader 由 MTKepler.dylib 封装，KeplerWorker 通过 dylib 调用）
-    find_package(llama CONFIG REQUIRED)
-    target_link_libraries(${MAC_LIB_NAME} PRIVATE llama)
-
+    file(GLOB_RECURSE GRAVITY_SOURCES
+            gravity/desktop/*.cpp
+            kepler/macos/*.cpp
+            kepler/macos/*.mm
+            kepler/macos/module.modulemap)
 endif ()
 #======================windows config=============================#
-
 if (WIN32)
-
-    set(WIN_LIB_NAME "MTGliese")
-    file(GLOB_RECURSE GLIESE_SOURCES
-            common/*.cpp
-            windows/gliese/*.cpp)
-
-    add_library(${WIN_LIB_NAME} SHARED)
-    target_sources(${WIN_LIB_NAME} PUBLIC ${GLIESE_SOURCES})
-
-    generate_export_header(${WIN_LIB_NAME}
-            BASE_NAME MTGliese        # 决定生成的宏前缀
-            EXPORT_FILE_NAME          # 指定输出路径
-            "${CMAKE_CURRENT_SOURCE_DIR}/common/export.h"
-            EXPORT_MACRO_NAME MTAPI
-    )
-
-    # 让使用方能找到生成的头文件
-    target_include_directories(${WIN_LIB_NAME}
-            PUBLIC
-            "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"
-            "$<INSTALL_INTERFACE:include>"
-    )
-
-    find_package(quark CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE quark::quark)
-
-    # 查找并引用日志库
-    find_package(spdlog CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE spdlog::spdlog)
-
-    # 查找并引用Boost库
-    find_package(Boost COMPONENTS system thread chrono filesystem url REQUIRED)
-    target_include_directories(${WIN_LIB_NAME} PRIVATE ${Boost_INCLUDE_DIRS})
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE ${Boost_LIBRARIES})
-
-    # 查找并引用Markdown解析库
-    find_package(cmark CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE cmark::cmark)
-
-    # 查找并引用Sqlite解析库
-    find_package(unofficial-sqlite3 CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE unofficial::sqlite3::sqlite3)
-
-    # 查找并引用yaml-cpp解析库
-    find_package(yaml-cpp CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE yaml-cpp::yaml-cpp)
-
-    find_package(lunasvg CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE lunasvg::lunasvg)
-
-    find_package(llama CONFIG REQUIRED)
-    target_link_libraries(${WIN_LIB_NAME} PRIVATE llama)
-
+    file(GLOB_RECURSE GRAVITY_SOURCES
+            gravity/desktop/*.cpp
+            windows/windows/*.cpp)
 endif ()
+
+add_library(${LIB_GRAVITY_NAME} SHARED ${GRAVITY_SOURCES})
+
+generate_export_header(${LIB_GRAVITY_NAME}
+        BASE_NAME MTKepler           # 决定生成的宏前缀
+        EXPORT_FILE_NAME          # 指定输出路径
+        "${CMAKE_CURRENT_SOURCE_DIR}/gravity/export.h"
+        EXPORT_MACRO_NAME MTAPI
+)
+
+# 让使用方能找到生成的头文件
+target_include_directories(${LIB_GRAVITY_NAME}
+        PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"
+        "$<INSTALL_INTERFACE:include>"
+)
+
+# 查找并引用日志库
+find_package(spdlog CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE spdlog::spdlog)
+
+# 查找并引用Boost库
+find_package(Boost COMPONENTS system thread chrono filesystem url REQUIRED)
+target_include_directories(${LIB_GRAVITY_NAME} PRIVATE ${Boost_INCLUDE_DIRS})
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE ${Boost_LIBRARIES})
+
+# 查找并引用Markdown解析库
+find_package(cmark CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE cmark::cmark)
+
+# 查找并引用Sqlite解析库
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE unofficial::sqlite3::sqlite3)
+
+# 查找并引用yaml-cpp解析库
+find_package(yaml-cpp CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE yaml-cpp::yaml-cpp)
+
+# 查找并引用lunasvg库（SVG缩略图生成）
+find_package(lunasvg CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE lunasvg::lunasvg)
+
+# 查找并引用msgpack库（WorkerManager XPC payload 序列化）
+find_package(msgpack-cxx CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE msgpack-cxx)
+
+# llama.cpp 推理引擎（model_loader 由 MTKepler.dylib 封装，KeplerWorker 通过 dylib 调用）
+find_package(llama CONFIG REQUIRED)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)

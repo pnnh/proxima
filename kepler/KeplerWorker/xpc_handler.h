@@ -1,5 +1,5 @@
 #pragma once
-#include "common/services/model_loader/model_loader.h"
+#include "gravity/services/model_loader/model_loader.h"
 
 // Returns the process-wide singleton ModelLoader.
 WorkerAI::ModelLoader& GetLoader();

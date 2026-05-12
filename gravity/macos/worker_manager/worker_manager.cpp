@@ -5,7 +5,7 @@
 #include <atomic>
 #include <mutex>
 #include <string>
-#include "common/ipc/ipc_protocol.h"
+#include "gravity/ipc/ipc_protocol.h"
 
 static constexpr const char* kServiceName = "com.proxima.kepler.worker";
 

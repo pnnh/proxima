@@ -9,13 +9,12 @@
 /* Begin PBXBuildFile section */
 		45CCCE220F4FF4D7D92D3115 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */; };
 		463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 463412FE2CDB0F0600EE94E8 /* Logging */; };
-		46CD6A1C2FB1A85D00277216 /* libMTKepler.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 46CD6A1B2FB1A85D00277216 /* libMTKepler.dylib */; };
-		46CD6A1D2FB1A85D00277216 /* libMTKepler.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 46CD6A1B2FB1A85D00277216 /* libMTKepler.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		46A56F482FB2C0350047337B /* libMTGravity.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* libMTGravity.dylib */; };
+		46A56F492FB2C0350047337B /* libMTGravity.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* libMTGravity.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EE3C16254B142000EC17BB /* KeplerApp.swift */; };
 		46EE3C1B254B142200EC17BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1A254B142200EC17BB /* Assets.xcassets */; };
 		46EE3C1E254B142200EC17BB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1D254B142200EC17BB /* Preview Assets.xcassets */; };
 		46EE3C21254B142200EC17BB /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1F254B142200EC17BB /* Main.storyboard */; };
-		A1KW00010000000000000001 /* KeplerWorker.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = A1KW00020000000000000002 /* KeplerWorker.xpc */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,26 +35,15 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		46CD6A1A2FB1A68000277216 /* Embed Libraries */ = {
+		46A56F4A2FB2C0350047337B /* Embed Libraries */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				46CD6A1D2FB1A85D00277216 /* libMTKepler.dylib in Embed Libraries */,
+				46A56F492FB2C0350047337B /* libMTGravity.dylib in Embed Libraries */,
 			);
 			name = "Embed Libraries";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A1KW00030000000000000003 /* Embed XPC Services */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 16;
-			files = (
-				A1KW00010000000000000001 /* KeplerWorker.xpc in Embed XPC Services */,
-			);
-			name = "Embed XPC Services";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -70,6 +58,7 @@
 		4673A5322D1ABDA1001BF929 /* libMTQuark.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libMTQuark.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		4673A5342D1AC492001BF929 /* libMTKepler.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libMTKepler.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kepler.entitlements; sourceTree = "<group>"; };
+		46A56F472FB2C0350047337B /* libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = libMTGravity.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		46CD6A0F2FB1A5DE00277216 /* libMTKepler.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = libMTKepler.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		46CD6A132FB1A61400277216 /* libMTKepler.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = libMTKepler.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		46CD6A172FB1A68000277216 /* libMTKepler.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = libMTKepler.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -98,7 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				46CD6A1C2FB1A85D00277216 /* libMTKepler.dylib in Frameworks */,
+				46A56F482FB2C0350047337B /* libMTGravity.dylib in Frameworks */,
 				463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -109,6 +98,7 @@
 		37508AEFE740CC69BDAB8CAC /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				46A56F472FB2C0350047337B /* libMTGravity.dylib */,
 				46CD6A1B2FB1A85D00277216 /* libMTKepler.dylib */,
 				46CD6A172FB1A68000277216 /* libMTKepler.dylib */,
 				46CD6A132FB1A61400277216 /* libMTKepler.dylib */,
@@ -192,8 +182,8 @@
 				46EE3C0F254B142000EC17BB /* Sources */,
 				46EE3C10254B142000EC17BB /* Frameworks */,
 				46EE3C11254B142000EC17BB /* Resources */,
-				46CD6A1A2FB1A68000277216 /* Embed Libraries */,
-				A1KW00030000000000000003 /* Embed XPC Services */,
+				A1KW00030000000000000003 /* Embed KeplerWorker.xpc */,
+				46A56F4A2FB2C0350047337B /* Embed Libraries */,
 			);
 			buildRules = (
 			);
@@ -324,6 +314,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\nSRC=\"${SRCROOT}/../build/macos/${CONFIGURATION}/libMTKepler.dylib\"\nDST=\"${BUILT_PRODUCTS_DIR}/libMTKepler.dylib\"\nif [ -f \"$SRC\" ]; then\n    cp -f \"$SRC\" \"$DST\"\nelse\n    echo \"warning: libMTKepler.dylib not found at $SRC\"\nfi\n";
+		};
+		A1KW00030000000000000003 /* Embed KeplerWorker.xpc */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/KeplerWorker.xpc/Contents/MacOS/KeplerWorker",
+			);
+			name = "Embed KeplerWorker.xpc";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/$(WRAPPER_NAME)/Contents/XPCServices/KeplerWorker.xpc",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nXPC_SRC=\"${BUILT_PRODUCTS_DIR}/KeplerWorker.xpc\"\nXPC_DEST=\"${BUILT_PRODUCTS_DIR}/${WRAPPER_NAME}/Contents/XPCServices\"\nif [ ! -d \"${XPC_SRC}\" ]; then\n    echo \"error: KeplerWorker.xpc not found at ${XPC_SRC}\" >&2; exit 1\nfi\nmkdir -p \"${XPC_DEST}\"\nrm -rf \"${XPC_DEST}/KeplerWorker.xpc\"\ncp -Rf \"${XPC_SRC}\" \"${XPC_DEST}/\"\n";
 		};
 		A1KW00040000000000000004 /* Package KeplerWorker.xpc */ = {
 			isa = PBXShellScriptBuildPhase;

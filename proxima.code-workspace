@@ -12,7 +12,10 @@
 		"chat.tools.terminal.autoApprove": {
 			"rtk": true,
 			"bd": true,
-			"SRCROOT": true
+			"SRCROOT": true,
+			"xcodebuild": true,
+			"otool": true,
+			"plutil": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {

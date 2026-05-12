@@ -2,10 +2,10 @@
 <Workspace
    version = "1.0">
    <FileRef
-      location = "group:macos/Kepler.xcodeproj">
+      location = "group:kepler/Kepler.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:macos/KeplerWorker.xcodeproj">
+      location = "group:kepler/KeplerWorker.xcodeproj">
    </FileRef>
    <FileRef
       location = "group:build/macos/Proxima.xcodeproj">
