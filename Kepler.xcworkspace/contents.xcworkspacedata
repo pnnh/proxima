@@ -5,9 +5,6 @@
       location = "group:kepler/Kepler.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:kepler/KeplerWorker.xcodeproj">
-   </FileRef>
-   <FileRef
       location = "group:build/macos/Proxima.xcodeproj">
    </FileRef>
    <FileRef

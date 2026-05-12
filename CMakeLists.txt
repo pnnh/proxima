@@ -332,3 +332,6 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE msgpack-cxx)
 # llama.cpp 推理引擎（model_loader 由 MTKepler.dylib 封装，KeplerWorker 通过 dylib 调用）
 find_package(llama CONFIG REQUIRED)
 target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
+
+# 添加llama.cpp集成服务
+add_subdirectory(magnetic)
