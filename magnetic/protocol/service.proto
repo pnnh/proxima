@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package magnetic;
+
+option go_package = "github.com/pnnh/proxima/magnetic/protocol;protocol";
+
+import "google/api/annotations.proto";
+
+// ─── Messages ────────────────────────────────────────────────────────────────
+
+message ChatRequest {
+  string prompt      = 1;
+  int32  max_tokens  = 2;  // 0 = server default
+  float  temperature = 3;  // 0.0 = server default
+}
+
+message ChatChunk {
+  string token    = 1;
+  bool   is_final = 2;
+}
+
+message GenerateRequest {
+  string prompt     = 1;
+  int32  max_tokens = 2;
+}
+
+message GenerateChunk {
+  string token    = 1;
+  bool   is_final = 2;
+}
+
+message LoadModelRequest {
+  string model_path = 1;  // absolute path on server filesystem
+}
+
+message LoadModelResponse {
+  bool   success = 1;
+  string message = 2;
+}
+
+message UnloadModelRequest {}
+
+message UnloadModelResponse {
+  bool success = 1;
+}
+
+message AnalyzeImageRequest {
+  string image_path = 1;  // absolute path on server filesystem
+  string prompt     = 2;  // optional instruction, e.g. "describe this image"
+}
+
+message AnalyzeImageResponse {
+  string result = 1;
+}
+
+message StatusRequest {}
+
+message StatusResponse {
+  bool   ready       = 1;
+  string model_name  = 2;
+  string version     = 3;
+}
+
+// ─── Service ──────────────────────────────────────────────────────────────────
+
+service MagneticService {
+  // Server-side streaming text chat
+  rpc Chat(ChatRequest) returns (stream ChatChunk) {
+    option (google.api.http) = {
+      post: "/v1/chat"
+      body: "*"
+    };
+  }
+
+  // Server-side streaming text generation
+  rpc Generate(GenerateRequest) returns (stream GenerateChunk) {
+    option (google.api.http) = {
+      post: "/v1/generate"
+      body: "*"
+    };
+  }
+
+  // Load a model from disk
+  rpc LoadModel(LoadModelRequest) returns (LoadModelResponse) {
+    option (google.api.http) = {
+      post: "/v1/model/load"
+      body: "*"
+    };
+  }
+
+  // Unload the current model
+  rpc UnloadModel(UnloadModelRequest) returns (UnloadModelResponse) {
+    option (google.api.http) = {
+      post: "/v1/model/unload"
+      body: "*"
+    };
+  }
+
+  // LLaVA multimodal image analysis (unary)
+  rpc AnalyzeImage(AnalyzeImageRequest) returns (AnalyzeImageResponse) {
+    option (google.api.http) = {
+      post: "/v1/image/analyze"
+      body: "*"
+    };
+  }
+
+  // Health check
+  rpc GetStatus(StatusRequest) returns (StatusResponse) {
+    option (google.api.http) = {
+      get: "/v1/status"
+    };
+  }
+}
