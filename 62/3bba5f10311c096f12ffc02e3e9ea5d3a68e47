@@ -1,0 +1,64 @@
+magnetic/server/service_impl.cpp
+  h_6465a203f88bd5 27-28,35-37,74-77
+vcpkg/ports/llama-cpp/portfile.cmake
+  h_6465a203f88bd5 18
+vcpkg/ports/llama-cpp/vcpkg.json
+  h_6465a203f88bd5 22-23,25,28-39
+proxima.code-workspace
+  h_6465a203f88bd5 18-19
+magnetic/CMakeLists.txt
+  h_6465a203f88bd5 13,15,19-20,23-37,49,56-57,82-88,90
+.beads/interactions.jsonl
+  s_7e56a976b8b464::t_0d29f7f7b8f130 48
+  s_103e1fd8656d2a::t_03e7a38b1f6a1f 50
+  s_103e1fd8656d2a::t_17307802006f5a 51
+  s_dcfa365f65dcf7::t_014bf2bff59001 47
+  s_7e56a976b8b464::t_3d994b9e5440b8 49
+  s_103e1fd8656d2a::t_dfa0340029123a 52
+vcpkg.json
+  h_6465a203f88bd5 118-126
+.beads/issues.jsonl
+  s_7e56a976b8b464::t_0d29f7f7b8f130 7
+  s_103e1fd8656d2a::t_81e70681073663 5
+  s_103e1fd8656d2a::t_fd14e7de10b4cf 4,21
+  s_dcfa365f65dcf7::t_014bf2bff59001 8
+magnetic/server/main.cpp
+  h_6465a203f88bd5 9-10,12,54-65,68,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "623bba5f10311c096f12ffc02e3e9ea5d3a68e47",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_103e1fd8656d2a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "00baae32-3423-465b-97f0-8b5fa60d557a",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    },
+    "s_7e56a976b8b464": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b0dd21cd-4877-4082-bbd2-96f48c75d541",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    },
+    "s_dcfa365f65dcf7": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c4c395e0-015f-4b41-9000-0d1346caa991",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
