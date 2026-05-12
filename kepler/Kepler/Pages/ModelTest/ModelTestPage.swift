@@ -2,107 +2,68 @@ import SwiftUI
 
 @MainActor
 struct PSModelTestPage: View {
-    @State private var models: [URL] = []
-    @State private var selectedModel: URL? = nil
-    @State private var prompt = ""
-    @State private var result = ""
-    @State private var isGenerating = false
-    @State private var isLoadingModel = false
-    @State private var modelLoadError: String? = nil
+    @StateObject private var client = MagneticGRPCClient.shared
+
+    @State private var prompt: String = ""
+    @State private var streamingResult: String = ""
+    @State private var generateTask: Task<Void, Never>? = nil
+    @State private var showError: Bool = false
+    @State private var errorMessage: String = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if models.isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .foregroundStyle(.yellow)
-                    Text("No .gguf models found. Searched: working dir/models, ~/.cache/models, ~/.local/models, ~/Library/Application Support/Kepler/models/")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.yellow.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
-                .padding([.horizontal, .top])
-            }
-
-            if let err = modelLoadError {
-                HStack(spacing: 6) {
-                    Image(systemName: "xmark.circle")
-                        .foregroundStyle(.red)
-                    Text(err)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 6))
-                .padding([.horizontal, .top])
-            }
+            connectionStatusBar
 
             Form {
-                Section("Model") {
-                    HStack {
-                        Picker("Model", selection: $selectedModel) {
-                            Text("None").tag(Optional<URL>(nil))
-                            ForEach(models, id: \.self) { url in
-                                Text(url.lastPathComponent).tag(Optional(url))
-                            }
-                        }
-                        .disabled(models.isEmpty || isLoadingModel)
-
-                        if isLoadingModel {
-                            ProgressView()
-                                .scaleEffect(0.7)
-                                .padding(.leading, 4)
-                        } else if selectedModel != nil && !isLoadingModel && modelLoadError == nil {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
-                        }
-                    }
-                }
-
                 Section("Prompt") {
                     TextEditor(text: $prompt)
                         .frame(minHeight: 80)
                         .font(.body)
 
-                    Button(action: { Task { await runGenerate() } }) {
-                        HStack {
-                            Spacer()
-                            if isGenerating {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                                    .padding(.trailing, 4)
-                                Text("Generating…")
-                            } else {
-                                Image(systemName: "paperplane.fill")
-                                Text("Send")
+                    HStack {
+                        Button(action: startGenerate) {
+                            HStack {
+                                Spacer()
+                                if generateTask != nil {
+                                    ProgressView().scaleEffect(0.8).padding(.trailing, 4)
+                                    Text("Generating…")
+                                } else {
+                                    Image(systemName: "paperplane.fill")
+                                    Text("Send")
+                                }
+                                Spacer()
                             }
-                            Spacer()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(
+                            client.connectionState != .connected ||
+                            prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                            generateTask != nil
+                        )
+                        .keyboardShortcut(.defaultAction)
+
+                        if generateTask != nil {
+                            Button("Stop") { cancelGenerate() }
+                                .buttonStyle(.bordered)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(
-                        selectedModel == nil ||
-                        isLoadingModel ||
-                        prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-                        isGenerating
-                    )
-                    .keyboardShortcut(.defaultAction)
                 }
 
                 Section("Result") {
-                    if isGenerating {
+                    if generateTask != nil && streamingResult.isEmpty {
                         HStack(spacing: 8) {
                             ProgressView()
-                            Text("Generating…")
+                            Text("Waiting for tokens…")
                                 .foregroundStyle(.secondary)
                         }
-                    } else if !result.isEmpty {
-                        Text(result)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else if !streamingResult.isEmpty {
+                        ScrollView {
+                            Text(streamingResult)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(4)
+                        }
+                        .frame(minHeight: 120, maxHeight: 400)
                     } else {
                         Text("Output will appear here.")
                             .foregroundStyle(.tertiary)
@@ -112,27 +73,90 @@ struct PSModelTestPage: View {
             .formStyle(.grouped)
         }
         .navigationTitle("Model Test")
-        .onAppear {
-            models = ModelDiscoveryService.availableModels()
-            selectedModel = models.first
-        }
-        .onChange(of: selectedModel) { _, newModel in
-            guard let url = newModel else { return }
-            Task { await loadModel(url) }
+        .alert("Error", isPresented: $showError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
         }
     }
 
-    private func loadModel(_ url: URL) async {
-        isLoadingModel = true
-        result = ""
-        modelLoadError = "Model loading is unavailable while the XPC infrastructure is being removed."
-        selectedModel = url
-        isLoadingModel = false
+    // MARK: - Connection status bar
+
+    private var connectionStatusBar: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(statusColor)
+                .frame(width: 8, height: 8)
+            Text(statusLabel)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer()
+            if client.connectionState == .disconnected {
+                Button("Connect") {
+                    Task { await client.connect() }
+                }
+                .font(.caption)
+                .buttonStyle(.borderless)
+            } else if client.connectionState == .connected {
+                Button("Disconnect") { client.disconnect() }
+                    .font(.caption)
+                    .buttonStyle(.borderless)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.bar)
     }
 
-    private func runGenerate() async {
-        isGenerating = true
-        result = "Model generation is unavailable while the XPC infrastructure is being removed."
-        isGenerating = false
+    private var statusColor: Color {
+        switch client.connectionState {
+        case .connected:
+            return .green
+        case .connecting:
+            return .yellow
+        case .disconnected:
+            return .gray
+        case .error:
+            return .red
+        }
+    }
+
+    private var statusLabel: String {
+        switch client.connectionState {
+        case .connected:
+            return "Connected to magnetic"
+        case .connecting:
+            return "Connecting…"
+        case .disconnected:
+            return "Disconnected"
+        case .error(let msg):
+            return "Error: \(msg)"
+        }
+    }
+
+    // MARK: - Actions
+
+    private func startGenerate() {
+        guard generateTask == nil else { return }
+        streamingResult = ""
+        let promptText = prompt
+        generateTask = Task {
+            do {
+                for try await token in client.generate(prompt: promptText) {
+                    streamingResult += token
+                }
+            } catch {
+                if !Task.isCancelled {
+                    errorMessage = error.localizedDescription
+                    showError = true
+                }
+            }
+            generateTask = nil
+        }
+    }
+
+    private func cancelGenerate() {
+        generateTask?.cancel()
+        generateTask = nil
     }
 }
