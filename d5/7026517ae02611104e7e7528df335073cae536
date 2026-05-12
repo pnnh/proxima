@@ -1,0 +1,32 @@
+.beads/interactions.jsonl
+  s_4307ef85ecf82d::t_450160dd902b9f 35
+Kepler.xcworkspace/contents.xcworkspacedata
+  h_6465a203f88bd5 5,8
+.beads/issues.jsonl
+  s_4307ef85ecf82d::t_63b7a834a2c223 1
+proxima.code-workspace
+  h_6465a203f88bd5 15-18
+CMakeLists.txt
+  h_6465a203f88bd5 32,59-61,274-278,282-285,287,289,292-293,296-297,303-305,307-310,312-314,316-318,320-322,324-326,328-330,332-334
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "d57026517ae02611104e7e7528df335073cae536",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_4307ef85ecf82d": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "07f5b081-17f4-49d7-9439-97a0c93af249",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
