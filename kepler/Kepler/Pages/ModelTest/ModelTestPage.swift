@@ -2,7 +2,6 @@ import SwiftUI
 
 @MainActor
 struct PSModelTestPage: View {
-    @StateObject private var worker = WorkerService.shared
     @State private var models: [URL] = []
     @State private var selectedModel: URL? = nil
     @State private var prompt = ""
@@ -125,24 +124,15 @@ struct PSModelTestPage: View {
 
     private func loadModel(_ url: URL) async {
         isLoadingModel = true
-        modelLoadError = nil
         result = ""
-        do {
-            try await WorkerService.shared.loadModel(url)
-        } catch {
-            modelLoadError = "Failed to load \(url.lastPathComponent): \(error.localizedDescription)"
-        }
+        modelLoadError = "Model loading is unavailable while the XPC infrastructure is being removed."
+        selectedModel = url
         isLoadingModel = false
     }
 
     private func runGenerate() async {
         isGenerating = true
-        result = ""
-        do {
-            result = try await WorkerService.shared.generate(prompt)
-        } catch {
-            result = "Error: \(error.localizedDescription)"
-        }
+        result = "Model generation is unavailable while the XPC infrastructure is being removed."
         isGenerating = false
     }
 }

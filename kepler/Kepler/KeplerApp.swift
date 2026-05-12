@@ -84,6 +84,5 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let logger = Logger(label: "xyz.huable.kepler.main")
         logger.info("Hello Kepler")
 
-        WorkerService.shared.start()
     }
 }
