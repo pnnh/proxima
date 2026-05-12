@@ -1,0 +1,28 @@
+magnetic/ipc/ipc_protocol.h
+  h_6465a203f88bd5 3-4,6-8,12-17
+CMakeLists.txt
+  h_6465a203f88bd5 335-337
+.beads/issues.jsonl
+  s_c9fee11da4eaa3::t_2e816cbe314f17 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "43a1d4f8ab03aa2d97a0839ffa44216146a7dd29",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_c9fee11da4eaa3": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a018d899-81f7-43ba-a75a-a2172bbdf1b5",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
