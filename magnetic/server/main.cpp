@@ -4,20 +4,13 @@
 #include <grpcpp/grpcpp.h>
 #include <spdlog/spdlog.h>
 
-#include <csignal>
 #include <cstdlib>
-#include <functional>
 #include <memory>
+#include <pthread.h>
+#include <signal.h>
 #include <string>
+#include <thread>
 #include <vector>
-
-static std::function<void()> g_shutdown;
-
-static void signalHandler(int) {
-    if (g_shutdown) {
-        g_shutdown();
-    }
-}
 
 static std::string getEnv(const char* name, const char* fallback = "") {
     const char* value = std::getenv(name);
@@ -58,14 +51,24 @@ int main() {
 
     spdlog::info("magnetic gRPC server listening on {}", address);
 
-    g_shutdown = [&]() {
+    // Block SIGTERM/SIGINT in all threads so they are delivered only to the
+    // dedicated signal thread below. Calling server->Shutdown() from a
+    // regular signal handler is not async-signal-safe and can deadlock.
+    sigset_t sigset;
+    sigemptyset(&sigset);
+    sigaddset(&sigset, SIGTERM);
+    sigaddset(&sigset, SIGINT);
+    pthread_sigmask(SIG_BLOCK, &sigset, nullptr);
+
+    std::thread sigThread([&server, &sigset]() {
+        int sig = 0;
+        sigwait(&sigset, &sig);
         spdlog::info("Shutting down...");
         server->Shutdown();
-    };
-    std::signal(SIGTERM, signalHandler);
-    std::signal(SIGINT, signalHandler);
+    });
 
     server->Wait();
+    sigThread.join();
     spdlog::info("Server stopped.");
     return 0;
 }

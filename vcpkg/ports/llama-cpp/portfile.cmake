@@ -15,6 +15,7 @@ file(REMOVE_RECURSE "${SOURCE_PATH}/ggml/include" "${SOURCE_PATH}/ggml/src")
 vcpkg_check_features(OUT_FEATURE_OPTIONS options
     FEATURES
         download    LLAMA_CURL
+        metal       GGML_METAL
 )
 
 vcpkg_cmake_configure(

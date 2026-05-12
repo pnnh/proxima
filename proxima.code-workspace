@@ -15,7 +15,8 @@
 			"SRCROOT": true,
 			"xcodebuild": true,
 			"otool": true,
-			"plutil": true
+			"plutil": true,
+			"cmake": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {

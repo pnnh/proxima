@@ -24,11 +24,17 @@ bool MagneticServiceImpl::checkAuth(grpc::ServerContext* ctx) {
     return std::string(it->second.data(), it->second.size()) == authToken_;
 }
 
+static constexpr int kMaxTokensLimit = 4096;
+
 grpc::Status MagneticServiceImpl::Chat(grpc::ServerContext* ctx,
                                        const ::magnetic::ChatRequest* req,
                                        grpc::ServerWriter<::magnetic::ChatChunk>* writer) {
     if (!checkAuth(ctx)) {
         return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "invalid auth token");
+    }
+    if (req->max_tokens() > kMaxTokensLimit) {
+        return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                            "max_tokens exceeds limit of " + std::to_string(kMaxTokensLimit));
     }
 
     std::lock_guard<std::mutex> lock(loaderMutex_);
@@ -64,6 +70,10 @@ grpc::Status MagneticServiceImpl::Generate(grpc::ServerContext* ctx,
                                            grpc::ServerWriter<::magnetic::GenerateChunk>* writer) {
     if (!checkAuth(ctx)) {
         return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "invalid auth token");
+    }
+    if (req->max_tokens() > kMaxTokensLimit) {
+        return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
+                            "max_tokens exceeds limit of " + std::to_string(kMaxTokensLimit));
     }
 
     std::lock_guard<std::mutex> lock(loaderMutex_);

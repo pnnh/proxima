@@ -115,7 +115,15 @@
       "name": "msgpack"
     },
     {
-      "name": "llama-cpp"
+      "name": "llama-cpp",
+      "features": [
+        "metal"
+      ],
+      "platform": "osx"
+    },
+    {
+      "name": "llama-cpp",
+      "platform": "!osx"
     },
     {
       "name": "grpc"

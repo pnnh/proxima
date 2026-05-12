@@ -10,9 +10,30 @@ find_program(GRPC_CPP_PLUGIN grpc_cpp_plugin REQUIRED)
 
 set(PROTO_FILE "${CMAKE_CURRENT_SOURCE_DIR}/protocol/service.proto")
 set(PROTO_OUT "${CMAKE_CURRENT_BINARY_DIR}/proto_gen")
+set(GOOGLEAPIS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/googleapis")
 file(MAKE_DIRECTORY ${PROTO_OUT})
+file(MAKE_DIRECTORY "${PROTO_OUT}/google/api")
 
 get_filename_component(PROTO_NAME ${PROTO_FILE} NAME_WE)
+
+# ── Compile vendored googleapis protos (annotations + http) ───────────────────
+# service.pb.h includes google/api/annotations.pb.h, so we must generate it.
+add_custom_command(
+        OUTPUT
+        "${PROTO_OUT}/google/api/annotations.pb.cc"
+        "${PROTO_OUT}/google/api/annotations.pb.h"
+        "${PROTO_OUT}/google/api/http.pb.cc"
+        "${PROTO_OUT}/google/api/http.pb.h"
+        COMMAND ${PROTOC}
+        --cpp_out=${PROTO_OUT}
+        -I "${GOOGLEAPIS_DIR}"
+        "${GOOGLEAPIS_DIR}/google/api/annotations.proto"
+        "${GOOGLEAPIS_DIR}/google/api/http.proto"
+        DEPENDS
+        "${GOOGLEAPIS_DIR}/google/api/annotations.proto"
+        "${GOOGLEAPIS_DIR}/google/api/http.proto"
+        COMMENT "Generating C++ proto stubs from googleapis protos"
+)
 
 add_custom_command(
         OUTPUT
@@ -25,13 +46,15 @@ add_custom_command(
         --grpc_out=${PROTO_OUT}
         --plugin=protoc-gen-grpc=${GRPC_CPP_PLUGIN}
         -I "${CMAKE_CURRENT_SOURCE_DIR}/protocol"
-        -I "${CMAKE_CURRENT_SOURCE_DIR}/vendor/googleapis"
+        -I "${GOOGLEAPIS_DIR}"
         ${PROTO_FILE}
         DEPENDS ${PROTO_FILE}
         COMMENT "Generating C++ proto stubs from ${PROTO_FILE}"
 )
 
 add_library(magnetic_proto STATIC
+        "${PROTO_OUT}/google/api/annotations.pb.cc"
+        "${PROTO_OUT}/google/api/http.pb.cc"
         "${PROTO_OUT}/${PROTO_NAME}.pb.cc"
         "${PROTO_OUT}/${PROTO_NAME}.grpc.pb.cc"
 )
@@ -56,9 +79,15 @@ elseif (TARGET llama::llama)
 endif ()
 
 # mtmd (multimodal) library – built unconditionally by the llama-cpp overlay port
-if (TARGET mtmd)
-    target_link_libraries(magnetic_model PUBLIC mtmd)
+# llama-config.cmake does not export a 'mtmd' CMake target, so we find it manually.
+if (NOT TARGET mtmd)
+    find_library(MTMD_LIBRARY mtmd REQUIRED)
+    add_library(mtmd UNKNOWN IMPORTED)
+    set_target_properties(mtmd PROPERTIES
+            IMPORTED_LOCATION "${MTMD_LIBRARY}"
+            INTERFACE_INCLUDE_DIRECTORIES "${LLAMA_INCLUDE_DIR}")
 endif ()
+target_link_libraries(magnetic_model PUBLIC mtmd)
 
 # ── Server executable ──────────────────────────────────────────────────────────
 # server/ sources added in magnetic-4; guard with EXISTS so this CMakeLists.txt
