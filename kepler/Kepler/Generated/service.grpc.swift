@@ -27,15 +27,14 @@ public protocol MagneticServiceClient: Sendable {
 // MARK: - Service descriptor
 
 public enum MagneticService {
-    public static let descriptor = ServiceDescriptor(
-        fullyQualifiedService: "magnetic.MagneticService",
-        methods: [
-            MethodDescriptor(name: "Chat", type: .serverStreaming),
-            MethodDescriptor(name: "Generate", type: .serverStreaming),
-            MethodDescriptor(name: "LoadModel", type: .unary),
-            MethodDescriptor(name: "UnloadModel", type: .unary),
-            MethodDescriptor(name: "AnalyzeImage", type: .unary),
-            MethodDescriptor(name: "GetStatus", type: .unary),
-        ]
-    )
+    public static let descriptor = ServiceDescriptor(fullyQualifiedService: "magnetic.MagneticService")
+
+    public static let methods: [MethodDescriptor] = [
+        MethodDescriptor(service: descriptor, method: "Chat", type: .serverStreaming),
+        MethodDescriptor(service: descriptor, method: "Generate", type: .serverStreaming),
+        MethodDescriptor(service: descriptor, method: "LoadModel", type: .unary),
+        MethodDescriptor(service: descriptor, method: "UnloadModel", type: .unary),
+        MethodDescriptor(service: descriptor, method: "AnalyzeImage", type: .unary),
+        MethodDescriptor(service: descriptor, method: "GetStatus", type: .unary),
+    ]
 }
