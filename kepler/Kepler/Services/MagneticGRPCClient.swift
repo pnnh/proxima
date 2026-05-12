@@ -293,6 +293,8 @@ public enum MagneticError: LocalizedError {
 private protocol MagneticProtoMessage: SwiftProtobuf.Message {}
 
 extension MagneticProtoMessage {
+    public static var _protobuf_nameMap: SwiftProtobuf._NameMap { .init() }
+
     public func isEqualTo(message: any SwiftProtobuf.Message) -> Bool {
         guard let other = message as? Self else { return false }
         return (try? self.serializedData()) == (try? other.serializedData())
