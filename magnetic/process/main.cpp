@@ -8,14 +8,18 @@ static std::wstring Utf8ToWide(const std::string& s)
     MultiByteToWideChar(CP_UTF8, 0, s.c_str(), -1, w.data(), len);
     return w;
 }
-#include "../common/pipe_channel.h"
-#include "../common/ipc_protocol.h"
+#include "../ipc/pipe_channel.h"
+#include "../ipc/ipc_protocol.h"
 #include "model_loader.h"
-#include "analysis_engine.h"
+#include "../model_loader/analysis_engine.h"
 
+#include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <msgpack.hpp>
+#include <sstream>
+#include <stdexcept>
 
 // -----------------------------------------------------------------------
 // Helpers
@@ -33,9 +37,22 @@ static std::wstring ParsePipeArg(int argc, wchar_t* argv[])
     return {};
 }
 
+struct TextAnalysisResult
+{
+    std::vector<std::string> tags;
+    std::string              summary;
+    std::string              language;
+};
+
+struct ImageAnalysisResult
+{
+    std::vector<std::string> tags;
+    std::string              description;
+    double                   confidence = 0.0;
+};
+
 // Serialize a TextAnalysisResult into MessagePack bytes.
-static std::vector<uint8_t> PackTextResult(
-    const WorkerAI::TextAnalysisResult& r)
+static std::vector<uint8_t> PackTextResult(const TextAnalysisResult& r)
 {
     msgpack::sbuffer buf;
     msgpack::packer<msgpack::sbuffer> pk(buf);
@@ -51,8 +68,7 @@ static std::vector<uint8_t> PackTextResult(
 }
 
 // Serialize an ImageAnalysisResult into MessagePack bytes.
-static std::vector<uint8_t> PackImageResult(
-    const WorkerAI::ImageAnalysisResult& r)
+static std::vector<uint8_t> PackImageResult(const ImageAnalysisResult& r)
 {
     msgpack::sbuffer buf;
     msgpack::packer<msgpack::sbuffer> pk(buf);
@@ -76,6 +92,103 @@ static std::string ReadTextFile(const std::wstring& wpath)
     return std::string(
         std::istreambuf_iterator<char>(ifs),
         std::istreambuf_iterator<char>());
+}
+
+static std::string TruncateToTokenBudget(const std::string& text, int maxChars)
+{
+    if (static_cast<int>(text.size()) <= maxChars)
+    {
+        return text;
+    }
+
+    std::string truncated = text.substr(0, static_cast<size_t>(maxChars));
+    const size_t lastSpace = truncated.rfind(' ');
+    if (lastSpace != std::string::npos)
+    {
+        truncated.resize(lastSpace);
+    }
+    truncated += "\n...[truncated]";
+    return truncated;
+}
+
+static std::vector<std::string> ParseTagLine(const std::string& line)
+{
+    std::vector<std::string> tags;
+    std::istringstream ss(line);
+    std::string token;
+    while (std::getline(ss, token, ','))
+    {
+        const auto start = token.find_first_not_of(" \t\r\n");
+        const auto end = token.find_last_not_of(" \t\r\n");
+        if (start != std::string::npos)
+        {
+            tags.push_back(token.substr(start, end - start + 1));
+        }
+    }
+    return tags;
+}
+
+static std::string DetectLanguageHeuristic(const std::string& text)
+{
+    size_t nonAscii = 0;
+    for (const unsigned char c : text)
+    {
+        if (c > 127)
+        {
+            ++nonAscii;
+        }
+    }
+    return (nonAscii * 10 > text.size()) ? "zh" : "en";
+}
+
+static TextAnalysisResult AnalyzeTextFile(WorkerAI::ModelLoader& modelLoader, const std::wstring& filePath)
+{
+    const std::string content = ReadTextFile(filePath);
+    if (content.empty())
+    {
+        throw std::runtime_error("Empty or unreadable file.");
+    }
+
+    const std::string snippet = TruncateToTokenBudget(content, 1500);
+    const std::string tagPrompt =
+        "Extract 5 to 10 comma-separated keyword tags from the following text. "
+        "Output only the tags, nothing else.\n\n"
+        "Text:\n" + snippet + "\n\nTags:";
+    const std::string summaryPrompt =
+        "Summarize the following text in one sentence.\n\n"
+        "Text:\n" + snippet + "\n\nSummary:";
+
+    TextAnalysisResult result;
+    result.tags = ParseTagLine(WorkerAI::DoInference(
+        modelLoader.Model(), modelLoader.Context(), tagPrompt, 128));
+    result.summary = WorkerAI::DoInference(
+        modelLoader.Model(), modelLoader.Context(), summaryPrompt, 128);
+    result.language = DetectLanguageHeuristic(snippet);
+    return result;
+}
+
+static ImageAnalysisResult AnalyzeImageFile(WorkerAI::ModelLoader& modelLoader, const std::wstring& filePath)
+{
+    const char* clipModelPath = std::getenv("MAGNETIC_CLIP_MODEL");
+
+    ImageAnalysisResult result;
+    result.tags = { "image", "llava" };
+
+    if (!clipModelPath || clipModelPath[0] == '\0')
+    {
+        result.description = "[error: MAGNETIC_CLIP_MODEL is not set]";
+        return result;
+    }
+
+    result.description = WorkerAI::AnalyzeImageLLaVA(
+        modelLoader.Model(),
+        modelLoader.Context(),
+        std::filesystem::path(filePath),
+        "Describe the image briefly and mention the most important visible details.",
+        clipModelPath,
+        256);
+    result.confidence = result.description.rfind("[error:", 0) == 0 ? 0.0 : 0.75;
+    return result;
 }
 
 // -----------------------------------------------------------------------
@@ -170,14 +283,12 @@ int wmain(int argc, wchar_t* argv[])
             {
                 try
                 {
-                    const std::string content = ReadTextFile(filePath);
-                    if (content.empty())
+                    if (!modelLoader.IsLoaded())
                     {
-                        reply(false, {}, "Empty or unreadable file.");
+                        reply(false, {}, "No model loaded.");
                         return;
                     }
-                    WorkerAI::TextAnalyzer analyzer(modelLoader);
-                    const auto result = analyzer.Analyze(content);
+                    const auto result = AnalyzeTextFile(modelLoader, filePath);
                     reply(true, PackTextResult(result), {});
                 }
                 catch (const std::exception& ex)
@@ -191,8 +302,12 @@ int wmain(int argc, wchar_t* argv[])
             {
                 try
                 {
-                    WorkerAI::ImageAnalyzer analyzer(modelLoader);
-                    const auto result = analyzer.Analyze(filePath);
+                    if (!modelLoader.IsLoaded())
+                    {
+                        reply(false, {}, "No model loaded.");
+                        return;
+                    }
+                    const auto result = AnalyzeImageFile(modelLoader, filePath);
                     reply(true, PackImageResult(result), {});
                 }
                 catch (const std::exception& ex)
