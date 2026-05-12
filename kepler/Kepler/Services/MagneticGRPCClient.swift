@@ -295,7 +295,7 @@ private protocol MagneticProtoMessage: SwiftProtobuf.Message {}
 extension MagneticProtoMessage {
     public func isEqualTo(message: any SwiftProtobuf.Message) -> Bool {
         guard let other = message as? Self else { return false }
-        return (try? self.serializedBytes()) == (try? other.serializedBytes())
+        return (try? self.serializedData()) == (try? other.serializedData())
     }
 }
 
