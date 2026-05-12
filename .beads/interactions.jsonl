@@ -37,3 +37,4 @@
 {"id":"int-74f307db","kind":"field_change","created_at":"2026-05-12T05:32:06.731161Z","actor":"larry","issue_id":"proxima-785","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
 {"id":"int-cd5c1f1c","kind":"field_change","created_at":"2026-05-12T05:32:07.657796Z","actor":"larry","issue_id":"proxima-4ui","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
 {"id":"int-e7dcf5d6","kind":"field_change","created_at":"2026-05-12T05:40:08.604957Z","actor":"larry","issue_id":"proxima-6w0","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-70ba4d6a","kind":"field_change","created_at":"2026-05-12T06:06:17.229158Z","actor":"larry","issue_id":"proxima-562","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}

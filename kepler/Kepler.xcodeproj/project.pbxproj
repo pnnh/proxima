@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		45CCCE220F4FF4D7D92D3115 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */; };
 		463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 463412FE2CDB0F0600EE94E8 /* Logging */; };
+		63C2DA1156B64307B789C47F /* GRPCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7CDFEE78A70F4E999B9F236B /* GRPCCore */; };
+		CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */ = {isa = PBXBuildFile; productRef = 29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */; };
+		526B6CEA6B814CDF927D7426 /* GRPCProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = 84456AFB6462418FBAD359DB /* GRPCProtobuf */; };
 		46A56F482FB2C0350047337B /* libMTGravity.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* libMTGravity.dylib */; };
 		46A56F492FB2C0350047337B /* libMTGravity.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* libMTGravity.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EE3C16254B142000EC17BB /* KeplerApp.swift */; };
@@ -53,6 +56,7 @@
 		4673A5702D1BE6C4001BF929 /* Router */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Router; sourceTree = "<group>"; };
 		4673A5892D1BF94F001BF929 /* Components */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Components; sourceTree = "<group>"; };
 		46CB5C122CEB718D00525A0C /* Assets */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Assets; sourceTree = "<group>"; };
+		EE704A6A802C4D03801E47FB /* Generated */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Generated; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,6 +66,9 @@
 			files = (
 				46A56F482FB2C0350047337B /* libMTGravity.dylib in Frameworks */,
 				463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */,
+				63C2DA1156B64307B789C47F /* GRPCCore in Frameworks */,
+				CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */,
+				526B6CEA6B814CDF927D7426 /* GRPCProtobuf in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -101,6 +108,7 @@
 				4673A5702D1BE6C4001BF929 /* Router */,
 				4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */,
 				46CB5C122CEB718D00525A0C /* Assets */,
+				EE704A6A802C4D03801E47FB /* Generated */,
 				4634130D2CDB15F500EE94E8 /* Pages */,
 				4634130C2CDB15E700EE94E8 /* Models */,
 				463413042CDB13BB00EE94E8 /* Services */,
@@ -145,10 +153,14 @@
 				4673A5702D1BE6C4001BF929 /* Router */,
 				4673A5892D1BF94F001BF929 /* Components */,
 				46CB5C122CEB718D00525A0C /* Assets */,
+				EE704A6A802C4D03801E47FB /* Generated */,
 			);
 			name = Kepler;
 			packageProductDependencies = (
 				463412FE2CDB0F0600EE94E8 /* Logging */,
+				7CDFEE78A70F4E999B9F236B /* GRPCCore */,
+				29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */,
+				84456AFB6462418FBAD359DB /* GRPCProtobuf */,
 			);
 			productName = Kepler;
 			productReference = 46EE3C13254B142000EC17BB /* Kepler.app */;
@@ -181,6 +193,9 @@
 			mainGroup = 46EE3C0A254B142000EC17BB;
 			packageReferences = (
 				46E363B12CDB0CA4003FBE3C /* XCRemoteSwiftPackageReference "swift-log" */,
+				AD6DD25935A74AC19BE78833 /* XCRemoteSwiftPackageReference "grpc-swift-2" */,
+				B86F2782195C43E08F2DC6A4 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */,
+				7F6214F87AF74F56A99B9605 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */,
 			);
 			productRefGroup = 46EE3C14254B142000EC17BB /* Products */;
 			projectDirPath = "";
@@ -522,6 +537,30 @@
 				minimumVersion = 1.6.1;
 			};
 		};
+		AD6DD25935A74AC19BE78833 /* XCRemoteSwiftPackageReference "grpc-swift-2" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-2";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		B86F2782195C43E08F2DC6A4 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-nio-transport";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		7F6214F87AF74F56A99B9605 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/grpc/grpc-swift-protobuf";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -529,6 +568,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 46E363B12CDB0CA4003FBE3C /* XCRemoteSwiftPackageReference "swift-log" */;
 			productName = Logging;
+		};
+		7CDFEE78A70F4E999B9F236B /* GRPCCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD6DD25935A74AC19BE78833 /* XCRemoteSwiftPackageReference "grpc-swift-2" */;
+			productName = GRPCCore;
+		};
+		29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B86F2782195C43E08F2DC6A4 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */;
+			productName = GRPCNIOTransportHTTP2;
+		};
+		84456AFB6462418FBAD359DB /* GRPCProtobuf */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7F6214F87AF74F56A99B9605 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */;
+			productName = GRPCProtobuf;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
