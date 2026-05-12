@@ -273,15 +273,15 @@ endif ()
 if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     file(GLOB_RECURSE GRAVITY_SOURCES
             gravity/desktop/*.cpp
-            kepler/macos/*.cpp
-            kepler/macos/*.mm
-            kepler/macos/module.modulemap)
+            gravity/macos/*.cpp
+            gravity/macos/*.mm
+            gravity/macos/module.modulemap)
 endif ()
 #======================windows config=============================#
 if (WIN32)
     file(GLOB_RECURSE GRAVITY_SOURCES
             gravity/desktop/*.cpp
-            windows/windows/*.cpp)
+            gravity/windows/*.cpp)
 endif ()
 
 add_library(${LIB_GRAVITY_NAME} SHARED ${GRAVITY_SOURCES})
