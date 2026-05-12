@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		45CCCE220F4FF4D7D92D3115 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */; };
 		463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 463412FE2CDB0F0600EE94E8 /* Logging */; };
+		995297CEE265496B8141BAB9 /* MainPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10D29C7B232941A894E62666 /* MainPage.swift */; };
+		9CDEF97F742A442D8D4C98D6 /* SettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54C709536B614E00A425DEB8 /* SettingsPage.swift */; };
+		CC72430EF53242699B7BA63E /* MagneticConnectionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */; };
 		63C2DA1156B64307B789C47F /* GRPCCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7CDFEE78A70F4E999B9F236B /* GRPCCore */; };
 		CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */ = {isa = PBXBuildFile; productRef = 29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */; };
 		526B6CEA6B814CDF927D7426 /* GRPCProtobuf in Frameworks */ = {isa = PBXBuildFile; productRef = 84456AFB6462418FBAD359DB /* GRPCProtobuf */; };
@@ -40,6 +43,9 @@
 /* Begin PBXFileReference section */
 		45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = file.gitignore; path = .gitignore; sourceTree = "<group>"; };
 		4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kepler.entitlements; sourceTree = "<group>"; };
+		08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticConnectionSettings.swift; sourceTree = "<group>"; };
+		10D29C7B232941A894E62666 /* MainPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPage.swift; sourceTree = "<group>"; };
+		54C709536B614E00A425DEB8 /* SettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPage.swift; sourceTree = "<group>"; };
 		46A56F472FB2C0350047337B /* libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = libMTGravity.dylib; sourceTree = BUILT_PRODUCTS_DIR; };
 		46EE3C13254B142000EC17BB /* Kepler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kepler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46EE3C16254B142000EC17BB /* KeplerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerApp.swift; sourceTree = "<group>"; };
@@ -52,7 +58,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		463413042CDB13BB00EE94E8 /* Services */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Services; sourceTree = "<group>"; };
 		4634130C2CDB15E700EE94E8 /* Models */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Models; sourceTree = "<group>"; };
-		4634130D2CDB15F500EE94E8 /* Pages */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Pages; sourceTree = "<group>"; };
 		4673A5702D1BE6C4001BF929 /* Router */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Router; sourceTree = "<group>"; };
 		4673A5892D1BF94F001BF929 /* Components */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Components; sourceTree = "<group>"; };
 		46CB5C122CEB718D00525A0C /* Assets */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Assets; sourceTree = "<group>"; };
@@ -99,6 +104,16 @@
 				46EE3C13254B142000EC17BB /* Kepler.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4634130D2CDB15F500EE94E8 /* Pages */ = {
+			isa = PBXGroup;
+			children = (
+				10D29C7B232941A894E62666 /* MainPage.swift */,
+				54C709536B614E00A425DEB8 /* SettingsPage.swift */,
+				08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */,
+			);
+			path = Pages;
 			sourceTree = "<group>";
 		};
 		46EE3C15254B142000EC17BB /* Kepler */ = {
@@ -149,7 +164,6 @@
 			fileSystemSynchronizedGroups = (
 				463413042CDB13BB00EE94E8 /* Services */,
 				4634130C2CDB15E700EE94E8 /* Models */,
-				4634130D2CDB15F500EE94E8 /* Pages */,
 				4673A5702D1BE6C4001BF929 /* Router */,
 				4673A5892D1BF94F001BF929 /* Components */,
 				46CB5C122CEB718D00525A0C /* Assets */,
@@ -255,6 +269,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */,
+				995297CEE265496B8141BAB9 /* MainPage.swift in Sources */,
+				9CDEF97F742A442D8D4C98D6 /* SettingsPage.swift in Sources */,
+				CC72430EF53242699B7BA63E /* MagneticConnectionSettings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
