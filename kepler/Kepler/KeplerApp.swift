@@ -38,13 +38,13 @@ struct KeplerApp: App {
                     .navigationDestination(for: Router.Destination.self) {
                         destination in
                         switch destination {
-                        case .files:
-                            PSFilesView().navigationBarBackButtonHidden(true)
-                        case .notes(let owner):
-                            PSNotesPage(ownerName: owner)
-                                .navigationBarBackButtonHidden(true)
-                        case .images:
-                            PSImagePage().navigationBarBackButtonHidden(true)
+//                        case .files:
+//                            PSFilesView().navigationBarBackButtonHidden(true)
+                        //case .notes(let owner):
+                            //PSNotesPage(ownerName: owner)
+                            //    .navigationBarBackButtonHidden(true)
+                        //case .images:
+                            //PSImagePage().navigationBarBackButtonHidden(true)
                         case .settings:
                             PSSettingsPage()
                         case .modelTest:

@@ -16,7 +16,8 @@
 			"xcodebuild": true,
 			"otool": true,
 			"plutil": true,
-			"cmake": true
+			"cmake": true,
+			"nm": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {
