@@ -11,10 +11,42 @@ struct PSModelTestPage: View {
     @State private var generateTask: Task<Void, Never>? = nil
     @State private var showError: Bool = false
     @State private var errorMessage: String = ""
+    @State private var availableModels: [Magnetic_ModelInfo] = []
+    @State private var selectedModelName: String = ""
+    @State private var isLoadingModels: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Form {
+                Section("Model") {
+                    HStack {
+                        if availableModels.isEmpty {
+                            Text(client.connectionState == .connected ? "No models found" : "Connect to load models")
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            Picker("Model", selection: $selectedModelName) {
+                                Text("Default").tag("")
+                                ForEach(availableModels, id: \.name) { model in
+                                    Text(model.name).tag(model.name)
+                                }
+                            }
+                            .labelsHidden()
+                        }
+
+                        Button(action: refreshModels) {
+                            if isLoadingModels {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(client.connectionState != .connected || isLoadingModels)
+                        .help("Refresh model list")
+                    }
+                }
+
                 Section("Prompt") {
                     TextEditor(text: $prompt)
                         .frame(minHeight: 80)
@@ -107,6 +139,14 @@ struct PSModelTestPage: View {
         } message: {
             Text(errorMessage)
         }
+        .onChange(of: client.connectionState) { _, newState in
+            if newState == .connected {
+                refreshModels()
+            } else {
+                availableModels = []
+                selectedModelName = ""
+            }
+        }
     }
 
     // MARK: - Actions
@@ -115,9 +155,10 @@ struct PSModelTestPage: View {
         guard generateTask == nil else { return }
         streamingResult = ""
         let promptText = prompt
+        let modelName = selectedModelName
         generateTask = Task {
             do {
-                for try await token in client.generate(prompt: promptText) {
+                for try await token in client.generate(prompt: promptText, modelName: modelName) {
                     streamingResult += token
                 }
             } catch {
@@ -133,5 +174,18 @@ struct PSModelTestPage: View {
     private func cancelGenerate() {
         generateTask?.cancel()
         generateTask = nil
+    }
+
+    private func refreshModels() {
+        guard client.connectionState == .connected else { return }
+        isLoadingModels = true
+        Task {
+            do {
+                availableModels = try await client.listModels()
+            } catch {
+                // silently ignore — models list stays empty
+            }
+            isLoadingModels = false
+        }
     }
 }
