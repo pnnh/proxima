@@ -1,6 +1,7 @@
 module MTGravity {
 	header "logger/logger.h"
 	header "svgutil/svgutil.h"
+	header "filemagic/filemagic.h"
 
     export *
 }
