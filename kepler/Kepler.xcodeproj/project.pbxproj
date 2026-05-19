@@ -22,6 +22,7 @@
         46EE3C1B254B142200EC17BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1A254B142200EC17BB /* Assets.xcassets */; };
         46EE3C1E254B142200EC17BB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1D254B142200EC17BB /* Preview Assets.xcassets */; };
         46EE3C21254B142200EC17BB /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1F254B142200EC17BB /* Main.storyboard */; };
+        A1B2C3D4E5F60003A1B2C3D4 /* ScintillaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60002A1B2C3D4 /* ScintillaKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +77,7 @@
                 63C2DA1156B64307B789C47F /* GRPCCore in Frameworks */,
                 CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */,
                 526B6CEA6B814CDF927D7426 /* GRPCProtobuf in Frameworks */,
+                A1B2C3D4E5F60003A1B2C3D4 /* ScintillaKit in Frameworks */,
             );
             runOnlyForDeploymentPostprocessing = 0;
         };
@@ -186,6 +188,7 @@
                 7CDFEE78A70F4E999B9F236B /* GRPCCore */,
                 29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */,
                 84456AFB6462418FBAD359DB /* GRPCProtobuf */,
+                A1B2C3D4E5F60002A1B2C3D4 /* ScintillaKit */,
             );
             productName = Kepler;
             productReference = 46EE3C13254B142000EC17BB /* Kepler.app */;
@@ -221,6 +224,7 @@
                 AD6DD25935A74AC19BE78833 /* XCRemoteSwiftPackageReference "grpc-swift-2" */,
                 B86F2782195C43E08F2DC6A4 /* XCRemoteSwiftPackageReference "grpc-swift-nio-transport" */,
                 7F6214F87AF74F56A99B9605 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */,
+                A1B2C3D4E5F60001A1B2C3D4 /* XCLocalSwiftPackageReference "ScintillaKit" */,
             );
             productRefGroup = 46EE3C14254B142000EC17BB /* Products */;
             projectDirPath = "";
@@ -592,6 +596,13 @@
         };
 /* End XCRemoteSwiftPackageReference section */
 
+/* Begin XCLocalSwiftPackageReference section */
+        A1B2C3D4E5F60001A1B2C3D4 /* XCLocalSwiftPackageReference "ScintillaKit" */ = {
+            isa = XCLocalSwiftPackageReference;
+            relativePath = packages/ScintillaKit;
+        };
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
         463412FE2CDB0F0600EE94E8 /* Logging */ = {
             isa = XCSwiftPackageProductDependency;
@@ -612,6 +623,11 @@
             isa = XCSwiftPackageProductDependency;
             package = 7F6214F87AF74F56A99B9605 /* XCRemoteSwiftPackageReference "grpc-swift-protobuf" */;
             productName = GRPCProtobuf;
+        };
+        A1B2C3D4E5F60002A1B2C3D4 /* ScintillaKit */ = {
+            isa = XCSwiftPackageProductDependency;
+            package = A1B2C3D4E5F60001A1B2C3D4 /* XCLocalSwiftPackageReference "ScintillaKit" */;
+            productName = ScintillaKit;
         };
 /* End XCSwiftPackageProductDependency section */
     };
