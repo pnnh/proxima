@@ -1,6 +1,6 @@
 GitHub Copilot 说明
 
- /fleet 
+/fleet 
 目标：从 bd ready 提取任务，并行执行，安全处理 commit/push/close。
 规则：
 - 先 `bd ready --json` + `bd dep_tree`。
@@ -16,4 +16,3 @@ GitHub Copilot 说明
   3. push 到 remote。
   4. 批量 `bd close` + `bd dolt push`。
 - 任何冲突立即暂停并报告我手动/自动修复。
-完成后运行测试 + lint。
