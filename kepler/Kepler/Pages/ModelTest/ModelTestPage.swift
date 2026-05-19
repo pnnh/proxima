@@ -1,8 +1,10 @@
+import AppKit
 import SwiftUI
 
 @MainActor
 struct PSModelTestPage: View {
     @StateObject private var client = MagneticGRPCClient.shared
+    @EnvironmentObject var router: Router
 
     @State private var prompt: String = ""
     @State private var streamingResult: String = ""
@@ -12,8 +14,6 @@ struct PSModelTestPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            connectionStatusBar
-
             Form {
                 Section("Prompt") {
                     TextEditor(text: $prompt)
@@ -73,64 +73,39 @@ struct PSModelTestPage: View {
             .formStyle(.grouped)
         }
         .navigationTitle("Model Test")
+        .toolbarBackground(Color(NSColor.controlBackgroundColor), for: .windowToolbar)
+        .toolbarBackground(.visible, for: .windowToolbar)
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button(action: { router.navigateBack() }) {
+                    Image(systemName: "chevron.left")
+                }
+                .help("返回")
+            }
+
+            ToolbarItem(placement: .primaryAction) {
+                switch client.connectionState {
+                case .disconnected, .error:
+                    Button("连接") {
+                        Task { await client.connect() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                case .connecting:
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.small)
+                        Text("连接中…").foregroundStyle(.secondary)
+                    }
+                    .disabled(true)
+                case .connected:
+                    Button("断开") { client.disconnect() }
+                        .buttonStyle(.bordered)
+                }
+            }
+        }
         .alert("Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(errorMessage)
-        }
-    }
-
-    // MARK: - Connection status bar
-
-    private var connectionStatusBar: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 8, height: 8)
-            Text(statusLabel)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Spacer()
-            if client.connectionState == .disconnected {
-                Button("Connect") {
-                    Task { await client.connect() }
-                }
-                .font(.caption)
-                .buttonStyle(.borderless)
-            } else if client.connectionState == .connected {
-                Button("Disconnect") { client.disconnect() }
-                    .font(.caption)
-                    .buttonStyle(.borderless)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(.bar)
-    }
-
-    private var statusColor: Color {
-        switch client.connectionState {
-        case .connected:
-            return .green
-        case .connecting:
-            return .yellow
-        case .disconnected:
-            return .gray
-        case .error:
-            return .red
-        }
-    }
-
-    private var statusLabel: String {
-        switch client.connectionState {
-        case .connected:
-            return "Connected to magnetic"
-        case .connecting:
-            return "Connecting…"
-        case .disconnected:
-            return "Disconnected"
-        case .error(let msg):
-            return "Error: \(msg)"
         }
     }
 
