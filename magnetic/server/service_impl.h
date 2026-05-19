@@ -40,6 +40,10 @@ public:
                            const ::magnetic::StatusRequest* req,
                            ::magnetic::StatusResponse* resp) override;
 
+    grpc::Status ListModels(grpc::ServerContext* ctx,
+                            const ::magnetic::ListModelsRequest* req,
+                            ::magnetic::ListModelsResponse* resp) override;
+
 private:
     bool checkAuth(grpc::ServerContext* ctx);
 

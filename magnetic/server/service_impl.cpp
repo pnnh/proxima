@@ -188,4 +188,38 @@ grpc::Status MagneticServiceImpl::GetStatus(grpc::ServerContext*,
     return grpc::Status::OK;
 }
 
+grpc::Status MagneticServiceImpl::ListModels(grpc::ServerContext* ctx,
+                                             const ::magnetic::ListModelsRequest* req,
+                                             ::magnetic::ListModelsResponse* resp) {
+    if (!checkAuth(ctx)) {
+        return grpc::Status(grpc::StatusCode::UNAUTHENTICATED, "invalid auth token");
+    }
+
+    std::lock_guard<std::mutex> lock(loaderMutex_);
+
+    // If a model is loaded, scan its parent directory for other model files
+    if (!loadedModelPath_.empty()) {
+        std::filesystem::path modelDir = std::filesystem::path(loadedModelPath_).parent_path();
+
+        try {
+            for (const auto& entry : std::filesystem::directory_iterator(modelDir)) {
+                if (!entry.is_regular_file()) continue;
+
+                const auto& path = entry.path();
+                const auto ext = path.extension().string();
+                if (ext != ".gguf" && ext != ".bin") continue;
+
+                auto* info = resp->add_models();
+                info->set_name(path.stem().string());
+                info->set_path(path.string());
+                info->set_size_bytes(static_cast<int64_t>(entry.file_size()));
+            }
+        } catch (const std::filesystem::filesystem_error& e) {
+            spdlog::warn("ListModels: failed to scan {}: {}", modelDir.string(), e.what());
+        }
+    }
+
+    return grpc::Status::OK;
+}
+
 } // namespace magnetic
