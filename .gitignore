@@ -8,7 +8,7 @@
 *.suo
 obj/
 bin/
-packages/
+/packages/
 _build/
 x64/
 *.pdb
@@ -26,7 +26,7 @@ xcuserdata/
 *.dSYM.zip
 *.dSYM
 .build/
-Packages/
+/Packages/
 DerivedData/
 *.moved-aside
 *.pbxuser
@@ -45,7 +45,7 @@ Pods/
 node_modules/
 
 # Rust
-target/
+/target/
 
 # visual studio
 Generated Files/
@@ -73,5 +73,3 @@ graphify-out/
 
 .codebase-memory/
 .codebase/
-
-models/

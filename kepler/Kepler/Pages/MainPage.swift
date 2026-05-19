@@ -287,6 +287,20 @@ struct PSMainPage: View {
 
                 switch panelState {
                 case .textPreview:
+                    Text(previewLexer.displayName)
+                        .font(.system(size: 12, weight: .regular))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(Color(NSColor.controlBackgroundColor))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 5)
+                                .stroke(Color.secondary.opacity(0.35), lineWidth: 0.5)
+                        )
+                        .help("Current syntax format")
+
                     Menu {
                         ForEach(ScintillaLexer.allCases) { lex in
                             Button(lex.displayName) { previewLexer = lex }
@@ -306,6 +320,20 @@ struct PSMainPage: View {
                     .help("Edit File")
 
                 case .textEdit:
+                    Text(editLexer.displayName)
+                        .font(.system(size: 12, weight: .regular))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(Color(NSColor.controlBackgroundColor))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 5)
+                                .stroke(Color.secondary.opacity(0.35), lineWidth: 0.5)
+                        )
+                        .help("Current syntax format")
+
                     Menu {
                         ForEach(ScintillaLexer.allCases) { lex in
                             Button(lex.displayName) { editLexer = lex }
