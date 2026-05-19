@@ -33,8 +33,6 @@ struct PSSettingsPage: View {
                     .foregroundStyle(.secondary)
             }
 
-            MagneticConnectionSettings()
-
             #if DEBUG
             Section("开发者工具") {
                 NavigationLink(value: Router.Destination.modelTest) {

@@ -22,7 +22,6 @@
 		A1B2C3D4E5F60003A1B2C3D4 /* ScintillaKit in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60002A1B2C3D4 /* ScintillaKit */; };
 		AA22BB330F4FF4D7D92D3002 /* ModelTestPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11BB220F4FF4D7D92D3001 /* ModelTestPage.swift */; };
 		CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */ = {isa = PBXBuildFile; productRef = 29E20A37F6A443818E309A81 /* GRPCNIOTransportHTTP2 */; };
-		CC72430EF53242699B7BA63E /* MagneticConnectionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -40,7 +39,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagneticConnectionSettings.swift; sourceTree = "<group>"; };
 		10D29C7B232941A894E62666 /* MainPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPage.swift; sourceTree = "<group>"; };
 		45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = file.gitignore; path = .gitignore; sourceTree = "<group>"; };
 		4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kepler.entitlements; sourceTree = "<group>"; };
@@ -94,7 +92,6 @@
 			children = (
 				10D29C7B232941A894E62666 /* MainPage.swift */,
 				54C709536B614E00A425DEB8 /* SettingsPage.swift */,
-				08B964C823244D0BB5CD0A79 /* MagneticConnectionSettings.swift */,
 				AA33BB440F4FF4D7D92D3003 /* ModelTest */,
 			);
 			path = Pages;
@@ -278,7 +275,6 @@
 				46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */,
 				995297CEE265496B8141BAB9 /* MainPage.swift in Sources */,
 				9CDEF97F742A442D8D4C98D6 /* SettingsPage.swift in Sources */,
-				CC72430EF53242699B7BA63E /* MagneticConnectionSettings.swift in Sources */,
 				AA22BB330F4FF4D7D92D3002 /* ModelTestPage.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
