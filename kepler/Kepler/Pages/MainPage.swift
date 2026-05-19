@@ -1,6 +1,7 @@
 import AppKit
 import SwiftData
 import SwiftUI
+import ScintillaKit
 
 // Pure SwiftUI spinner — avoids NSProgressIndicator's Auto Layout constraint warnings
 private struct SpinnerView: View {
@@ -1263,16 +1264,6 @@ struct TextFilePreviewView: View {
     @State private var content: String = ""
     @State private var loadError = false
 
-    private var isCodeFile: Bool {
-        let codeExts: Set<String> = [
-            "swift", "js", "ts", "tsx", "jsx", "py", "html", "htm", "css",
-            "xml", "sh", "bash", "zsh", "c", "cpp", "cc", "h", "hpp",
-            "java", "kt", "rb", "go", "rs", "toml", "json", "yaml", "yml",
-            "sql", "ini", "cfg", "conf"
-        ]
-        return codeExts.contains(url.pathExtension.lowercased())
-    }
-
     var body: some View {
         Group {
             if loadError {
@@ -1285,13 +1276,11 @@ struct TextFilePreviewView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView([.vertical, .horizontal]) {
-                    Text(content)
-                        .font(isCodeFile ? .system(.body, design: .monospaced) : .body)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16)
-                }
+                ScintillaEditorView(
+                    text: .constant(content),
+                    isReadOnly: true,
+                    lexer: FileTypeDetectionService.lexer(for: url)
+                )
             }
         }
         .background(Color(NSColor.windowBackgroundColor))
@@ -1300,6 +1289,7 @@ struct TextFilePreviewView: View {
     }
 
     private func loadContent() {
+        loadError = false
         if let text = try? String(contentsOf: url, encoding: .utf8) {
             content = text
         } else if let text = try? String(contentsOf: url, encoding: .isoLatin1) {
@@ -1319,6 +1309,7 @@ struct TextFileEditView: View {
     @State private var content: String = ""
     @State private var loadError = false
     @State private var isDirty = false
+    @State private var isSaving = false
 
     var body: some View {
         Group {
@@ -1332,18 +1323,35 @@ struct TextFileEditView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                TextEditor(text: $content)
-                    .font(.system(.body, design: .monospaced))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .onChange(of: content) { _, _ in isDirty = true }
+                ScintillaEditorView(
+                    text: $content,
+                    isReadOnly: false,
+                    lexer: FileTypeDetectionService.lexer(for: url),
+                    onTextChange: { _ in isDirty = true }
+                )
             }
         }
         .background(Color(NSColor.windowBackgroundColor))
         .onAppear { loadContent() }
         .onChange(of: url) { _, _ in loadContent() }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                if isDirty {
+                    Button(action: saveContent) {
+                        if isSaving {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Image(systemName: "square.and.arrow.down")
+                        }
+                    }
+                    .help("Save File")
+                    .disabled(isSaving)
+                }
+            }
+        }
     }
 
-    func loadContent() {
+    private func loadContent() {
         isDirty = false
         if let text = try? String(contentsOf: url, encoding: .utf8) {
             content = text
@@ -1351,6 +1359,17 @@ struct TextFileEditView: View {
             content = text
         } else {
             loadError = true
+        }
+    }
+
+    private func saveContent() {
+        isSaving = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = (try? content.write(to: url, atomically: true, encoding: .utf8)) != nil
+            DispatchQueue.main.async {
+                isSaving = false
+                if result { isDirty = false }
+            }
         }
     }
 }
