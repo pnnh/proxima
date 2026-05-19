@@ -86,7 +86,7 @@ public final class MagneticGRPCClient: ObservableObject {
 
     // MARK: - Generate (streaming)
 
-    public func generate(prompt: String, maxTokens: Int = 512) -> AsyncThrowingStream<String, Error> {
+    public func generate(prompt: String, maxTokens: Int = 512, modelName: String = "") -> AsyncThrowingStream<String, Error> {
         AsyncThrowingStream { continuation in
             guard let client = serviceClient else {
                 continuation.finish(throwing: MagneticError.notConnected)
@@ -98,6 +98,7 @@ public final class MagneticGRPCClient: ObservableObject {
                     var request = Magnetic_GenerateRequest()
                     request.prompt = prompt
                     request.maxTokens = Int32(maxTokens)
+                    request.modelName = modelName
 
                     try await client.generate(request: request) { chunk in
                         if !chunk.isFinal {
@@ -167,6 +168,14 @@ public final class MagneticGRPCClient: ObservableObject {
         guard let client = serviceClient else { throw MagneticError.notConnected }
         let response = try await client.getStatus(request: Magnetic_StatusRequest())
         return response.ready
+    }
+
+    // MARK: - ListModels (unary)
+
+    public func listModels() async throws -> [Magnetic_ModelInfo] {
+        guard let client = serviceClient else { throw MagneticError.notConnected }
+        let response = try await client.listModels(request: Magnetic_ListModelsRequest())
+        return response.models
     }
 }
 
@@ -265,6 +274,18 @@ private final class MagneticServiceClientImpl: MagneticServiceClient, Sendable {
             descriptor: MagneticService.methods[5],
             serializer: ProtobufSerializer<Magnetic_StatusRequest>(),
             deserializer: ProtobufDeserializer<Magnetic_StatusResponse>(),
+            options: .defaults
+        ) { response in
+            try response.message
+        }
+    }
+
+    func listModels(request: Magnetic_ListModelsRequest) async throws -> Magnetic_ListModelsResponse {
+        try await wrapped.unary(
+            request: ClientRequest(message: request, metadata: requestMetadata),
+            descriptor: MagneticService.methods[6],
+            serializer: ProtobufSerializer<Magnetic_ListModelsRequest>(),
+            deserializer: ProtobufDeserializer<Magnetic_ListModelsResponse>(),
             options: .defaults
         ) { response in
             try response.message
@@ -374,6 +395,7 @@ extension Magnetic_GenerateRequest: MagneticProtoMessage {
             switch fieldNumber {
             case 1: try decoder.decodeSingularStringField(value: &self.prompt)
             case 2: try decoder.decodeSingularInt32Field(value: &self.maxTokens)
+            case 3: try decoder.decodeSingularStringField(value: &self.modelName)
             default: break
             }
         }
@@ -385,6 +407,9 @@ extension Magnetic_GenerateRequest: MagneticProtoMessage {
         }
         if self.maxTokens != 0 {
             try visitor.visitSingularInt32Field(value: self.maxTokens, fieldNumber: 2)
+        }
+        if !self.modelName.isEmpty {
+            try visitor.visitSingularStringField(value: self.modelName, fieldNumber: 3)
         }
     }
 }
@@ -611,6 +636,81 @@ extension Magnetic_StatusResponse: MagneticProtoMessage {
         }
         if !self.version.isEmpty {
             try visitor.visitSingularStringField(value: self.version, fieldNumber: 3)
+        }
+    }
+}
+
+extension Magnetic_ListModelsRequest: MagneticProtoMessage {
+    public static let protoMessageName = "magnetic.ListModelsRequest"
+
+    public var unknownFields: SwiftProtobuf.UnknownStorage {
+        get { .init() }
+        set {}
+    }
+
+    public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+        while let fieldNumber = try decoder.nextFieldNumber() {
+            switch fieldNumber {
+            default: break
+            }
+        }
+    }
+
+    public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {}
+}
+
+extension Magnetic_ModelInfo: MagneticProtoMessage {
+    public static let protoMessageName = "magnetic.ModelInfo"
+
+    public var unknownFields: SwiftProtobuf.UnknownStorage {
+        get { .init() }
+        set {}
+    }
+
+    public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+        while let fieldNumber = try decoder.nextFieldNumber() {
+            switch fieldNumber {
+            case 1: try decoder.decodeSingularStringField(value: &self.name)
+            case 2: try decoder.decodeSingularStringField(value: &self.path)
+            case 3: try decoder.decodeSingularInt64Field(value: &self.sizeBytes)
+            default: break
+            }
+        }
+    }
+
+    public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+        if !self.name.isEmpty {
+            try visitor.visitSingularStringField(value: self.name, fieldNumber: 1)
+        }
+        if !self.path.isEmpty {
+            try visitor.visitSingularStringField(value: self.path, fieldNumber: 2)
+        }
+        if self.sizeBytes != 0 {
+            try visitor.visitSingularInt64Field(value: self.sizeBytes, fieldNumber: 3)
+        }
+    }
+}
+
+extension Magnetic_ListModelsResponse: MagneticProtoMessage {
+    public static let protoMessageName = "magnetic.ListModelsResponse"
+
+    public var unknownFields: SwiftProtobuf.UnknownStorage {
+        get { .init() }
+        set {}
+    }
+
+    public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+        while let fieldNumber = try decoder.nextFieldNumber() {
+            switch fieldNumber {
+            case 1: try decoder.decodeRepeatedMessageField(value: &self.models)
+            default: break
+            }
+        }
+    }
+
+    public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+        if !self.models.isEmpty {
+            try visitor.visitRepeatedMessageField(value: self.models, fieldNumber: 1)
         }
     }
 }

@@ -23,6 +23,7 @@ public struct Magnetic_ChatChunk: Sendable {
 public struct Magnetic_GenerateRequest: Sendable {
     public var prompt: String = ""
     public var maxTokens: Int32 = 0
+    public var modelName: String = ""
     public init() {}
 }
 
@@ -71,5 +72,21 @@ public struct Magnetic_StatusResponse: Sendable {
     public var ready: Bool = false
     public var modelName: String = ""
     public var version: String = ""
+    public init() {}
+}
+
+public struct Magnetic_ListModelsRequest: Sendable {
+    public init() {}
+}
+
+public struct Magnetic_ModelInfo: Sendable {
+    public var name: String = ""
+    public var path: String = ""
+    public var sizeBytes: Int64 = 0
+    public init() {}
+}
+
+public struct Magnetic_ListModelsResponse: Sendable {
+    public var models: [Magnetic_ModelInfo] = []
     public init() {}
 }
