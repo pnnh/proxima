@@ -130,6 +130,10 @@
     },
     {
       "name": "protobuf"
+    },
+    {
+      "name": "libmagic",
+      "platform": "osx"
     }
   ],
   "overrides": []

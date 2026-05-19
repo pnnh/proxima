@@ -329,6 +329,11 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE lunasvg::lunasvg)
 find_package(msgpack-cxx CONFIG REQUIRED)
 target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE msgpack-cxx)
 
+# 查找并引用libmagic库（MIME类型检测）
+find_package(unofficial-libmagic CONFIG REQUIRED)
+add_library(libmagic::libmagic ALIAS unofficial::libmagic::libmagic)
+target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE libmagic::libmagic)
+
 # llama.cpp 推理引擎
 find_package(llama CONFIG REQUIRED)
 target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
