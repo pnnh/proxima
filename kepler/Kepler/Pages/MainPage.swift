@@ -28,6 +28,7 @@ enum RightPanelState {
     case directory
     case textPreview(URL)
     case imagePreview(URL)
+    case textEdit(URL)
 }
 
 enum ViewMode { case grid, list }
@@ -113,6 +114,7 @@ struct PSMainPage: View {
         case .directory:             return currentDirectory
         case .textPreview(let url):  return url
         case .imagePreview(let url): return url
+        case .textEdit(let url):     return url
         }
     }
 
@@ -202,7 +204,7 @@ struct PSMainPage: View {
                     .disabled(!canGoUp)
                     .help(appLanguage.text(.upLevel))
 
-                case .textPreview, .imagePreview:
+                case .textPreview, .imagePreview, .textEdit:
                     Button(action: backToDirectory) {
                         Image(systemName: "chevron.left")
                     }
@@ -281,7 +283,7 @@ struct PSMainPage: View {
         switch panelState {
         case .directory:
             return currentDirectory?.lastPathComponent ?? "Kepler"
-        case .textPreview(let url), .imagePreview(let url):
+        case .textPreview(let url), .imagePreview(let url), .textEdit(let url):
             return url.lastPathComponent
         }
     }
@@ -304,6 +306,8 @@ struct PSMainPage: View {
             TextFilePreviewView(url: url)
         case .imagePreview(let url):
             ImageFilePreviewView(url: url)
+        case .textEdit(let url):
+            TextFileEditView(url: url)
         }
     }
 
@@ -1289,6 +1293,51 @@ struct TextFilePreviewView: View {
     }
 
     private func loadContent() {
+        if let text = try? String(contentsOf: url, encoding: .utf8) {
+            content = text
+        } else if let text = try? String(contentsOf: url, encoding: .isoLatin1) {
+            content = text
+        } else {
+            loadError = true
+        }
+    }
+}
+
+// MARK: - Text File Edit
+
+struct TextFileEditView: View {
+    let url: URL
+    @EnvironmentObject private var appLanguage: AppLanguageStore
+
+    @State private var content: String = ""
+    @State private var loadError = false
+    @State private var isDirty = false
+
+    var body: some View {
+        Group {
+            if loadError {
+                VStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.system(size: 40))
+                        .foregroundStyle(.secondary)
+                    Text(appLanguage.text(.unableToReadFile))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                TextEditor(text: $content)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .onChange(of: content) { _, _ in isDirty = true }
+            }
+        }
+        .background(Color(NSColor.windowBackgroundColor))
+        .onAppear { loadContent() }
+        .onChange(of: url) { _, _ in loadContent() }
+    }
+
+    func loadContent() {
+        isDirty = false
         if let text = try? String(contentsOf: url, encoding: .utf8) {
             content = text
         } else if let text = try? String(contentsOf: url, encoding: .isoLatin1) {
