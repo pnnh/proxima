@@ -92,6 +92,10 @@ struct PSMainPage: View {
     @State private var sortAscending: Bool = true
     @State private var showNewFolderSheet = false
     @State private var showNewFileSheet   = false
+    @State private var editIsDirty: Bool = false
+    @State private var showUnsavedAlert: Bool = false
+    @State private var previewLexer: ScintillaLexer = .plaintext
+    @State private var editLexer: ScintillaLexer = .plaintext
 
     /// The security-scoped root URL we are currently accessing.
     /// Must be stopped when switching roots or the app quits.
@@ -164,6 +168,15 @@ struct PSMainPage: View {
         .toolbarBackground(.visible, for: .windowToolbar)
         // Release security-scoped access when the view goes away
         .onDisappear { accessedRootURL?.stopAccessingSecurityScopedResource() }
+        .alert("Unsaved Changes", isPresented: $showUnsavedAlert) {
+            Button("Discard", role: .destructive) {
+                editIsDirty = false
+                panelState = .directory
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("You have unsaved changes. Do you want to discard them?")
+        }
         // After a new SavedFolder is inserted, @Query refreshes and we sync the selection.
         .onChange(of: savedFolders) { _, folders in
             if let path = pendingSelectPath,
@@ -272,12 +285,37 @@ struct PSMainPage: View {
                     .frame(width: 64)
                 }
 
-                if case .textPreview(let previewURL) = panelState {
-                    Button(action: { panelState = .textEdit(previewURL) }) {
+                switch panelState {
+                case .textPreview:
+                    Menu {
+                        ForEach(ScintillaLexer.allCases) { lex in
+                            Button(lex.displayName) { previewLexer = lex }
+                        }
+                    } label: {
+                        Image(systemName: "chevron.up.chevron.down")
+                    }
+                    .help("Select Language")
+
+                    Button(action: {
+                        if case .textPreview(let previewURL) = panelState {
+                            panelState = .textEdit(previewURL)
+                        }
+                    }) {
                         Image(systemName: "square.and.pencil")
                     }
                     .help("Edit File")
-                } else {
+
+                case .textEdit:
+                    Menu {
+                        ForEach(ScintillaLexer.allCases) { lex in
+                            Button(lex.displayName) { editLexer = lex }
+                        }
+                    } label: {
+                        Image(systemName: "chevron.up.chevron.down")
+                    }
+                    .help("Select Language")
+
+                default:
                     Button(action: { router.navigate(to: .settings) }) {
                         Image(systemName: "gearshape")
                     }
@@ -311,11 +349,13 @@ struct PSMainPage: View {
                 onMove: moveItems
             )
         case .textPreview(let url):
-            TextFilePreviewView(url: url)
+            TextFilePreviewView(url: url, lexer: $previewLexer)
+                .onAppear { previewLexer = FileTypeDetectionService.lexer(for: url) }
         case .imagePreview(let url):
             ImageFilePreviewView(url: url)
         case .textEdit(let url):
-            TextFileEditView(url: url)
+            TextFileEditView(url: url, isDirty: $editIsDirty, lexer: $editLexer)
+                .onAppear { editLexer = FileTypeDetectionService.lexer(for: url) }
         }
     }
 
@@ -459,7 +499,12 @@ struct PSMainPage: View {
     }
 
     private func backToDirectory() {
-        panelState = .directory
+        if case .textEdit = panelState, editIsDirty {
+            showUnsavedAlert = true
+        } else {
+            panelState = .directory
+            editIsDirty = false
+        }
     }
 
     private func loadFiles(from url: URL) {
@@ -1259,6 +1304,7 @@ struct FileTreeNode: View {
 
 struct TextFilePreviewView: View {
     let url: URL
+    @Binding var lexer: ScintillaLexer
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var content: String = ""
@@ -1279,7 +1325,7 @@ struct TextFilePreviewView: View {
                 ScintillaEditorView(
                     text: .constant(content),
                     isReadOnly: true,
-                    lexer: FileTypeDetectionService.lexer(for: url)
+                    lexer: lexer
                 )
             }
         }
@@ -1304,11 +1350,12 @@ struct TextFilePreviewView: View {
 
 struct TextFileEditView: View {
     let url: URL
+    @Binding var isDirty: Bool
+    @Binding var lexer: ScintillaLexer
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     @State private var content: String = ""
     @State private var loadError = false
-    @State private var isDirty = false
     @State private var isSaving = false
 
     var body: some View {
@@ -1326,7 +1373,7 @@ struct TextFileEditView: View {
                 ScintillaEditorView(
                     text: $content,
                     isReadOnly: false,
-                    lexer: FileTypeDetectionService.lexer(for: url),
+                    lexer: lexer,
                     onTextChange: { _ in isDirty = true }
                 )
             }
@@ -1364,8 +1411,9 @@ struct TextFileEditView: View {
 
     private func saveContent() {
         isSaving = true
+        let contentToSave = content
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = (try? content.write(to: url, atomically: true, encoding: .utf8)) != nil
+            let result = (try? contentToSave.write(to: url, atomically: true, encoding: .utf8)) != nil
             DispatchQueue.main.async {
                 isSaving = false
                 if result { isDirty = false }
