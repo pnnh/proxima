@@ -271,10 +271,17 @@ struct PSMainPage: View {
                     .frame(width: 64)
                 }
 
-                Button(action: { router.navigate(to: .settings) }) {
-                    Image(systemName: "gearshape")
+                if case .textPreview(let previewURL) = panelState {
+                    Button(action: { panelState = .textEdit(previewURL) }) {
+                        Image(systemName: "square.and.pencil")
+                    }
+                    .help("Edit File")
+                } else {
+                    Button(action: { router.navigate(to: .settings) }) {
+                        Image(systemName: "gearshape")
+                    }
+                    .help(appLanguage.text(.settingsHelp))
                 }
-                .help(appLanguage.text(.settingsHelp))
             }
         }
     }
