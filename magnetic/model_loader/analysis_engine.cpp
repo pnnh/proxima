@@ -16,13 +16,42 @@ namespace WorkerAI
     {
         const llama_vocab* vocab = llama_model_get_vocab(model);
 
-        // Tokenize the prompt.
-        const int nPrompt = -llama_tokenize(vocab, prompt.c_str(),
-            static_cast<int>(prompt.size()), nullptr, 0, true, false);
+        // Apply the model's built-in chat template so instruction-tuned models
+        // receive the expected role markers (e.g. <|user|>…<|end|><|assistant|>).
+        // Without this, the model treats the input as raw continuation text and
+        // generates unrelated content from its pretraining distribution.
+        std::string formattedPrompt;
+        bool usingTemplate = false;
+        const char* tmpl = llama_model_chat_template(model, nullptr);
+        if (tmpl) {
+            llama_chat_message msg{ "user", prompt.c_str() };
+            // First call with buf=nullptr returns the required buffer size.
+            const int32_t needed = llama_chat_apply_template(tmpl, &msg, 1, /*add_ass=*/true,
+                                                             nullptr, 0);
+            if (needed > 0) {
+                formattedPrompt.resize(static_cast<size_t>(needed));
+                llama_chat_apply_template(tmpl, &msg, 1, /*add_ass=*/true,
+                                          formattedPrompt.data(), needed);
+                usingTemplate = true;
+            }
+        }
+
+        const std::string& textToTokenize = usingTemplate ? formattedPrompt : prompt;
+
+        // When using a chat template, special tokens are already embedded as
+        // text in formattedPrompt, so set add_special=false, parse_special=true.
+        // For raw prompts keep the original behaviour (add_special=true).
+        const bool addSpecial   = !usingTemplate;
+        const bool parseSpecial =  usingTemplate;
+
+        const int nPrompt = -llama_tokenize(vocab,
+            textToTokenize.c_str(), static_cast<int>(textToTokenize.size()),
+            nullptr, 0, addSpecial, parseSpecial);
 
         std::vector<llama_token> tokens(nPrompt);
-        llama_tokenize(vocab, prompt.c_str(), static_cast<int>(prompt.size()),
-            tokens.data(), nPrompt, true, false);
+        llama_tokenize(vocab,
+            textToTokenize.c_str(), static_cast<int>(textToTokenize.size()),
+            tokens.data(), nPrompt, addSpecial, parseSpecial);
 
         llama_memory_clear(llama_get_memory(ctx), true);
 
@@ -34,16 +63,16 @@ namespace WorkerAI
         // Greedy sampler.
         llama_sampler_ptr sampler{
             llama_sampler_chain_init(llama_sampler_chain_default_params()) };
-        llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(0.1f));
         llama_sampler_chain_add(sampler.get(), llama_sampler_init_greedy());
 
         const llama_token eosToken = llama_vocab_eos(vocab);
+        const llama_token eotToken = llama_vocab_eot(vocab); // end-of-turn; may be -1
         std::string output;
 
         for (int i = 0; i < maxNewTokens; ++i)
         {
             const llama_token tok = llama_sampler_sample(sampler.get(), ctx, -1);
-            if (tok == eosToken) break;
+            if (tok == eosToken || tok == eotToken) break;
 
             char buf[256]{};
             const int len = llama_token_to_piece(vocab, tok, buf,

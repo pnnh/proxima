@@ -4,6 +4,7 @@ import GRPCCore
 import GRPCNIOTransportHTTP2
 import GRPCProtobuf
 import SwiftProtobuf
+import Logging
 
 private typealias MagneticTransport = HTTP2ClientTransport.Posix
 
@@ -38,6 +39,8 @@ public final class MagneticGRPCClient: ObservableObject {
     private var grpcClient: GRPCClient<MagneticTransport>?
     private var serviceClient: MagneticServiceClientImpl?
     private var runTask: Task<Void, Never>?
+    
+    private var logger = Logger(label: "MagneticGRPCClient")
 
     private init() {}
 
@@ -61,9 +64,11 @@ public final class MagneticGRPCClient: ObservableObject {
                 do {
                     try await client.runConnections()
                 } catch is CancellationError {
+                    logger.error("Connection unexpectedly closed")
                 } catch {
                     await MainActor.run {
                         self.connectionState = .error(error.localizedDescription)
+                        logger.error("Connection error: \(error.localizedDescription)")
                     }
                 }
             }
@@ -71,6 +76,7 @@ public final class MagneticGRPCClient: ObservableObject {
         } catch {
             grpcClient = nil
             serviceClient = nil
+            logger.error("Failed to connect: \(error.localizedDescription)")
             connectionState = .error(error.localizedDescription)
         }
     }
@@ -173,7 +179,9 @@ public final class MagneticGRPCClient: ObservableObject {
     // MARK: - ListModels (unary)
 
     public func listModels() async throws -> [Magnetic_ModelInfo] {
-        guard let client = serviceClient else { throw MagneticError.notConnected }
+        guard let client = serviceClient else {
+            throw MagneticError.notConnected
+        }
         let response = try await client.listModels(request: Magnetic_ListModelsRequest())
         return response.models
     }

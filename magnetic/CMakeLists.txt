@@ -1,8 +1,8 @@
-
 # ── Find packages ──────────────────────────────────────────────────────────────
 find_package(gRPC CONFIG REQUIRED)
 find_package(protobuf CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
+find_package(llama CONFIG REQUIRED)
 
 # ── Proto codegen ──────────────────────────────────────────────────────────────
 find_program(PROTOC protoc REQUIRED)
@@ -85,7 +85,8 @@ if (NOT TARGET mtmd)
     add_library(mtmd UNKNOWN IMPORTED)
     set_target_properties(mtmd PROPERTIES
             IMPORTED_LOCATION "${MTMD_LIBRARY}"
-            INTERFACE_INCLUDE_DIRECTORIES "${LLAMA_INCLUDE_DIR}")
+            INTERFACE_INCLUDE_DIRECTORIES "${LLAMA_INCLUDE_DIR}"
+            INTERFACE_LINK_LIBRARIES "llama")
 endif ()
 target_link_libraries(magnetic_model PUBLIC mtmd)
 

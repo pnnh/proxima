@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <sstream>
+#include <unordered_set>
 #include <utility>
 
 namespace magnetic {
@@ -77,7 +78,26 @@ grpc::Status MagneticServiceImpl::Generate(grpc::ServerContext* ctx,
     }
 
     std::lock_guard<std::mutex> lock(loaderMutex_);
-    if (!loader_.IsLoaded()) {
+
+    // If a specific model is requested and differs from what is currently loaded,
+    // auto-unload the old model and load the requested one.
+    if (!req->model_name().empty()) {
+        if (!loader_.IsLoaded() || loadedModelPath_ != req->model_name()) {
+            try {
+                const auto backend = WorkerAI::DetectBestBackend();
+                spdlog::info("Generate: auto-loading model {} with backend {}",
+                             req->model_name(), WorkerAI::BackendName(backend));
+                // loader_.Load() calls Unload() internally.
+                loader_.Load(req->model_name(), backend);
+                loadedModelPath_ = req->model_name();
+            } catch (const std::exception& e) {
+                loadedModelPath_.clear();
+                spdlog::error("Generate: failed to auto-load {}: {}", req->model_name(), e.what());
+                return grpc::Status(grpc::StatusCode::FAILED_PRECONDITION,
+                                    "Failed to load model: " + std::string(e.what()));
+            }
+        }
+    } else if (!loader_.IsLoaded()) {
         return grpc::Status(grpc::StatusCode::FAILED_PRECONDITION, "no model loaded");
     }
 
@@ -115,11 +135,21 @@ grpc::Status MagneticServiceImpl::LoadModel(grpc::ServerContext* ctx,
     }
 
     std::lock_guard<std::mutex> lock(loaderMutex_);
+
+    // If the same model is already loaded, skip reloading.
+    if (loader_.IsLoaded() && loadedModelPath_ == req->model_path()) {
+        resp->set_success(true);
+        resp->set_message("Model already loaded: " + req->model_path());
+        spdlog::info("LoadModel: {} already loaded, skipping", req->model_path());
+        return grpc::Status::OK;
+    }
+
     try {
         const auto backend = WorkerAI::DetectBestBackend();
         spdlog::info("LoadModel: loading {} with backend {}",
                      req->model_path(),
                      WorkerAI::BackendName(backend));
+        // loader_.Load() calls Unload() first, so any existing model is released.
         loader_.Load(req->model_path(), backend);
         loadedModelPath_ = req->model_path();
         resp->set_success(true);
@@ -197,25 +227,34 @@ grpc::Status MagneticServiceImpl::ListModels(grpc::ServerContext* ctx,
 
     std::lock_guard<std::mutex> lock(loaderMutex_);
 
-    // If a model is loaded, scan its parent directory for other model files
-    if (!loadedModelPath_.empty()) {
-        std::filesystem::path modelDir = std::filesystem::path(loadedModelPath_).parent_path();
+    // Scan all candidate directories for model files.
+    const auto candidates = WorkerAI::ModelLoader::CandidateDirectories();
+    std::unordered_set<std::string> seen;
+
+    for (const auto& dir : candidates) {
+        std::error_code ec;
+        if (!std::filesystem::exists(dir, ec) || ec) continue;
 
         try {
-            for (const auto& entry : std::filesystem::directory_iterator(modelDir)) {
+            for (const auto& entry : std::filesystem::directory_iterator(dir)) {
                 if (!entry.is_regular_file()) continue;
 
                 const auto& path = entry.path();
                 const auto ext = path.extension().string();
                 if (ext != ".gguf" && ext != ".bin") continue;
 
+                std::error_code ce;
+                const auto canonical = std::filesystem::canonical(path, ce);
+                const std::string absPath = ce ? path.string() : canonical.string();
+                if (!seen.insert(absPath).second) continue; // skip duplicates
+
                 auto* info = resp->add_models();
                 info->set_name(path.stem().string());
-                info->set_path(path.string());
+                info->set_path(absPath);
                 info->set_size_bytes(static_cast<int64_t>(entry.file_size()));
             }
         } catch (const std::filesystem::filesystem_error& e) {
-            spdlog::warn("ListModels: failed to scan {}: {}", modelDir.string(), e.what());
+            spdlog::warn("ListModels: failed to scan {}: {}", dir.string(), e.what());
         }
     }
 

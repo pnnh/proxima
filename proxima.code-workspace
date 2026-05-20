@@ -17,7 +17,9 @@
 			"otool": true,
 			"plutil": true,
 			"cmake": true,
-			"nm": true
+			"nm": true,
+			"mkdir": true,
+			"tar": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {

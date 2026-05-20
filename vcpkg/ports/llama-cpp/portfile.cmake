@@ -2,13 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ggml-org/llama.cpp
     REF b${VERSION}
-    SHA512 879490cdeeef9397b9843730399bd55c7ef57de7e421cfcbaa15bd95416e028e4a0864f237218895a8a1244b7a4dbef9eacda49aa9697628e29774d0fc90d04b
+    SHA512 460ab3217f6e837f84f1f58535752f86273dd2db36cf198beb3a20e04d9f9cac42ae31f075ca3ea60da0c9f91ba5c5f18cc538448f14bf68d71ef3a0e8414ff9
     HEAD_REF master
     PATCHES
         cmake-config.diff
-        pkgconfig.diff
 )
-file(REMOVE_RECURSE "${SOURCE_PATH}/ggml/include" "${SOURCE_PATH}/ggml/src")
 
 # Note: LLAMA_BUILD_TOOLS is intentionally NOT included in vcpkg_check_features
 # so that we can force it ON below to always build the mtmd multimodal library.
@@ -31,18 +29,22 @@ vcpkg_cmake_configure(
         # the "tools" feature is explicitly requested.
         -DLLAMA_BUILD_TOOLS=ON
         -DLLAMA_BUILD_SERVER=OFF
-        -DLLAMA_USE_SYSTEM_GGML=ON
         -DVCPKG_LOCK_FIND_PACKAGE_Git=OFF
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/llama")
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/llama" DO_NOT_DELETE_PARENT_CONFIG_PATH)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/ggml" PACKAGE_NAME "ggml")
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
 file(INSTALL "${SOURCE_PATH}/gguf-py/gguf" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}/gguf-py")
-file(RENAME "${CURRENT_PACKAGES_DIR}/bin/convert_hf_to_gguf.py" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/convert-hf-to-gguf.py")
-file(REMOVE "${CURRENT_PACKAGES_DIR}/debug/bin/convert_hf_to_gguf.py")
+if(EXISTS "${CURRENT_PACKAGES_DIR}/bin/convert_hf_to_gguf.py")
+    file(RENAME "${CURRENT_PACKAGES_DIR}/bin/convert_hf_to_gguf.py" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/convert-hf-to-gguf.py")
+    file(REMOVE "${CURRENT_PACKAGES_DIR}/debug/bin/convert_hf_to_gguf.py")
+elseif(EXISTS "${SOURCE_PATH}/convert_hf_to_gguf.py")
+    file(INSTALL "${SOURCE_PATH}/convert_hf_to_gguf.py" DESTINATION "${CURRENT_PACKAGES_DIR}/tools/${PORT}" RENAME "convert-hf-to-gguf.py")
+endif()
 
 if("tools" IN_LIST FEATURES)
     vcpkg_copy_tools(

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Logging
 
 @MainActor
 struct PSModelTestPage: View {
@@ -14,6 +15,8 @@ struct PSModelTestPage: View {
     @State private var availableModels: [Magnetic_ModelInfo] = []
     @State private var selectedModelName: String = ""
     @State private var isLoadingModels: Bool = false
+    
+    private var logger = Logger(label: "PSModelTestPage")
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,8 +30,8 @@ struct PSModelTestPage: View {
                         } else {
                             Picker("Model", selection: $selectedModelName) {
                                 Text("Default").tag("")
-                                ForEach(availableModels, id: \.name) { model in
-                                    Text(model.name).tag(model.name)
+                                ForEach(availableModels, id: \.path) { model in
+                                    Text(model.name).tag(model.path)
                                 }
                             }
                             .labelsHidden()
@@ -177,13 +180,17 @@ struct PSModelTestPage: View {
     }
 
     private func refreshModels() {
-        guard client.connectionState == .connected else { return }
+        guard client.connectionState == .connected else {
+            logger.warning("Cannot refresh models: client is not connected")
+            return
+        }
         isLoadingModels = true
         Task {
             do {
                 availableModels = try await client.listModels()
             } catch {
                 // silently ignore — models list stays empty
+                logger.error("Failed to load models: \(error.localizedDescription)")
             }
             isLoadingModels = false
         }

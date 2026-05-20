@@ -17,6 +17,10 @@ x64/
 build/
 cmake-build-*
 vcpkg_installed/
+/vcpkg-manifest-install.log
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
 
 # xcode macos and ios
 xcuserdata/
