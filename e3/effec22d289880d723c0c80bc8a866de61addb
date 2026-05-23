@@ -1,0 +1,27 @@
+macos/Kepler/Pages/ModelTest/ModelTestPage.swift
+  s_7836333a96daf2::t_a0352356850a5c 1-93
+.beads/issues.jsonl
+  s_7836333a96daf2::t_af75aaf1c747fd 5
+macos/Kepler/KeplerApp.swift
+  s_7836333a96daf2::t_84552952d79ddc 50-51
+.beads/interactions.jsonl
+  s_7836333a96daf2::t_af75aaf1c747fd 22
+macos/Kepler/Router/Router.swift
+  s_7836333a96daf2::t_a271a78eb99b3b 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "e3effec22d289880d723c0c80bc8a866de61addb",
+  "prompts": {},
+  "sessions": {
+    "s_7836333a96daf2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1439d7a3-7d1d-4785-83eb-818c4013981a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

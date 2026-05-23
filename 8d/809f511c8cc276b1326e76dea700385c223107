@@ -1,0 +1,56 @@
+common/services/model_loader/model_loader.h
+  s_66209422a9b4c4::t_9b0037f2b5fade 1-39
+common/ipc/ipc_protocol.h
+  s_66209422a9b4c4::t_a3e6874f820a68 1-19
+macos/KeplerWorker/main.mm
+  s_66209422a9b4c4::t_e3aef5aff71782 1-20,22,24,29,49
+  s_66209422a9b4c4::t_c97001d9c1e80b 21,23,26-28,30-34,36-48,50
+  s_66209422a9b4c4::t_41fcf87fb8c8a8 35
+macos/KeplerWorker/xpc_handler.cpp
+  s_66209422a9b4c4::t_e988cca0033763 5,18
+  s_66209422a9b4c4::t_8ae195302908de 20-22,29
+  s_66209422a9b4c4::t_2d03465f703964 2-3,10
+  s_66209422a9b4c4::t_eb2e767e41ed96 43-44,51-64
+  s_66209422a9b4c4::t_03a6e81247ab6d 4,6,8-9,11-17,19,23-28,33-36,38-40,42,45,48,50,65-75
+  s_66209422a9b4c4::t_ae367d833c64f7 1,7,30-32,37,41,46-47,49
+common/services/model_loader/analysis_engine.h
+  s_66209422a9b4c4::t_7f85d6d00b9c5e 1-16
+CMakeLists.txt
+  s_66209422a9b4c4::t_719d5d72a503f1 323
+  s_66209422a9b4c4::t_07f305432f0149 331-332
+  s_66209422a9b4c4::t_f7f990589d5b91 321-322,324-330,333-351
+common/services/model_loader/analysis_engine.cpp
+  s_66209422a9b4c4::t_6d04a477704b1e 1-59
+macos/KeplerWorker/Info.plist
+  s_66209422a9b4c4::t_b120b6f195e926 1-19
+common/services/model_loader/model_loader.cpp
+  s_66209422a9b4c4::t_dac2d57679ef37 15-17
+  s_66209422a9b4c4::t_1e8581985f26d3 1-8,12-14,18-93,97-98,100-180
+  s_66209422a9b4c4::t_45c95a1a3279dc 9-11
+  s_66209422a9b4c4::t_86a29767dd30e5 94-96,99
+macos/KeplerWorker/xpc_handler.h
+  s_66209422a9b4c4::t_6b8f3c6b32b793 1,3
+  s_66209422a9b4c4::t_6e0c872cac99fd 2,4-6
+  s_66209422a9b4c4::t_d881113003427c 7-18
+.beads/issues.jsonl
+  s_66209422a9b4c4::t_44fc98895089fb 4
+  s_66209422a9b4c4::t_d232414fc8d2e5 3,8-9
+  s_66209422a9b4c4::t_af2fb267f5be29 7
+  s_66209422a9b4c4::t_d3a36433c1d8c5 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "8d809f511c8cc276b1326e76dea700385c223107",
+  "prompts": {},
+  "sessions": {
+    "s_66209422a9b4c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ccc0b86-0947-4766-adfc-085ffa0ddeef",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

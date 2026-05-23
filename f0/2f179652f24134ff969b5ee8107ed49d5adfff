@@ -1,0 +1,56 @@
+vcpkg.json
+  h_6465a203f88bd5 119-124
+magnetic/gateway/.gitignore
+  h_6465a203f88bd5 1
+kepler/Kepler/Pages/Files/FilesView.swift
+  h_6465a203f88bd5 3,36
+vcpkg/ports/llama-cpp/vcpkg.json
+  h_6465a203f88bd5 2-6,8-31
+magnetic/CMakeLists.txt
+  h_6465a203f88bd5 58-61
+gravity/macos/module.modulemap
+  h_6465a203f88bd5 1
+.beads/issues.jsonl
+  s_dcfa365f65dcf7::t_632511a69874b5 4,17-18
+macos/Kepler/Services/WorkerService.swift
+  h_6465a203f88bd5 1-81
+CMakeLists.txt
+  h_6465a203f88bd5 290,332
+kepler/Kepler/Services/ThumbnailService.swift
+  h_6465a203f88bd5 4
+vcpkg/ports/llama-cpp/cmake-config.diff
+  s_dcfa365f65dcf7::t_99e268e8c36cb4 1-33
+vcpkg/ports/llama-cpp/pkgconfig.diff
+  s_dcfa365f65dcf7::t_99e268e8c36cb4 1-12
+vcpkg/ports/llama-cpp/portfile.cmake
+  h_6465a203f88bd5 1-72
+magnetic/model_loader/analysis_engine.cpp
+  h_6465a203f88bd5 2-3,70-74,77-79,81,85-87,90,92-102,104,106-108,110-113,116-117,119-120,140
+magnetic/.gitignore
+  h_6465a203f88bd5 1
+kepler/Kepler/KeplerApp.swift
+  h_6465a203f88bd5 4,81
+docs/DEVELOP.md
+  ai_agent 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "f02f179652f24134ff969b5ee8107ed49d5adfff",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_dcfa365f65dcf7": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c4c395e0-015f-4b41-9000-0d1346caa991",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

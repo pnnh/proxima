@@ -1,0 +1,14 @@
+magnetic/ipc/ipc_protocol.h
+  h_6465a203f88bd5 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "2eb02f96637bd881c294dd31f59e29c7861b5e41",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

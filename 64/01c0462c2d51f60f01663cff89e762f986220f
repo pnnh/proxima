@@ -1,0 +1,28 @@
+.serena/project.yml
+  h_6465a203f88bd5 64-66,83-94
+proxima.code-workspace
+  s_f9ae6bdbfd9b84::t_b9171cbcfd0b66 19-20
+kepler/.gitignore
+  h_6465a203f88bd5 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "6401c0462c2d51f60f01663cff89e762f986220f",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f9ae6bdbfd9b84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad0c0d3b-cbd3-434b-a1ec-fed688e6c7d6",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

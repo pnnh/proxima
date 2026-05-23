@@ -1,0 +1,26 @@
+.beads/interactions.jsonl
+  s_915a21cfef5c54::t_3464d256371959 66-70
+.beads/issues.jsonl
+  s_915a21cfef5c54::t_3464d256371959 28,30-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.10",
+  "base_commit_sha": "b1ddd01f0e1d7151fc74cbb27162745dae9e2fec",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_915a21cfef5c54": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "216ce5d4-cd31-483f-8177-d7882b8b282b",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

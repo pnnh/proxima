@@ -1,0 +1,25 @@
+macos/Kepler.xcodeproj/project.pbxproj
+  s_cc3f92065938cd::t_5fa0cc769b573b 149,248-266
+  h_6465a203f88bd5 440,492
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "22ab8076381a3206ca7951a381f00659b6b7b952",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_cc3f92065938cd": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "cc428731-b061-4b2b-aa66-c7d6b6bd29e7",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

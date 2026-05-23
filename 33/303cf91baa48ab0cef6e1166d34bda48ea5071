@@ -1,0 +1,28 @@
+.claude/settings.json
+  h_6465a203f88bd5 30
+proxima.code-workspace
+  s_cc3f92065938cd::t_5b1d245a33fd04 14-26,29
+AGENTS.md
+  h_6465a203f88bd5 107,114-120,144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "33303cf91baa48ab0cef6e1166d34bda48ea5071",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_cc3f92065938cd": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "cc428731-b061-4b2b-aa66-c7d6b6bd29e7",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

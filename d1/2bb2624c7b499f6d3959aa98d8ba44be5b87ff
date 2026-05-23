@@ -1,0 +1,19 @@
+.beads/issues.jsonl
+  s_4e970e3c3b5454::t_8941ef39ff3b27 4-8,32-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.10",
+  "base_commit_sha": "d12bb2624c7b499f6d3959aa98d8ba44be5b87ff",
+  "prompts": {},
+  "sessions": {
+    "s_4e970e3c3b5454": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c62c5594-70e8-4db0-9310-3d657893025d",
+        "model": "gpt-4.1"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

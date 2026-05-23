@@ -1,0 +1,25 @@
+macos/native/worker_manager/worker_manager.h
+  s_a715bc67757a6b::t_958dd87439bc0b 16-18
+macos/native/worker_manager/worker_manager.cpp
+  s_a715bc67757a6b::t_024a5ad3846c6d 12-13,24,26-27,37-38,80-84
+macos/Kepler/Services/WorkerService.swift
+  s_a715bc67757a6b::t_2a775662a573ee 21-26
+.beads/issues.jsonl
+  s_a715bc67757a6b::t_1b8ddd8acb939f 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "4ef8a67cf0571c0d4498911fd7575484b02a153c",
+  "prompts": {},
+  "sessions": {
+    "s_a715bc67757a6b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00599364-a4ed-4c25-b711-4eaa31d28785",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

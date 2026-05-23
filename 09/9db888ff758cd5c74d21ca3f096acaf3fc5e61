@@ -1,0 +1,24 @@
+kepler/Kepler/Services/MagneticGRPCClient.swift
+  s_f9ae6bdbfd9b84::t_f787f8d5e46af8 298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "099db888ff758cd5c74d21ca3f096acaf3fc5e61",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f9ae6bdbfd9b84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad0c0d3b-cbd3-434b-a1ec-fed688e6c7d6",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

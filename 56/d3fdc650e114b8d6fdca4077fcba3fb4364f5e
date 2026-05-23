@@ -1,0 +1,30 @@
+kepler/Kepler/Pages/MainPage.swift
+  s_f27c957c8cd051::t_f4acd088d5c6e6 290-303,323-336
+kepler/packages/ScintillaKit/Sources/ScintillaObjC/ScintillaObjCView.mm
+  s_f27c957c8cd051::t_b513d9aa81a723 9,16,160,461-465,467-469
+  s_f27c957c8cd051::t_00041a58482301 218-455
+  s_f27c957c8cd051::t_8034fabe06de47 205-210
+.gitignore
+  h_6465a203f88bd5 11,29,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.10",
+  "base_commit_sha": "56d3fdc650e114b8d6fdca4077fcba3fb4364f5e",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f27c957c8cd051": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "9c499fc6-a20b-4ba6-a442-3fe4b3809666",
+        "model": "gpt-4.1"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
