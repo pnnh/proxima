@@ -68,3 +68,8 @@
 {"id":"int-f120d5bc","kind":"field_change","created_at":"2026-05-19T13:58:05.522605Z","actor":"larry","issue_id":"proxima-rb4","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
 {"id":"int-e0fe7e3a","kind":"field_change","created_at":"2026-05-19T13:58:07.240996Z","actor":"larry","issue_id":"proxima-m9y","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
 {"id":"int-e7ac35b9","kind":"field_change","created_at":"2026-05-19T13:58:07.732177Z","actor":"larry","issue_id":"proxima-esz","extra":{"field":"status","new_value":"closed","old_value":"open","reason":"Closed"}}
+{"id":"int-2a76e415","kind":"field_change","created_at":"2026-05-23T13:48:56.8982317Z","actor":"pnnh","issue_id":"proxima-vs9","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-0f8a427d","kind":"field_change","created_at":"2026-05-23T13:49:43.331433Z","actor":"pnnh","issue_id":"proxima-8m4","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-be2eae70","kind":"field_change","created_at":"2026-05-23T13:54:02.1807855Z","actor":"pnnh","issue_id":"proxima-9jq","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-1fe81aea","kind":"field_change","created_at":"2026-05-23T13:54:03.6914771Z","actor":"pnnh","issue_id":"proxima-5ic","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}
+{"id":"int-825d76e6","kind":"field_change","created_at":"2026-05-23T13:54:31.3839533Z","actor":"pnnh","issue_id":"proxima-07q","extra":{"field":"status","new_value":"closed","old_value":"in_progress","reason":"Closed"}}

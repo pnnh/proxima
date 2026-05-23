@@ -123,7 +123,9 @@ namespace WorkerAI
         // If the caller supplied an absolute path, use it directly.
         // This handles the case where the UI process resolves the real path
         // and passes it to the sandboxed Worker (whose HOME differs).
-        if (!filename.empty() && filename[0] == '/')
+        // Use std::filesystem::path::is_absolute() to support both Unix (/path)
+        // and Windows (C:\path or \\server\path) absolute path formats.
+        if (!filename.empty() && std::filesystem::path(filename).is_absolute())
         {
             std::filesystem::path abs(filename);
             if (std::filesystem::exists(abs))

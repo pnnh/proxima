@@ -14,6 +14,9 @@
   <Import Project="..\..\packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props" Condition="Exists('..\..\packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.1839\build\Microsoft.Windows.SDK.BuildTools.props')" />
   <Import Project="..\..\packages\Microsoft.Windows.AI.MachineLearning.2.0.300\build\native\Microsoft.Windows.AI.MachineLearning.props" Condition="Exists('..\..\packages\Microsoft.Windows.AI.MachineLearning.2.0.300\build\native\Microsoft.Windows.AI.MachineLearning.props')" />
   <Import Project="..\..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('..\..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" />
+  <PropertyGroup>
+    <SolutionDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*'">$(MSBuildThisFileDirectory)..\..\</SolutionDir>
+  </PropertyGroup>
   <PropertyGroup Label="Globals">
     <CppWinRTOptimized>true</CppWinRTOptimized>
     <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
@@ -95,7 +98,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(SolutionDir)build\windows\Debug;$(SolutionDir)build\windows\vcpkg_installed\x64-windows\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>MTGliese.lib;lunasvg.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>MTGravity.lib;lunasvg.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -121,9 +124,7 @@
     <ClInclude Include="SvgConverter.h">
       <DependentUpon>SvgConverter.cpp</DependentUpon>
     </ClInclude>
-    <ClInclude Include="WorkerManager.h">
-      <DependentUpon>WorkerManager.cpp</DependentUpon>
-    </ClInclude>
+
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -131,10 +132,7 @@
     </ClCompile>
     <ClCompile Include="Class.cpp" />
     <ClCompile Include="SvgConverter.cpp" />
-    <ClCompile Include="WorkerManager.cpp" />
-    <ClCompile Include="..\common\pipe_channel.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
+
     <ClCompile Include="$(GeneratedFilesDir)module.g.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -146,10 +144,7 @@
       <SubType>Code</SubType>
       <DependentUpon>SvgConverter.cpp</DependentUpon>
     </Midl>
-    <Midl Include="WorkerManager.idl">
-      <SubType>Code</SubType>
-      <DependentUpon>WorkerManager.cpp</DependentUpon>
-    </Midl>
+
   </ItemGroup>
   <ItemGroup>
     <None Include="CppWinRTComponent.def" />

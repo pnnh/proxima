@@ -238,19 +238,7 @@ Stack Trace:
                 m_window.Activate();
                 Debug.WriteLine("Window activated");
 
-                // Start the background worker process.
-                // Errors are non-fatal: the app can function without the worker.
-                try
-                {
-                    m_window.Closed += (_, _) => WorkerService.Instance.Stop();
-                    WorkerService.Instance.WorkerFailed += (_, _) =>
-                        Debug.WriteLine("[App] WorkerService: worker exceeded crash limit.");
-                    WorkerService.Instance.Start();
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"[App] WorkerService failed to start: {ex.Message}");
-                }
+                // gRPC client connects on demand when ModelTestPage is opened.
             }
             catch (Exception ex)
             {

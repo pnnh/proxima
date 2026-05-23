@@ -6,7 +6,7 @@
 
 #include <string>
 #include <functional>
-#include "common/services/svgutil/svgutil.h"
+#include "gravity/desktop/services/svgutil/svgutil.h"
 
 namespace winrt::CppWinRTComponent::implementation
 {

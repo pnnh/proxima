@@ -1,4 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ensure proto codegen runs before WinUI XAML intermediate compilation.
+       XamlPreCompile depends on CoreCompileDependsOn but NOT on BeforeCompile
+       (where Grpc.Tools normally hooks). Adding Protobuf_Compile here guarantees
+       generated C# types are in the Compile item group before XamlPreCompile runs. -->
+  <PropertyGroup>
+    <CoreCompileDependsOn>Protobuf_Compile;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+    <SolutionDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*'">$(MSBuildThisFileDirectory)..\..\</SolutionDir>
+  </PropertyGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
@@ -39,7 +48,7 @@
 
   <PropertyGroup>
     <CsWinRTWindowsMetadata>sdk</CsWinRTWindowsMetadata>
-    <CsWinRTGenerateProjection>true</CsWinRTGenerateProjection>
+    <CsWinRTGenerateProjection>false</CsWinRTGenerateProjection>
     <CsWinRTIncludes>
       Windows.Foundation;
     </CsWinRTIncludes>
@@ -59,7 +68,27 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <!-- gRPC / Protobuf -->
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.67.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <!-- Proto codegen: generate C# stubs from the shared service.proto -->
+  <ItemGroup>
+    <Protobuf Include="..\..\magnetic\protocol\service.proto"
+              GrpcServices="Client"
+              AdditionalImportDirs="..\..\magnetic\vendor\googleapis"
+              ProtoRoot="..\..\magnetic\protocol" />
+    <Protobuf Include="..\..\magnetic\vendor\googleapis\google\api\annotations.proto"
+              GrpcServices="None"
+              AdditionalImportDirs="..\..\magnetic\vendor\googleapis"
+              ProtoRoot="..\..\magnetic\vendor\googleapis" />
+    <Protobuf Include="..\..\magnetic\vendor\googleapis\google\api\http.proto"
+              GrpcServices="None"
+              AdditionalImportDirs="..\..\magnetic\vendor\googleapis"
+              ProtoRoot="..\..\magnetic\vendor\googleapis" />
   </ItemGroup>
 
   <ItemGroup>
@@ -67,18 +96,7 @@
   </ItemGroup>
 
   <!--
-    Include WorkerProcess.exe in the MSIX package.
-  -->
-  <ItemGroup>
-    <Content Include="$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe"
-             Condition="Exists('$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe')">
-      <Link>WorkerProcess.exe</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
-  <!--
-    Include CppWinRTComponent.dll in the MSIX package.
+    Include CppWinRTComponent.dll in the MSIX package (used by SvgConverter).
   -->
   <ItemGroup>
     <Content Include="$(SolutionDir)\_build\x64\$(Configuration)\CppWinRTComponent\bin\CppWinRTComponent.dll"
@@ -129,8 +147,6 @@
   </PropertyGroup>
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)build\windows\Debug\*.dll&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
-    <!-- Copy WorkerProcess.exe to AppX -->
-    <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)\_build\x64\$(Configuration)\WorkerProcess\bin\WorkerProcess.exe&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
     <!-- Copy CppWinRTComponent.dll to AppX -->
     <Exec Command="xcopy /y /d /I &quot;$(SolutionDir)\_build\x64\$(Configuration)\CppWinRTComponent\bin\CppWinRTComponent.dll&quot; &quot;$(OutDir)AppX\&quot;" ContinueOnError="true" />
   </Target>

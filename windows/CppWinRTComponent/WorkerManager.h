@@ -1,8 +1,8 @@
-#pragma once
+﻿#pragma once
 
 #include "WorkerManager.g.h"
 #include <wil/resource.h>
-#include "../common/pipe_channel.h"
+#include "../gravity/pipe_channel.h"
 
 #include <atomic>
 #include <mutex>

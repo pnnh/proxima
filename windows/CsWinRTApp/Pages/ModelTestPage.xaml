@@ -14,7 +14,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 顶部工具栏 -->
+        <!-- ── 顶部工具栏 ── -->
         <Grid Grid.Row="0"
               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
               Padding="8,4"
@@ -23,8 +23,10 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
+            <!-- 返回 -->
             <Button Grid.Column="0"
                     Click="BackButton_Click"
                     ToolTipService.ToolTip="返回">
@@ -35,29 +37,42 @@
             </Button>
 
             <TextBlock Grid.Column="1"
-                       Text="测试模型"
+                       Text="模型测试"
                        VerticalAlignment="Center"
                        Margin="16,0,0,0"
                        FontSize="16"
                        FontWeight="SemiBold"/>
+
+            <!-- 连接状态 + 连接/断开按钮 -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+
+                <!-- 连接中 spinner -->
+                <ProgressRing x:Name="ConnectingRing"
+                              IsActive="False"
+                              Visibility="Collapsed"
+                              Width="20" Height="20"/>
+
+                <!-- 状态文本 -->
+                <TextBlock x:Name="ConnectionStatusText"
+                           Text="未连接"
+                           VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                <!-- 连接 / 断开 按钮 -->
+                <Button x:Name="ConnectButton"
+                        Click="ConnectButton_Click"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <TextBlock x:Name="ConnectButtonText" Text="连接"/>
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <!-- 主体内容 -->
+        <!-- ── 主体内容 ── -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Padding="24,16" MaxWidth="800" HorizontalAlignment="Left">
 
-                <!-- 提示词输入 -->
-                <TextBlock Text="提示词" FontWeight="SemiBold"/>
-                <TextBox x:Name="PromptTextBox"
-                         PlaceholderText="输入提示词..."
-                         AcceptsReturn="True"
-                         TextWrapping="Wrap"
-                         MinHeight="120"
-                         MaxHeight="240"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         Text="你好，请简单介绍一下你自己。"/>
-
-                <!-- 模型选择 + 发送 -->
+                <!-- 模型选择 -->
+                <TextBlock Text="模型" FontWeight="SemiBold"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -66,35 +81,60 @@
 
                     <ComboBox x:Name="ModelComboBox"
                               Grid.Column="0"
-                              PlaceholderText="选择模型..."
+                              PlaceholderText="选择模型…"
                               HorizontalAlignment="Stretch"
-                              Margin="0,0,8,0"/>
+                              Margin="0,0,8,0"
+                              IsEnabled="False"/>
 
-                    <Button x:Name="SendButton"
+                    <Button x:Name="RefreshModelsButton"
                             Grid.Column="1"
-                            Click="SendButton_Click"
-                            Style="{StaticResource AccentButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE724;" FontSize="14"/>
-                            <TextBlock Text="发送"/>
-                        </StackPanel>
+                            Click="RefreshModelsButton_Click"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="刷新模型列表">
+                        <ProgressRing x:Name="RefreshRing"
+                                      IsActive="False"
+                                      Visibility="Collapsed"
+                                      Width="14" Height="14"/>
                     </Button>
                 </Grid>
 
-                <!-- 无模型提示（动态可见） -->
-                <InfoBar x:Name="NoModelsBar"
-                         Title="未发现模型"
-                         Message="请将 .gguf 模型文件放入 ./models、%LOCALAPPDATA%\CsWinRTApp\models 或 ~/.cache/models 目录后重试。"
-                         Severity="Warning"
-                         IsOpen="False"
-                         IsClosable="False"/>
+                <TextBlock x:Name="NoModelsText"
+                           Text="连接后将自动加载模型列表"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Visibility="Visible"/>
 
-                <!-- 推理中进度条 -->
-                <ProgressRing x:Name="InferenceRing"
-                              IsActive="False"
-                              Visibility="Collapsed"
-                              Width="32" Height="32"
-                              HorizontalAlignment="Left"/>
+                <!-- 提示词输入 -->
+                <TextBlock Text="提示词" FontWeight="SemiBold"/>
+                <TextBox x:Name="PromptTextBox"
+                         PlaceholderText="输入提示词…"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="100"
+                         MaxHeight="240"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         Text="你好，请简单介绍一下你自己。"/>
+
+                <!-- 发送 / 停止 -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SendButton"
+                            Click="SendButton_Click"
+                            IsEnabled="False"
+                            Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ProgressRing x:Name="GeneratingRing"
+                                          IsActive="False"
+                                          Visibility="Collapsed"
+                                          Width="14" Height="14"/>
+                            <FontIcon x:Name="SendIcon" Glyph="&#xE724;" FontSize="14"/>
+                            <TextBlock x:Name="SendButtonText" Text="发送"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="StopButton"
+                            Content="停止"
+                            Click="StopButton_Click"
+                            Visibility="Collapsed"/>
+                </StackPanel>
 
                 <!-- 生成结果 -->
                 <TextBlock Text="生成结果" FontWeight="SemiBold"/>
@@ -102,13 +142,16 @@
                         CornerRadius="4"
                         Padding="12"
                         MinHeight="120">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="400">
+                    <ScrollViewer x:Name="ResultScrollViewer"
+                                  VerticalScrollBarVisibility="Auto"
+                                  MaxHeight="400">
                         <TextBlock x:Name="ResultTextBlock"
                                    TextWrapping="Wrap"
                                    IsTextSelectionEnabled="True"
                                    FontFamily="Consolas"
                                    FontSize="13"
-                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                   Text="输出将在这里显示。"/>
                     </ScrollViewer>
                 </Border>
 

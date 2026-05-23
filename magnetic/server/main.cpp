@@ -6,11 +6,16 @@
 
 #include <cstdlib>
 #include <memory>
-#include <pthread.h>
-#include <signal.h>
 #include <string>
 #include <thread>
 #include <vector>
+
+#if defined(_WIN32)
+#  include <windows.h>
+#else
+#  include <pthread.h>
+#  include <signal.h>
+#endif
 
 static std::string getEnv(const char* name, const char* fallback = "") {
     const char* value = std::getenv(name);
@@ -51,6 +56,26 @@ int main() {
 
     spdlog::info("magnetic gRPC server listening on {}", address);
 
+#if defined(_WIN32)
+    // On Windows, use SetConsoleCtrlHandler to intercept Ctrl+C / Ctrl+Break /
+    // console-close events.  The handler runs on a dedicated OS thread, which
+    // makes it safe to call grpc::Server::Shutdown() from there.
+    static grpc::Server* g_server = server.get();
+    SetConsoleCtrlHandler(
+        [](DWORD ctrlType) -> BOOL {
+            if (ctrlType == CTRL_C_EVENT     ||
+                ctrlType == CTRL_BREAK_EVENT ||
+                ctrlType == CTRL_CLOSE_EVENT ||
+                ctrlType == CTRL_SHUTDOWN_EVENT) {
+                spdlog::info("Shutting down...");
+                g_server->Shutdown();
+                return TRUE;
+            }
+            return FALSE;
+        },
+        TRUE);
+    server->Wait();
+#else
     // Block SIGTERM/SIGINT in all threads so they are delivered only to the
     // dedicated signal thread below. Calling server->Shutdown() from a
     // regular signal handler is not async-signal-safe and can deadlock.
@@ -69,6 +94,7 @@ int main() {
 
     server->Wait();
     sigThread.join();
+#endif
     spdlog::info("Server stopped.");
     return 0;
 }
