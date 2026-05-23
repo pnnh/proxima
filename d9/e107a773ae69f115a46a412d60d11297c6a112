@@ -1,0 +1,57 @@
+.beads/issues.jsonl
+  s_ecf3c55c442264::t_2bd4b85f846c75 35-37
+  s_ecf3c55c442264::t_763ba02ae0d24f 38-39
+  s_ecf3c55c442264::t_379f62fa1d7cb1 5,7-8,15-18,20-23,25,27-34,42-43,45-46,50-56,58-69,71-79,81-82
+  s_ecf3c55c442264::t_2f4a26fb0ed6c2 41
+  s_ecf3c55c442264::t_9bba51aad2ac3d 40
+windows/CppWinRTComponent/SvgConverter.cpp
+  s_ecf3c55c442264::t_0abf379a727f7f 9
+proxima.code-workspace
+  s_ecf3c55c442264::t_5a4de642650359 23
+  h_d02c471fbc535d 22,38-43
+  s_ecf3c55c442264::t_55f48f4885cb78 24-25
+magnetic/model_loader/model_loader.cpp
+  s_ecf3c55c442264::t_688d45b7b88da2 126-128
+windows/CsWinRTApp/CsWinRTApp.csproj
+  s_ecf3c55c442264::t_27f811e3036f16 99
+  s_ecf3c55c442264::t_a2580893cca1ec 8
+  s_ecf3c55c442264::t_b79ab92defc45d 71-74,78,80-91,95
+  s_ecf3c55c442264::t_0d39b355fa2adf 2-7,9-10
+  s_ecf3c55c442264::t_e5738723da46b9 51
+windows/CsWinRTApp/App.xaml.cs
+  s_ecf3c55c442264::t_2d1d58b3380a0c 241
+windows/CppWinRTComponent/CppWinRTComponent.vcxproj
+  s_ecf3c55c442264::t_b23d6d422f22a4 17-19
+  s_ecf3c55c442264::t_21765aa78c4a1d 101
+  s_ecf3c55c442264::t_e04a7998e4f135 127,135,147
+windows/CsWinRTApp/Pages/ModelTestPage.xaml.cs
+  s_ecf3c55c442264::t_a7c0b02129447c 2,7,9-10,16-19,23,26-27,31-48,51-140,146-148,152,154-157,159-163,167,170,172-175,178-179,183,185,187-188,193-204,214,220-222,225-255
+windows/CsWinRTApp/Pages/ModelTestPage.xaml
+  s_ecf3c55c442264::t_b477e603c51fba 17,26,29,40,45-67,70,74-75,84,86-87,89,91-119,121,124-129,133-137,145-147,153-154
+windows/CsWinRTApp/Services/MagneticGrpcClient.cs
+  s_ecf3c55c442264::t_4b36e48f560e40 1-107,110-255
+  s_ecf3c55c442264::t_2d1d58b3380a0c 108-109
+magnetic/server/main.cpp
+  s_ecf3c55c442264::t_416476734fadf5 13-19,59-78,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.0",
+  "base_commit_sha": "d9e107a773ae69f115a46a412d60d11297c6a112",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_ecf3c55c442264": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c135fa25-5428-4657-9abf-3f4d65a6e2af",
+        "model": "gpt-4.1"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
