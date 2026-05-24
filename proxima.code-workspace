@@ -37,17 +37,19 @@
 			"**/target/release/**": true,
 			"**/.dolt/**": true,
 			"graphify-out/**": true,
-			"_build/**": true,
+			"**/_build/**": true,
 			"**/dist/**": true,
-			"build/**": true,
-			"vcpkg_installed/**": true,
+			"**/build/**": true,
+			"**/vcpkg_installed/**": true,
 			"**/CMakeFiles/**": true,
 			"packages/**": true,
-			"**/build/**": true,
 			"**/obj/**": true,
 			"**/bin/**": true,
 			"**/lib/**": true,
 			".pnpm-store/**": true,
+			"**/Generated/**": true,
+			"**/gen/**": true,
+			"**/Generated Files/**": true,
 		}
 	}
 }

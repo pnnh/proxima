@@ -11,7 +11,7 @@ using Windows.ApplicationModel;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using CsWinRTApp.Models;
-using SixLabors.ImageSharp;
+using SkiaSharp;
 using CppWinRTComponent;
 
 
@@ -226,8 +226,13 @@ namespace CsWinRTApp.Services
                         try
                         {
                             // 只处理WebP文件
-                            using var image = await SixLabors.ImageSharp.Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgba32>(sourceFile);
-                            await image.SaveAsPngAsync(png);
+                            using var skBitmap = await Task.Run(() => SKBitmap.Decode(sourceFile));
+                            if (skBitmap != null)
+                            {
+                                using var ms = new MemoryStream();
+                                await Task.Run(() => skBitmap.Encode(ms, SKEncodedImageFormat.Png, 100));
+                                File.WriteAllBytes(png, ms.ToArray());
+                            }
 
                             completed++;
 

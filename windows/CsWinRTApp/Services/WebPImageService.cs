@@ -1,7 +1,5 @@
 ﻿using Microsoft.UI.Xaml.Media.Imaging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 using System;
 using System.IO;
 using System.Threading;
@@ -14,7 +12,7 @@ namespace CsWinRTApp.Services
 {
     /// <summary>
     /// WebP 图像处理服务
-    /// 需要安装 NuGet 包: SixLabors.ImageSharp
+    /// 需要安装 NuGet 包: SkiaSharp, SkiaSharp.NativeAssets.Win32
     /// </summary>
     public class WebPImageService
     {
@@ -79,58 +77,74 @@ namespace CsWinRTApp.Services
                     GC.Collect();
                 }
 
-                using (var image = await Image.LoadAsync<Rgba32>(filePath))
+                using (var bitmap = await Task.Run(() => SKBitmap.Decode(filePath)))
                 {
+                    if (bitmap == null)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[WebPImageService] SKBitmap.Decode returned null for: {Path.GetFileName(filePath)}");
+                        return null;
+                    }
+
+                    SKBitmap target = bitmap;
+                    bool needsDispose = false;
+
                     // 如果指定了最大尺寸，进行缩放
                     if (maxWidth.HasValue || maxHeight.HasValue)
                     {
-                        int targetWidth = maxWidth ?? image.Width;
-                        int targetHeight = maxHeight ?? image.Height;
+                        int targetWidth = maxWidth ?? bitmap.Width;
+                        int targetHeight = maxHeight ?? bitmap.Height;
 
                         // 保持宽高比
                         if (maxWidth.HasValue && maxHeight.HasValue)
                         {
-                            double ratio = Math.Min((double)maxWidth.Value / image.Width, 
-                                                   (double)maxHeight.Value / image.Height);
-                            targetWidth = (int)(image.Width * ratio);
-                            targetHeight = (int)(image.Height * ratio);
+                            double ratio = Math.Min((double)maxWidth.Value / bitmap.Width,
+                                                   (double)maxHeight.Value / bitmap.Height);
+                            targetWidth = (int)(bitmap.Width * ratio);
+                            targetHeight = (int)(bitmap.Height * ratio);
                         }
                         else if (maxWidth.HasValue)
                         {
-                            targetHeight = (int)(image.Height * ((double)maxWidth.Value / image.Width));
+                            targetHeight = (int)(bitmap.Height * ((double)maxWidth.Value / bitmap.Width));
                         }
                         else
                         {
-                            targetWidth = (int)(image.Width * ((double)maxHeight.Value / image.Height));
+                            targetWidth = (int)(bitmap.Width * ((double)maxHeight.Value / bitmap.Height));
                         }
 
-                        image.Mutate(x => x.Resize(targetWidth, targetHeight));
+                        target = bitmap.Resize(new SKImageInfo(targetWidth, targetHeight), SKFilterQuality.High);
+                        needsDispose = true;
                     }
 
-                    // 转换为 PNG 格式的内存流（WinUI 原生支持）
-                    using (var memoryStream = new InMemoryRandomAccessStream())
+                    try
                     {
-                        // 将 ImageSharp 图像编码为 PNG
-                        using (var ms = new MemoryStream())
+                        // 转换为 PNG 格式的内存流（WinUI 原生支持）
+                        using (var memoryStream = new InMemoryRandomAccessStream())
                         {
-                            await image.SaveAsPngAsync(ms);
-                            ms.Position = 0;
+                            using (var ms = new MemoryStream())
+                            {
+                                await Task.Run(() => target.Encode(ms, SKEncodedImageFormat.Png, 100));
+                                ms.Position = 0;
 
-                            // 复制到 InMemoryRandomAccessStream
-                            await RandomAccessStream.CopyAsync(ms.AsInputStream(), memoryStream);
-                            memoryStream.Seek(0);
+                                // 复制到 InMemoryRandomAccessStream
+                                await RandomAccessStream.CopyAsync(ms.AsInputStream(), memoryStream);
+                                memoryStream.Seek(0);
 
-                            // 创建 BitmapImage
-                            var bitmapImage = new BitmapImage();
-                            await bitmapImage.SetSourceAsync(memoryStream);
+                                // 创建 BitmapImage
+                                var bitmapImage = new BitmapImage();
+                                await bitmapImage.SetSourceAsync(memoryStream);
 
-                            System.Diagnostics.Debug.WriteLine($"[WebPImageService] Completed decode #{currentActive}: {Path.GetFileName(filePath)}");
+                                System.Diagnostics.Debug.WriteLine($"[WebPImageService] Completed decode #{currentActive}: {Path.GetFileName(filePath)}");
 
-                            // 添加小延迟，让GC有机会清理
-                            await Task.Delay(5);
+                                // 添加小延迟，让GC有机会清理
+                                await Task.Delay(5);
 
-                            return bitmapImage;
+                                return bitmapImage;
+                            }
                         }
+                    }
+                    finally
+                    {
+                        if (needsDispose) target.Dispose();
                     }
                 }
             }
@@ -176,13 +190,15 @@ namespace CsWinRTApp.Services
         {
             try
             {
-                using (var image = await Image.LoadAsync<Rgba32>(filePath))
+                using (var bitmap = await Task.Run(() => SKBitmap.Decode(filePath)))
                 {
+                    if (bitmap == null) return null;
+
                     using (var memoryStream = new InMemoryRandomAccessStream())
                     {
                         using (var ms = new MemoryStream())
                         {
-                            await image.SaveAsPngAsync(ms);
+                            await Task.Run(() => bitmap.Encode(ms, SKEncodedImageFormat.Png, 100));
                             ms.Position = 0;
                             await RandomAccessStream.CopyAsync(ms.AsInputStream(), memoryStream);
                             memoryStream.Seek(0);
@@ -252,17 +268,16 @@ namespace CsWinRTApp.Services
                 try
                 {
                     // 重新解码后保存为PNG
-                    using var image = await Image.LoadAsync<Rgba32>(filePath);
-                    image.Mutate(x => x.Resize(new SixLabors.ImageSharp.Processing.ResizeOptions
+                    using var bitmap = await Task.Run(() => SKBitmap.Decode(filePath));
+                    if (bitmap != null)
                     {
-                        Size = new SixLabors.ImageSharp.Size(size, size),
-                        Mode = SixLabors.ImageSharp.Processing.ResizeMode.Max
-                    }));
-                    using var ms = new MemoryStream();
-                    await image.SaveAsPngAsync(ms);
-                    ms.Position = 0;
-                    File.WriteAllBytes(cachePath, ms.ToArray());
-                    System.Diagnostics.Debug.WriteLine($"[WebPImageService] Saved thumbnail to cache: {cachePath}");
+                        using var resized = bitmap.Resize(new SKImageInfo(size, size), SKFilterQuality.High);
+                        using var ms = new MemoryStream();
+                        await Task.Run(() => resized.Encode(ms, SKEncodedImageFormat.Png, 100));
+                        ms.Position = 0;
+                        File.WriteAllBytes(cachePath, ms.ToArray());
+                        System.Diagnostics.Debug.WriteLine($"[WebPImageService] Saved thumbnail to cache: {cachePath}");
+                    }
                 }
                 catch (Exception ex)
                 {

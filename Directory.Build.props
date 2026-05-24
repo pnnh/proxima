@@ -1,7 +1,26 @@
 <Project>
   <PropertyGroup>
     <BuildOutDir>$([MSBuild]::NormalizeDirectory('$(SolutionDir)', '_build', '$(Platform)', '$(Configuration)'))</BuildOutDir>
+  </PropertyGroup>
+
+  <!--
+    C++ projects (.vcxproj): set OutDir/IntDir directly, which is the native MSBuild mechanism.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)'=='.vcxproj'">
     <OutDir>$([MSBuild]::NormalizeDirectory('$(BuildOutDir)', '$(MSBuildProjectName)', 'bin'))</OutDir>
     <IntDir>$([MSBuild]::NormalizeDirectory('$(BuildOutDir)', '$(MSBuildProjectName)', 'obj'))</IntDir>
+  </PropertyGroup>
+
+  <!--
+    .NET SDK projects (.csproj): use OutputPath + suppress TFM/RID appending to keep the
+    same flat output layout as before. Using OutputPath (instead of overriding OutDir directly)
+    allows the .NET SDK publish machinery to correctly track which files came from NuGet
+    packages vs. the output directory, preventing NETSDK1152 duplicate publish file errors.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectExtension)'!='.vcxproj'">
+    <OutputPath>$([MSBuild]::NormalizeDirectory('$(BuildOutDir)', '$(MSBuildProjectName)', 'bin'))</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <IntermediateOutputPath>$([MSBuild]::NormalizeDirectory('$(BuildOutDir)', '$(MSBuildProjectName)', 'obj'))</IntermediateOutputPath>
   </PropertyGroup>
 </Project>
