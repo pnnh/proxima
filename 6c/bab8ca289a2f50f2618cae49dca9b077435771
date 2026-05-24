@@ -1,0 +1,14 @@
+proxima.code-workspace
+  h_d02c471fbc535d 25-26,45-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.0",
+  "base_commit_sha": "6cbab8ca289a2f50f2618cae49dca9b077435771",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
