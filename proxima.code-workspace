@@ -22,7 +22,8 @@
 			"tar": true,
 			"where.exe": true,
 			"Test-Path": true,
-			"ForEach-Object": true
+			"ForEach-Object": true,
+			"Get-Item": true
 		},
 		"search.useIgnoreFiles": false,
 		"search.exclude": {
@@ -41,6 +42,12 @@
 			"build/**": true,
 			"vcpkg_installed/**": true,
 			"**/CMakeFiles/**": true,
+			"packages/**": true,
+			"**/build/**": true,
+			"**/obj/**": true,
+			"**/bin/**": true,
+			"**/lib/**": true,
+			".pnpm-store/**": true,
 		}
 	}
 }
