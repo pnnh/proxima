@@ -77,3 +77,9 @@ graphify-out/
 
 .codebase-memory/
 .codebase/
+
+# CppWinRTProjection generated packaging output
+windows/CppWinRTProjection/nuget/
+
+# Logs
+*.log

@@ -9,7 +9,7 @@
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
   </Folder>
-  <Project Path="build/windows/MTGravity.vcxproj" Id="b11854bb-8433-33f7-bfcc-ac3c1ae420cb" />
+  <Project Path="build/windows/MTGravity.vcxproj" Id="53c26ba9-dece-3bd3-a7aa-421eebea458e" />
   <Project Path="windows/CppWinRTComponent/CppWinRTComponent.vcxproj" Id="c7553fb9-0df2-4edb-9316-5b1852a444bf">
     <BuildType Solution="MinSizeRel|*" Project="Debug" />
     <BuildType Solution="RelWithDebInfo|*" Project="Release" />

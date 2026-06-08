@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
-    <Platform>AnyCPU</Platform>
+    <Platform>x64</Platform>
     <UseWinUI>true</UseWinUI>
     <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
     <Platforms>x64</Platforms>
@@ -21,12 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="nuget\CppWinRTProjection.nuspec" />
+    <None Include="CppWinRTProjection.nuspec" />
   </ItemGroup>
 
   <PropertyGroup Label="Globals">
     <WebView2UseWinRT>False</WebView2UseWinRT>
-    <WebView2EnableCsWinRTProjection>False</WebView2EnableCsWinRTProjection>
+    <WebView2EnableCsWinRTProjection>True</WebView2EnableCsWinRTProjection>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -36,8 +36,9 @@
 
   <PropertyGroup>
     <GeneratedNugetDir>.\nuget\</GeneratedNugetDir>
-    <NuspecFile>$(GeneratedNugetDir)CppWinRTProjection.nuspec</NuspecFile>
-    <OutputPath>$(GeneratedNugetDir)</OutputPath>
+    <NuspecFile>CppWinRTProjection.nuspec</NuspecFile>
+    <NuspecProperties>configuration=$(Configuration);platform=$(Platform)</NuspecProperties>
+    <PackageOutputPath>$(GeneratedNugetDir)</PackageOutputPath>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <SupportedOSPlatformVersion>10.0.26100.0</SupportedOSPlatformVersion>
     <PlatformTarget>x64</PlatformTarget>

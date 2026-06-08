@@ -4,7 +4,7 @@
        (where Grpc.Tools normally hooks). Adding Protobuf_Compile here guarantees
        generated C# types are in the Compile item group before XamlPreCompile runs. -->
   <PropertyGroup>
-    <CoreCompileDependsOn>Protobuf_Compile;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+    <CoreCompileDependsOn Condition="'$(PkgGrpc_Tools)' != ''">Protobuf_Compile;$(CoreCompileDependsOn)</CoreCompileDependsOn>
     <SolutionDir Condition="'$(SolutionDir)'=='' or '$(SolutionDir)'=='*Undefined*'">$(MSBuildThisFileDirectory)..\..\</SolutionDir>
   </PropertyGroup>
 
