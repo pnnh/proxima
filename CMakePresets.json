@@ -11,7 +11,7 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/linux",
       "installDir": "${sourceDir}/install/linux",
-      "toolchainFile": "$env{HOME}/opt/vcpkg/scripts/buildsystems/vcpkg.cmake",
+      "toolchainFile": "$env{HOME}/vcpkg/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
@@ -20,9 +20,11 @@
         "CMAKE_MAKE_PROGRAM": "ninja",
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.11.0/gcc_64/lib/cmake"
+        "CMAKE_PREFIX_PATH": "$env{HOME}/Qt/6.11.1/gcc_64;$env{HOME}/vcpkg/installed/x64-linux/share"
       },
-      "environment": {}
+      "environment": {
+        "Qt6_DIR": "$env{HOME}/Qt/6.11.1/gcc_64/lib/cmake/Qt6"
+      }
     },
     {
       "name": "macos",
