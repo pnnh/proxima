@@ -138,7 +138,7 @@ namespace CsWinRTApp
                     if (parentDir != null && !string.IsNullOrEmpty(parentDir.FullName))
                     {
                         // 检查是否超出根目录
-                        if (string.IsNullOrEmpty(_rootDirectory) || 
+                        if (string.IsNullOrEmpty(_rootDirectory) ||
                             parentDir.FullName.StartsWith(_rootDirectory, StringComparison.OrdinalIgnoreCase))
                         {
                             _ = NavigateToDirectoryAsync(parentDir.FullName);
@@ -224,7 +224,7 @@ namespace CsWinRTApp
         private void UpdateBackButtonState()
         {
             // 如果当前目录为空或等于根目录，禁用返回按钮
-            if (string.IsNullOrEmpty(_currentDirectory) || 
+            if (string.IsNullOrEmpty(_currentDirectory) ||
                 string.IsNullOrEmpty(_rootDirectory) ||
                 _currentDirectory == _rootDirectory)
             {
@@ -422,15 +422,15 @@ namespace CsWinRTApp
                 //throw new InvalidOperationException("初始目录未指定");
                 return;
             }
-            
+
             var list = await _fileService.LoadFilesAsync(fileDir, DispatcherQueue, _showHiddenFiles, _showExcludedFiles);
             foreach (var file in list)
-            { 
+            {
                 FilesCollection.Add(new GeFileView(file));
             }
 
             _currentDirectory = fileDir;
-            
+
 
             UpdateStatusBar();
         }
@@ -491,6 +491,11 @@ namespace CsWinRTApp
             }
         }
 
+        /// <summary>
+        /// 加载单张文件的缩略图或图标，并设置文件名显示。
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="args"></param>
         private async void LoadFile(ListViewBase sender, ContainerContentChangingEventArgs args)
         {
             if (args.Phase != 1)
@@ -537,49 +542,9 @@ namespace CsWinRTApp
                 ctrBorder.Child = stackPanel;
                 ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
             }
-            else if (_fileService.IsSvgFile(item.FileInfo.FilePath))
-            {
-                // SVG 文件尚未完成后台转换，显示占位图标。
-                // 转换完成后 FileInfo.FilePath 会更新为 PNG 路径，
-                // 届时 IsImageFile 分支将处理实际缩略图的加载。
-                var stackPanel = new StackPanel
-                {
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Spacing = 4
-                };
-
-                var svgIcon = new FontIcon
-                {
-                    Glyph = "\uE91B",
-                    FontSize = 48,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 140, 0))
-                };
-
-                var svgNameGrid = new Grid { MaxWidth = 150, HorizontalAlignment = HorizontalAlignment.Center };
-                svgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                svgNameGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
-                var svgBaseName = new TextBlock
-                {
-                    Text = Path.GetFileNameWithoutExtension(item.FileInfo.FilePath),
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    TextWrapping = TextWrapping.NoWrap
-                };
-                Grid.SetColumn(svgBaseName, 0);
-                var svgExtName = new TextBlock { Text = Path.GetExtension(item.FileInfo.FilePath) };
-                Grid.SetColumn(svgExtName, 1);
-                svgNameGrid.Children.Add(svgBaseName);
-                svgNameGrid.Children.Add(svgExtName);
-
-                stackPanel.Children.Add(svgIcon);
-                stackPanel.Children.Add(svgNameGrid);
-                ctrBorder.Child = stackPanel;
-                ToolTipService.SetToolTip(ctrBorder, Path.GetFileName(item.FileInfo.FilePath));
-            }
             else if (_fileService.IsImageFile(item.FileInfo.FilePath))
             {
-                var thumbnail = await item.GetThumbnailAsync();
+                var thumbnail = await ImageService.GetThumbnailAsync(item.FileInfo);
 
                 // 如果缩略图为null（例如WebP文件），显示图片图标
                 if (thumbnail == null)
@@ -757,51 +722,32 @@ namespace CsWinRTApp
                 if (treeToggleBtn != null)
                     treeToggleBtn.Visibility = Visibility.Collapsed;
 
-                if (_fileService.IsSvgFile(item.FileInfo.FilePath))
-                {
-                    if (iconContainer != null)
-                    {
-                        iconContainer.Child = new FontIcon
-                        {
-                            Glyph = "\uE91B",
-                            FontSize = 20,
-                            HorizontalAlignment = HorizontalAlignment.Center,
-                            VerticalAlignment = VerticalAlignment.Center,
-                            Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 140, 0))
-                        };
-                    }
-                    if (fileTypeText != null)
-                    {
-                        fileTypeText.Text = ".SVG";
-                    }
-                }
-                else if (_fileService.IsImageFile(item.FileInfo.FilePath))
+                if (_fileService.IsImageFile(item.FileInfo.FilePath))
                 {
                     if (iconContainer != null)
                     {
                         try
                         {
-                            var thumbnail = await item.GetThumbnailAsync();
+                            var thumbnail = await ImageService.GetThumbnailAsync(item.FileInfo);
                             if (thumbnail == null)
                             {
                                 iconContainer.Child = new FontIcon
                                 {
-                                    Glyph = "\uEB9F",
+                                    Glyph = "\uE8B7",
                                     FontSize = 20,
                                     HorizontalAlignment = HorizontalAlignment.Center,
                                     VerticalAlignment = VerticalAlignment.Center
                                 };
                             }
-                            else
+
+                            iconContainer.Child = new Image
                             {
-                                iconContainer.Child = new Image
-                                {
-                                    Source = thumbnail,
-                                    Stretch = Stretch.UniformToFill,
-                                    Width = 32,
-                                    Height = 32
-                                };
-                            }
+                                Source = thumbnail,
+                                Stretch = Stretch.UniformToFill,
+                                Width = 32,
+                                Height = 32
+                            };
+
                         }
                         catch
                         {

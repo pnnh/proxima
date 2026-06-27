@@ -11,8 +11,6 @@ using Windows.ApplicationModel;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using CsWinRTApp.Models;
-using SkiaSharp;
-using CppWinRTComponent;
 
 
 namespace CsWinRTApp.Services
@@ -25,7 +23,7 @@ namespace CsWinRTApp.Services
         }
 
         // 生成基于文件路径的唯一PNG文件名
-        private string GetUniquePngFileName(string originalWebpPath)
+        public static string GetUniquePngFileName(string originalWebpPath)
         {
             // 使用SHA256哈希确保文件名唯一
             using var sha256 = SHA256.Create();
@@ -42,15 +40,14 @@ namespace CsWinRTApp.Services
 
         public bool IsImageFile(string filePath)
         {
-            string[] imageExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".awebp" };
+            string[] imageExtensions = { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".awebp", ".svg" };
             string extension = Path.GetExtension(filePath);
             return imageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
         }
 
         public bool IsSvgFile(string filePath)
         {
-            string extension = Path.GetExtension(filePath);
-            return extension.Equals(".svg", StringComparison.OrdinalIgnoreCase);
+            return filePath != null && Path.GetExtension(filePath).Equals(".svg", StringComparison.OrdinalIgnoreCase);
         }
 
         public bool IsHtmlFile(string filePath)
@@ -58,6 +55,18 @@ namespace CsWinRTApp.Services
             string[] htmlExtensions = { ".html", ".htm" };
             string extension = Path.GetExtension(filePath);
             return htmlExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// 检查文件是否为 WebP 格式（包括动画 WebP）
+        /// </summary>
+        public static bool IsWebPFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return false;
+
+            var extension = Path.GetExtension(filePath).ToLowerInvariant();
+            return extension == ".webp" || extension == ".awebp";
         }
 
         public bool IsHiddenFile(string filePath)
@@ -154,7 +163,7 @@ namespace CsWinRTApp.Services
             string tempPngDir = Path.Combine(Path.GetTempPath(), "CsWinRTApp", "ConvertedToPng");
             Directory.CreateDirectory(tempPngDir);
             var convertTasks = new List<(GeFileInfo, string, string)>();
-            var svgConvertTasks = new List<(GeFileInfo, string)>();
+            var svgConvertTasks = new List<(GeFileInfo, string, string)>();
 
             try
             {
@@ -179,7 +188,7 @@ namespace CsWinRTApp.Services
                         continue;
 
                     string ext = Path.GetExtension(file).ToLowerInvariant();
-                    if (ext == ".webp" || ext == ".awebp")
+                    if (IsWebPFile(file))
                     {
                         // 使用哈希生成唯一的PNG文件名，避免同名冲突
                         string pngName = GetUniquePngFileName(file);
@@ -196,11 +205,20 @@ namespace CsWinRTApp.Services
                             list.Add(new GeFileInfo(pngPath, false));
                         }
                     }
-                    else if (ext == ".svg")
+                    else if (IsSvgFile(file))
                     {
-                        var info = new GeFileInfo(file, false, isSvgPending: true);
-                        list.Add(info);
-                        svgConvertTasks.Add((info, file));
+                        string svgPngName = GetUniquePngFileName(file);
+                        string svgPngPath = Path.Combine(tempPngDir, svgPngName);
+                        if (!File.Exists(svgPngPath))
+                        {
+                            var info = new GeFileInfo(file, false, isSvgPending: true);
+                            list.Add(info);
+                            svgConvertTasks.Add((info, file, svgPngPath));
+                        }
+                        else
+                        {
+                            list.Add(new GeFileInfo(svgPngPath, false));
+                        }
                     }
                     else
                     {
@@ -225,14 +243,7 @@ namespace CsWinRTApp.Services
                     {
                         try
                         {
-                            using var skBitmap = await Task.Run(() => SKBitmap.Decode(sourceFile));
-                            bool converted = skBitmap != null;
-                            if (converted)
-                            {
-                                using var ms = new MemoryStream();
-                                await Task.Run(() => skBitmap.Encode(ms, SKEncodedImageFormat.Png, 100));
-                                File.WriteAllBytes(png, ms.ToArray());
-                            }
+                            bool converted = await VulcanGrpcClient.Shared.ConvertWebPAsync(sourceFile, png);
 
                             completed++;
 
@@ -240,7 +251,7 @@ namespace CsWinRTApp.Services
                             {
                                 if (converted)
                                 {
-                                    info.FilePath = png;
+                                    info.ThumbnailPath = png;
                                     System.Diagnostics.Debug.WriteLine($"[FileService] WebP converted ({completed}/{total}): {Path.GetFileName(sourceFile)} => {Path.GetFileName(png)}");
                                 }
                                 else
@@ -269,7 +280,7 @@ namespace CsWinRTApp.Services
                 });
             }
 
-            // 异步后台批量渲染SVG为PNG - 通过C++ lunasvg组件处理
+            // 异步后台批量渲染SVG为PNG - 通过vulcan gRPC服务处理
             if (svgConvertTasks.Count > 0 && dispatcherQueue != null)
             {
                 _ = Task.Run(async () =>
@@ -277,20 +288,19 @@ namespace CsWinRTApp.Services
                     int total = svgConvertTasks.Count;
                     int completed = 0;
 
-                    foreach (var (info, sourceFile) in svgConvertTasks)
+                    foreach (var (info, sourceFile, png) in svgConvertTasks)
                     {
                         try
                         {
-                            // 调用C++ WinRT组件渲染SVG → PNG（内部已处理磁盘缓存）
-                            var pngPath = await SvgConverter.RenderSvgToPngAsync(sourceFile, 256, 256);
+                            bool converted = await VulcanGrpcClient.Shared.ConvertSvgAsync(sourceFile, png);
 
                             completed++;
 
                             bool dispatched = dispatcherQueue.TryEnqueue(() =>
                             {
-                                if (!string.IsNullOrEmpty(pngPath))
+                                if (converted)
                                 {
-                                    info.FilePath = pngPath;
+                                    info.ThumbnailPath = png;
                                 }
                                 info.IsSvgPending = false;
                                 System.Diagnostics.Debug.WriteLine($"[FileService] SVG rendered ({completed}/{total}): {Path.GetFileName(sourceFile)}");

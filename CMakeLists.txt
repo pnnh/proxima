@@ -340,3 +340,5 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
 
 # 添加llama.cpp集成服务
 add_subdirectory(magnetic)
+# 添加图片转换服务
+add_subdirectory(vulcan)

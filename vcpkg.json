@@ -133,6 +133,12 @@
     },
     {
       "name": "libmagic"
+    },
+    {
+      "name": "libwebp"
+    },
+    {
+      "name": "libpng"
     }
   ],
   "overrides": []

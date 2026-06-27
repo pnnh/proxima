@@ -18,9 +18,6 @@ namespace CsWinRTApp.Models
 {
     public class GeFileView : INotifyPropertyChanged
     {
-        private static readonly string _convertedPngDir =
-            Path.Combine(Path.GetTempPath(), "CsWinRTApp", "ConvertedToPng");
-
         public StorageFile? ImageFile { get; set; }
         public BitmapImage? BitmapImage { get; set; }
 
@@ -84,75 +81,13 @@ namespace CsWinRTApp.Models
                         OnPropertyChanged(nameof(BitmapImage));
                     }
                 }
-                else if (e.PropertyName == nameof(GeFileInfo.FilePath))
+                else if (e.PropertyName == nameof(GeFileInfo.ThumbnailPath))
                 {
                     OnPropertyChanged(nameof(FileInfo));
                     BitmapImage = null;
                     OnPropertyChanged(nameof(BitmapImage));
                 }
             };
-        }
-
-        //public void UpdateFilePath(string newPath)
-        //{
-        //    FileInfo.FilePath = newPath;
-        //    OnPropertyChanged(nameof(FileInfo));
-        //    BitmapImage = null;
-        //}
-
-        public async Task<BitmapImage> GetThumbnailAsync()
-        {
-            if (BitmapImage == null)
-            {
-                try
-                {
-                    if (WebPImageService.IsWebPFile(FileInfo.FilePath))
-                    {
-                        // 如果还未转换，直接返回null（显示图标）
-                        if (IsWebpPending)
-                            return null;
-                        // 优先用磁盘缓存
-                        BitmapImage = await WebPImageService.GetOrCreateCachedThumbnailAsync(FileInfo.FilePath, 128);
-                        if (BitmapImage == null)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"[GetThumbnailAsync] WebP load failed, fallback to icon: {FileInfo.FilePath}");
-                            return null;
-                        }
-                    }
-                    else
-                    {
-                        var bitmap = new BitmapImage();
-                        if (FileInfo.FilePath.StartsWith(_convertedPngDir, StringComparison.OrdinalIgnoreCase))
-                        {
-                            // WebP转换后的临时PNG，直接用 System.IO 流加载，避免 Shell 缩略图和 WinRT broker 访问限制
-                            using var fs = File.OpenRead(FileInfo.FilePath);
-                            var memStream = new InMemoryRandomAccessStream();
-                            await fs.CopyToAsync(memStream.AsStreamForWrite());
-                            memStream.Seek(0);
-                            await bitmap.SetSourceAsync(memStream);
-                        }
-                        else
-                        {
-                            if (ImageFile == null)
-                            {
-                                ImageFile = await StorageFile.GetFileFromPathAsync(FileInfo.FilePath);
-                            }
-                            var thumbnail = await ImageFile.GetThumbnailAsync(ThumbnailMode.PicturesView, 200);
-                            if (thumbnail == null) return null;
-                            bitmap.SetSource(thumbnail);
-                        }
-                        BitmapImage = bitmap;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[GetThumbnailAsync] ERROR loading thumbnail for {FileInfo.FilePath}");
-                    System.Diagnostics.Debug.WriteLine($"Exception: {ex.GetType().Name}: {ex.Message}");
-                    LogService.Error($"Failed to load thumbnail: {FileInfo.FilePath}", ex);
-                    return null;
-                }
-            }
-            return BitmapImage;
         }
 
         protected void OnPropertyChanged([CallerMemberName] string name = null) =>

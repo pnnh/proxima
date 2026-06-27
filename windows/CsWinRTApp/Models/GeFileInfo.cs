@@ -19,6 +19,7 @@ namespace CsWinRTApp.Models
         private bool _isDirectory;
         private bool _isWebpPending;
         private bool _isSvgPending;
+        private string _thumbnailPath;
 
         public string FilePath 
         { 
@@ -67,6 +68,18 @@ namespace CsWinRTApp.Models
                 if (_isSvgPending != value)
                 {
                     _isSvgPending = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+        public string ThumbnailPath
+        {
+            get => _thumbnailPath;
+            set
+            {
+                if (_thumbnailPath != value)
+                {
+                    _thumbnailPath = value;
                     OnPropertyChanged();
                 }
             }

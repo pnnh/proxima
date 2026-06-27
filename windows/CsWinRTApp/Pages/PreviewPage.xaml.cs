@@ -240,8 +240,8 @@ namespace CsWinRTApp.Pages
 
         private bool IsTextFile(string extension)
         {
-            string[] textExtensions = { ".txt", ".cs", ".xaml", ".xml", ".json", ".md", ".log", 
-                                       ".config", ".html", ".css", ".js", ".py", ".java", ".cpp", 
+            string[] textExtensions = { ".txt", ".cs", ".xaml", ".xml", ".json", ".md", ".log",
+                                       ".config", ".html", ".css", ".js", ".py", ".java", ".cpp",
                                        ".h", ".c", ".ts", ".jsx", ".tsx", ".yml", ".yaml" };
             return textExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
         }
@@ -252,43 +252,21 @@ namespace CsWinRTApp.Pages
             {
                 System.Diagnostics.Debug.WriteLine($"ShowImagePreviewAsync: Loading image from {_fileInfo.FilePath}");
 
-                BitmapImage bitmap;
-
-                // 检查是否为 WebP 文件
-                if (WebPImageService.IsWebPFile(_fileInfo.FilePath))
+                var bitmap = await ImageService.GetThumbnailAsync(_fileInfo);
+                if (bitmap != null)
                 {
-                    // 使用 WebPImageService 加载 WebP 图像（不限制尺寸，加载完整图像）
-                    bitmap = await WebPImageService.LoadWebPImageAsync(_fileInfo.FilePath);
-                    if (bitmap == null)
-                    {
-                        throw new Exception("无法加载 WebP 图像");
-                    }
+                    ImageViewer.Source = bitmap;
+                    ImageViewer.Visibility = Visibility.Visible;
+                    TextViewer.Visibility = Visibility.Collapsed;
+                    FileInfoViewer.Visibility = Visibility.Collapsed;
+                    WebViewer.Visibility = Visibility.Collapsed;
+
+                    System.Diagnostics.Debug.WriteLine($"ShowImagePreviewAsync: Image loaded successfully");
+
+                    _currentImageMode = ImageDisplayMode.FitToWindow;
+                    UpdateButtonStates();
+                    ApplyImageDisplayMode();
                 }
-                else
-                {
-                    // Task.Run 在线程池读取文件字节，await 后 SynchronizationContext 确保回到 UI 线程；
-                    // 再用纯 WinRT 的 RandomAccessStream.CopyAsync（而非托管 CopyToAsync）保证
-                    // 完成回调由 DispatcherQueue 调度回 UI 线程，确保 BitmapImage 在正确线程创建。
-                    byte[] fileBytes = await Task.Run(() => File.ReadAllBytes(_fileInfo.FilePath));
-                    using var ms = new MemoryStream(fileBytes);
-                    var memStream = new InMemoryRandomAccessStream();
-                    await RandomAccessStream.CopyAsync(ms.AsInputStream(), memStream);
-                    memStream.Seek(0);
-                    bitmap = new BitmapImage();
-                    await bitmap.SetSourceAsync(memStream);
-                }
-
-                ImageViewer.Source = bitmap;
-                ImageViewer.Visibility = Visibility.Visible;
-                TextViewer.Visibility = Visibility.Collapsed;
-                FileInfoViewer.Visibility = Visibility.Collapsed;
-                WebViewer.Visibility = Visibility.Collapsed;
-
-                System.Diagnostics.Debug.WriteLine($"ShowImagePreviewAsync: Image loaded successfully");
-
-                _currentImageMode = ImageDisplayMode.FitToWindow;
-                UpdateButtonStates();
-                ApplyImageDisplayMode();
             }
             catch (Exception ex)
             {
