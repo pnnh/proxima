@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
 using Windows.Storage;
+using Windows.Storage.Streams;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -265,11 +266,16 @@ namespace CsWinRTApp.Pages
                 }
                 else
                 {
-                    // 对于其他格式，使用标准方法
-                    var file = await StorageFile.GetFileFromPathAsync(_fileInfo.FilePath);
-                    var stream = await file.OpenAsync(Windows.Storage.FileAccessMode.Read);
+                    // Task.Run 在线程池读取文件字节，await 后 SynchronizationContext 确保回到 UI 线程；
+                    // 再用纯 WinRT 的 RandomAccessStream.CopyAsync（而非托管 CopyToAsync）保证
+                    // 完成回调由 DispatcherQueue 调度回 UI 线程，确保 BitmapImage 在正确线程创建。
+                    byte[] fileBytes = await Task.Run(() => File.ReadAllBytes(_fileInfo.FilePath));
+                    using var ms = new MemoryStream(fileBytes);
+                    var memStream = new InMemoryRandomAccessStream();
+                    await RandomAccessStream.CopyAsync(ms.AsInputStream(), memStream);
+                    memStream.Seek(0);
                     bitmap = new BitmapImage();
-                    await bitmap.SetSourceAsync(stream);
+                    await bitmap.SetSourceAsync(memStream);
                 }
 
                 ImageViewer.Source = bitmap;

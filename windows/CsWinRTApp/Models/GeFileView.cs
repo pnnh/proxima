@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
+using Windows.Storage.Streams;
 using CsWinRTApp.Services;
 
 
@@ -17,6 +18,9 @@ namespace CsWinRTApp.Models
 {
     public class GeFileView : INotifyPropertyChanged
     {
+        private static readonly string _convertedPngDir =
+            Path.Combine(Path.GetTempPath(), "CsWinRTApp", "ConvertedToPng");
+
         public StorageFile? ImageFile { get; set; }
         public BitmapImage? BitmapImage { get; set; }
 
@@ -89,12 +93,12 @@ namespace CsWinRTApp.Models
             };
         }
 
-        public void UpdateFilePath(string newPath)
-        {
-            FileInfo.FilePath = newPath;
-            OnPropertyChanged(nameof(FileInfo));
-            BitmapImage = null;
-        }
+        //public void UpdateFilePath(string newPath)
+        //{
+        //    FileInfo.FilePath = newPath;
+        //    OnPropertyChanged(nameof(FileInfo));
+        //    BitmapImage = null;
+        //}
 
         public async Task<BitmapImage> GetThumbnailAsync()
         {
@@ -117,14 +121,26 @@ namespace CsWinRTApp.Models
                     }
                     else
                     {
-                        // 其他格式
-                        if (ImageFile == null)
-                        {
-                            ImageFile = await StorageFile.GetFileFromPathAsync(FileInfo.FilePath);
-                        }
-                        var thumbnail = await ImageFile.GetThumbnailAsync(ThumbnailMode.PicturesView, 200);
                         var bitmap = new BitmapImage();
-                        bitmap.SetSource(thumbnail);
+                        if (FileInfo.FilePath.StartsWith(_convertedPngDir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            // WebP转换后的临时PNG，直接用 System.IO 流加载，避免 Shell 缩略图和 WinRT broker 访问限制
+                            using var fs = File.OpenRead(FileInfo.FilePath);
+                            var memStream = new InMemoryRandomAccessStream();
+                            await fs.CopyToAsync(memStream.AsStreamForWrite());
+                            memStream.Seek(0);
+                            await bitmap.SetSourceAsync(memStream);
+                        }
+                        else
+                        {
+                            if (ImageFile == null)
+                            {
+                                ImageFile = await StorageFile.GetFileFromPathAsync(FileInfo.FilePath);
+                            }
+                            var thumbnail = await ImageFile.GetThumbnailAsync(ThumbnailMode.PicturesView, 200);
+                            if (thumbnail == null) return null;
+                            bitmap.SetSource(thumbnail);
+                        }
                         BitmapImage = bitmap;
                     }
                 }

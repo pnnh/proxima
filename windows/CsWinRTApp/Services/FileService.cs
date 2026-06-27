@@ -225,9 +225,9 @@ namespace CsWinRTApp.Services
                     {
                         try
                         {
-                            // 只处理WebP文件
                             using var skBitmap = await Task.Run(() => SKBitmap.Decode(sourceFile));
-                            if (skBitmap != null)
+                            bool converted = skBitmap != null;
+                            if (converted)
                             {
                                 using var ms = new MemoryStream();
                                 await Task.Run(() => skBitmap.Encode(ms, SKEncodedImageFormat.Png, 100));
@@ -236,12 +236,18 @@ namespace CsWinRTApp.Services
 
                             completed++;
 
-                            // 显式调度到UI线程，确保每张图片转换完成后立即更新
                             bool dispatched = dispatcherQueue.TryEnqueue(() =>
                             {
-                                info.FilePath = png;
+                                if (converted)
+                                {
+                                    info.FilePath = png;
+                                    System.Diagnostics.Debug.WriteLine($"[FileService] WebP converted ({completed}/{total}): {Path.GetFileName(sourceFile)} => {Path.GetFileName(png)}");
+                                }
+                                else
+                                {
+                                    System.Diagnostics.Debug.WriteLine($"[FileService] WebP decode failed ({completed}/{total}): {Path.GetFileName(sourceFile)}");
+                                }
                                 info.IsWebpPending = false;
-                                System.Diagnostics.Debug.WriteLine($"[FileService] WebP converted ({completed}/{total}): {Path.GetFileName(sourceFile)} => {Path.GetFileName(png)}");
                             });
 
                             if (!dispatched)
