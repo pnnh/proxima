@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- MainPage XAML -->
+  <data name="MainPage_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="MainPage_BackButtonText.Text" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="MainPage_UpButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#35242;&#12487;&#12451;&#12524;&#12463;&#12488;&#12522;</value></data>
+  <data name="MainPage_UpButtonText.Text" xml:space="preserve"><value>&#19978;&#12408;</value></data>
+  <data name="MainPage_SelectDirText.Text" xml:space="preserve"><value>&#12501;&#12457;&#12523;&#12480;&#12540;&#12434;&#36984;&#25246;</value></data>
+  <data name="MainPage_GridViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#12464;&#12522;&#12483;&#12489;&#34920;&#31034;</value></data>
+  <data name="MainPage_ListViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#12522;&#12473;&#12488;&#34920;&#31034;</value></data>
+  <data name="MainPage_ShowHiddenFiles.ToolTipService.ToolTip" xml:space="preserve"><value>&#38560;&#12375;&#12501;&#12449;&#12452;&#12523;&#12434;&#34920;&#31034;</value></data>
+  <data name="MainPage_ShowExcludedFiles.ToolTipService.ToolTip" xml:space="preserve"><value>&#38500;&#22806;&#12501;&#12449;&#12452;&#12523;&#12434;&#34920;&#31034;</value></data>
+  <data name="MainPage_FileBrowserTitle.Text" xml:space="preserve"><value>&#12501;&#12449;&#12452;&#12523;&#12502;&#12521;&#12454;&#12470;&#12540;</value></data>
+  <data name="MainPage_SettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#35373;&#23450;</value></data>
+  <data name="MainPage_FolderHistory.Text" xml:space="preserve"><value>&#12501;&#12457;&#12523;&#12480;&#12540;&#23653;&#27508;</value></data>
+  <data name="MainPage_ColumnName.Text" xml:space="preserve"><value>&#21517;&#21069;</value></data>
+  <data name="MainPage_ColumnModified.Text" xml:space="preserve"><value>&#26356;&#26032;&#26085;&#26178;</value></data>
+  <data name="MainPage_ColumnType.Text" xml:space="preserve"><value>&#31278;&#39006;</value></data>
+  <data name="MainPage_DeleteMenuItem.Text" xml:space="preserve"><value>&#21066;&#38500;</value></data>
+  <data name="MainPage_StatusBar.Text" xml:space="preserve"><value>&#28310;&#20633;&#23436;&#20102;</value></data>
+
+  <!-- SettingsPage XAML -->
+  <data name="Settings_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="Settings_BackButtonText.Text" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>&#35373;&#23450;</value></data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve"><value>&#35328;&#35486;</value></data>
+  <data name="Settings_DevToolsHeader.Text" xml:space="preserve"><value>&#38283;&#30330;&#32773;&#12484;&#12540;&#12523;</value></data>
+  <data name="Settings_TestModelText.Text" xml:space="preserve"><value>&#12514;&#12487;&#12523;&#12486;&#12473;&#12488;</value></data>
+
+  <!-- PreviewPage XAML -->
+  <data name="Preview_BackButtonText.Text" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="Preview_FitWindow.ToolTipService.ToolTip" xml:space="preserve"><value>&#12454;&#12451;&#12531;&#12489;&#12454;&#12395;&#21512;&#12431;&#12379;&#12427;</value></data>
+  <data name="Preview_ActualSize.ToolTipService.ToolTip" xml:space="preserve"><value>&#23455;&#38555;&#12398;&#12469;&#12452;&#12474;</value></data>
+
+  <!-- ModelTestPage XAML -->
+  <data name="ModelTest_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="ModelTest_BackButtonText.Text" xml:space="preserve"><value>&#25147;&#12427;</value></data>
+  <data name="ModelTest_Title.Text" xml:space="preserve"><value>&#12514;&#12487;&#12523;&#12486;&#12473;&#12488;</value></data>
+  <data name="ModelTest_StatusLabel.Text" xml:space="preserve"><value>&#26410;&#25509;&#32154;</value></data>
+  <data name="ModelTest_ConnectButton.Text" xml:space="preserve"><value>&#25509;&#32154;</value></data>
+  <data name="ModelTest_ModelLabel.Text" xml:space="preserve"><value>&#12514;&#12487;&#12523;</value></data>
+  <data name="ModelTest_ModelPlaceholder.PlaceholderText" xml:space="preserve"><value>&#12514;&#12487;&#12523;&#12434;&#36984;&#25246;&#8230;</value></data>
+  <data name="ModelTest_RefreshButton.ToolTipService.ToolTip" xml:space="preserve"><value>&#12514;&#12487;&#12523;&#19968;&#35239;&#12434;&#26356;&#26032;</value></data>
+  <data name="ModelTest_AutoLoadHint.Text" xml:space="preserve"><value>&#25509;&#32154;&#24460;&#12395;&#12514;&#12487;&#12523;&#19968;&#35239;&#12434;&#33258;&#21205;&#35501;&#12415;&#36796;&#12415;&#12414;&#12377;</value></data>
+  <data name="ModelTest_PromptLabel.Text" xml:space="preserve"><value>&#12503;&#12525;&#12531;&#12503;&#12488;</value></data>
+  <data name="ModelTest_PromptPlaceholder.PlaceholderText" xml:space="preserve"><value>&#12503;&#12525;&#12531;&#12503;&#12488;&#12434;&#20837;&#21147;&#8230;</value></data>
+  <data name="ModelTest_DefaultPrompt.Text" xml:space="preserve"><value>&#12371;&#12435;&#12395;&#12385;&#12399;&#12289;&#31777;&#21336;&#12395;&#33258;&#24049;&#32057;&#20171;&#12375;&#12390;&#12367;&#12384;&#12373;&#12356;&#12290;</value></data>
+  <data name="ModelTest_SendButton.Text" xml:space="preserve"><value>&#36865;&#20449;</value></data>
+  <data name="ModelTest_StopButton.Content" xml:space="preserve"><value>&#20572;&#27490;</value></data>
+  <data name="ModelTest_ResultLabel.Text" xml:space="preserve"><value>&#29983;&#25104;&#32080;&#26524;</value></data>
+  <data name="ModelTest_ResultPlaceholder.Text" xml:space="preserve"><value>&#20986;&#21147;&#32080;&#26524;&#12364;&#12371;&#12371;&#12395;&#34920;&#31034;&#12373;&#12428;&#12414;&#12377;&#12290;</value></data>
+
+  <!-- Code-behind: MainPage -->
+  <data name="Status_Ready" xml:space="preserve"><value>&#28310;&#20633;&#23436;&#20102;</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>&#36984;&#25246;&#20013;: {0}</value></data>
+  <data name="Status_CurrentLocation" xml:space="preserve"><value>&#29694;&#22312;&#12398;&#22580;&#25152;: {0}</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>&#21066;&#38500;&#28168;&#12415;: {0}</value></data>
+  <data name="FileType_Folder" xml:space="preserve"><value>&#12501;&#12457;&#12523;&#12480;&#12540;</value></data>
+  <data name="FileType_File" xml:space="preserve"><value>&#12501;&#12449;&#12452;&#12523;</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>&#12456;&#12521;&#12540;</value></data>
+  <data name="OK_Button" xml:space="preserve"><value>OK</value></data>
+  <data name="Delete_Confirm_Title" xml:space="preserve"><value>&#21066;&#38500;&#12398;&#30906;&#35469;</value></data>
+  <data name="Delete_Confirm_Message" xml:space="preserve"><value>'{0}' &#12434;&#12372;&#12415;&#31665;&#12395;&#31227;&#21205;&#12375;&#12414;&#12377;&#12363;&#65311;</value></data>
+  <data name="Delete_Button" xml:space="preserve"><value>&#21066;&#38500;</value></data>
+  <data name="Cancel_Button" xml:space="preserve"><value>&#12461;&#12515;&#12531;&#12475;&#12523;</value></data>
+  <data name="Delete_Failed_Title" xml:space="preserve"><value>&#21066;&#38500;&#12395;&#22833;&#25943;</value></data>
+  <data name="Delete_Failed_Message" xml:space="preserve"><value>'{0}' &#12434;&#21066;&#38500;&#12391;&#12365;&#12414;&#12379;&#12435;: {1}</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>&#12501;&#12449;&#12452;&#12523;&#12364;&#35211;&#12388;&#12363;&#12426;&#12414;&#12379;&#12435;: {0}</value></data>
+  <data name="Error_InitDirNotSpecified" xml:space="preserve"><value>&#21021;&#26399;&#12487;&#12451;&#12524;&#12463;&#12488;&#12522;&#12364;&#25351;&#23450;&#12373;&#12428;&#12390;&#12356;&#12414;&#12379;&#12435;</value></data>
+
+  <!-- Code-behind: ModelTestPage -->
+  <data name="ModelTest_NotConnected" xml:space="preserve"><value>&#26410;&#25509;&#32154;</value></data>
+  <data name="ModelTest_Connect" xml:space="preserve"><value>&#25509;&#32154;</value></data>
+  <data name="ModelTest_Connecting" xml:space="preserve"><value>&#25509;&#32154;&#20013;&#8230;</value></data>
+  <data name="ModelTest_Connected" xml:space="preserve"><value>&#25509;&#32154;&#28168;&#12415;</value></data>
+  <data name="ModelTest_Disconnect" xml:space="preserve"><value>&#20999;&#26029;</value></data>
+  <data name="ModelTest_Retry" xml:space="preserve"><value>&#20877;&#35430;</value></data>
+  <data name="ModelTest_NoModelsFound" xml:space="preserve"><value>&#12469;&#12540;&#12496;&#12540;&#12395;&#12514;&#12487;&#12523;&#12364;&#35211;&#12388;&#12363;&#12426;&#12414;&#12379;&#12435;</value></data>
+  <data name="ModelTest_Default" xml:space="preserve"><value>&#12487;&#12501;&#12457;&#12523;&#12488;</value></data>
+  <data name="ModelTest_AutoLoadHintText" xml:space="preserve"><value>&#25509;&#32154;&#24460;&#12395;&#12514;&#12487;&#12523;&#19968;&#35239;&#12434;&#33258;&#21205;&#35501;&#12415;&#36796;&#12415;&#12414;&#12377;</value></data>
+  <data name="ModelTest_InferenceFailed" xml:space="preserve"><value>&#25512;&#35542;&#12395;&#22833;&#25943;</value></data>
+  <data name="ModelTest_Generating" xml:space="preserve"><value>&#29983;&#25104;&#20013;&#8230;</value></data>
+  <data name="ModelTest_Send" xml:space="preserve"><value>&#36865;&#20449;</value></data>
+
+  <!-- Code-behind: App -->
+  <data name="Error_AppCrash" xml:space="preserve"><value>&#12450;&#12503;&#12522;&#12465;&#12540;&#12471;&#12519;&#12531;&#12456;&#12521;&#12540;</value></data>
+
+  <!-- Language settings -->
+  <data name="Language_RestartTitle" xml:space="preserve"><value>&#20877;&#36215;&#21205;&#12364;&#24517;&#35201;&#12391;&#12377;</value></data>
+  <data name="Language_RestartRequired" xml:space="preserve"><value>&#35328;&#35486;&#12364;&#22793;&#26356;&#12373;&#12428;&#12414;&#12375;&#12383;&#12290;&#22793;&#26356;&#12434;&#21453;&#26144;&#12377;&#12427;&#12395;&#12399;&#12450;&#12503;&#12522;&#12465;&#12540;&#12471;&#12519;&#12531;&#12434;&#20877;&#36215;&#21205;&#12375;&#12390;&#12367;&#12384;&#12373;&#12356;&#12290;</value></data>
+  <data name="Language_RestartNow" xml:space="preserve"><value>&#20170;&#12377;&#12368;&#20877;&#36215;&#21205;</value></data>
+  <data name="Language_RestartLater" xml:space="preserve"><value>&#24460;&#12391;</value></data>
+</root>

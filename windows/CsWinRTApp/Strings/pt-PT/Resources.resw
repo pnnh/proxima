@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- MainPage XAML -->
+  <data name="MainPage_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Voltar</value></data>
+  <data name="MainPage_BackButtonText.Text" xml:space="preserve"><value>Voltar</value></data>
+  <data name="MainPage_UpButton.ToolTipService.ToolTip" xml:space="preserve"><value>Diret&#243;rio superior</value></data>
+  <data name="MainPage_UpButtonText.Text" xml:space="preserve"><value>Subir</value></data>
+  <data name="MainPage_SelectDirText.Text" xml:space="preserve"><value>Selecionar pasta</value></data>
+  <data name="MainPage_GridViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>Vista em grelha</value></data>
+  <data name="MainPage_ListViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>Vista em lista</value></data>
+  <data name="MainPage_ShowHiddenFiles.ToolTipService.ToolTip" xml:space="preserve"><value>Mostrar ficheiros ocultos</value></data>
+  <data name="MainPage_ShowExcludedFiles.ToolTipService.ToolTip" xml:space="preserve"><value>Mostrar ficheiros exclu&#237;dos</value></data>
+  <data name="MainPage_FileBrowserTitle.Text" xml:space="preserve"><value>Explorador de ficheiros</value></data>
+  <data name="MainPage_SettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Defini&#231;&#245;es</value></data>
+  <data name="MainPage_FolderHistory.Text" xml:space="preserve"><value>Hist&#243;rico de pastas</value></data>
+  <data name="MainPage_ColumnName.Text" xml:space="preserve"><value>Nome</value></data>
+  <data name="MainPage_ColumnModified.Text" xml:space="preserve"><value>Modificado</value></data>
+  <data name="MainPage_ColumnType.Text" xml:space="preserve"><value>Tipo</value></data>
+  <data name="MainPage_DeleteMenuItem.Text" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="MainPage_StatusBar.Text" xml:space="preserve"><value>Pronto</value></data>
+
+  <!-- SettingsPage XAML -->
+  <data name="Settings_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Settings_BackButtonText.Text" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>Defini&#231;&#245;es</value></data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Settings_DevToolsHeader.Text" xml:space="preserve"><value>Ferramentas de desenvolvimento</value></data>
+  <data name="Settings_TestModelText.Text" xml:space="preserve"><value>Testar modelo</value></data>
+
+  <!-- PreviewPage XAML -->
+  <data name="Preview_BackButtonText.Text" xml:space="preserve"><value>Voltar</value></data>
+  <data name="Preview_FitWindow.ToolTipService.ToolTip" xml:space="preserve"><value>Ajustar &#224; janela</value></data>
+  <data name="Preview_ActualSize.ToolTipService.ToolTip" xml:space="preserve"><value>Tamanho real</value></data>
+
+  <!-- ModelTestPage XAML -->
+  <data name="ModelTest_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Voltar</value></data>
+  <data name="ModelTest_BackButtonText.Text" xml:space="preserve"><value>Voltar</value></data>
+  <data name="ModelTest_Title.Text" xml:space="preserve"><value>Teste de modelo</value></data>
+  <data name="ModelTest_StatusLabel.Text" xml:space="preserve"><value>N&#227;o ligado</value></data>
+  <data name="ModelTest_ConnectButton.Text" xml:space="preserve"><value>Ligar</value></data>
+  <data name="ModelTest_ModelLabel.Text" xml:space="preserve"><value>Modelo</value></data>
+  <data name="ModelTest_ModelPlaceholder.PlaceholderText" xml:space="preserve"><value>Selecionar modelo&#8230;</value></data>
+  <data name="ModelTest_RefreshButton.ToolTipService.ToolTip" xml:space="preserve"><value>Atualizar lista de modelos</value></data>
+  <data name="ModelTest_AutoLoadHint.Text" xml:space="preserve"><value>A lista de modelos ser&#225; carregada automaticamente ap&#243;s a liga&#231;&#227;o</value></data>
+  <data name="ModelTest_PromptLabel.Text" xml:space="preserve"><value>Prompt</value></data>
+  <data name="ModelTest_PromptPlaceholder.PlaceholderText" xml:space="preserve"><value>Introduzir prompt&#8230;</value></data>
+  <data name="ModelTest_DefaultPrompt.Text" xml:space="preserve"><value>Ol&#225;, apresente-se brevemente.</value></data>
+  <data name="ModelTest_SendButton.Text" xml:space="preserve"><value>Enviar</value></data>
+  <data name="ModelTest_StopButton.Content" xml:space="preserve"><value>Parar</value></data>
+  <data name="ModelTest_ResultLabel.Text" xml:space="preserve"><value>Resultado gerado</value></data>
+  <data name="ModelTest_ResultPlaceholder.Text" xml:space="preserve"><value>O resultado ser&#225; apresentado aqui.</value></data>
+
+  <!-- Code-behind: MainPage -->
+  <data name="Status_Ready" xml:space="preserve"><value>Pronto</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>Selecionado: {0}</value></data>
+  <data name="Status_CurrentLocation" xml:space="preserve"><value>Localiza&#231;&#227;o atual: {0}</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>Eliminado: {0}</value></data>
+  <data name="FileType_Folder" xml:space="preserve"><value>Pasta</value></data>
+  <data name="FileType_File" xml:space="preserve"><value>Ficheiro</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Erro</value></data>
+  <data name="OK_Button" xml:space="preserve"><value>OK</value></data>
+  <data name="Delete_Confirm_Title" xml:space="preserve"><value>Confirmar elimina&#231;&#227;o</value></data>
+  <data name="Delete_Confirm_Message" xml:space="preserve"><value>Mover '{0}' para a reciclagem?</value></data>
+  <data name="Delete_Button" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Cancel_Button" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Delete_Failed_Title" xml:space="preserve"><value>Falha ao eliminar</value></data>
+  <data name="Delete_Failed_Message" xml:space="preserve"><value>N&#227;o &#233; poss&#237;vel eliminar '{0}': {1}</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>Ficheiro n&#227;o encontrado: {0}</value></data>
+  <data name="Error_InitDirNotSpecified" xml:space="preserve"><value>Diret&#243;rio inicial n&#227;o especificado</value></data>
+
+  <!-- Code-behind: ModelTestPage -->
+  <data name="ModelTest_NotConnected" xml:space="preserve"><value>N&#227;o ligado</value></data>
+  <data name="ModelTest_Connect" xml:space="preserve"><value>Ligar</value></data>
+  <data name="ModelTest_Connecting" xml:space="preserve"><value>A ligar&#8230;</value></data>
+  <data name="ModelTest_Connected" xml:space="preserve"><value>Ligado</value></data>
+  <data name="ModelTest_Disconnect" xml:space="preserve"><value>Desligar</value></data>
+  <data name="ModelTest_Retry" xml:space="preserve"><value>Tentar novamente</value></data>
+  <data name="ModelTest_NoModelsFound" xml:space="preserve"><value>O servidor n&#227;o encontrou modelos</value></data>
+  <data name="ModelTest_Default" xml:space="preserve"><value>Predefini&#231;&#227;o</value></data>
+  <data name="ModelTest_AutoLoadHintText" xml:space="preserve"><value>A lista de modelos ser&#225; carregada automaticamente ap&#243;s a liga&#231;&#227;o</value></data>
+  <data name="ModelTest_InferenceFailed" xml:space="preserve"><value>Falha na infer&#234;ncia</value></data>
+  <data name="ModelTest_Generating" xml:space="preserve"><value>A gerar&#8230;</value></data>
+  <data name="ModelTest_Send" xml:space="preserve"><value>Enviar</value></data>
+
+  <!-- Code-behind: App -->
+  <data name="Error_AppCrash" xml:space="preserve"><value>Erro da aplica&#231;&#227;o</value></data>
+
+  <!-- Language settings -->
+  <data name="Language_RestartTitle" xml:space="preserve"><value>Reinicio necess&#225;rio</value></data>
+  <data name="Language_RestartRequired" xml:space="preserve"><value>O idioma foi alterado. Reinicie a aplica&#231;&#227;o para que a altera&#231;&#227;o tenha efeito.</value></data>
+  <data name="Language_RestartNow" xml:space="preserve"><value>Reiniciar agora</value></data>
+  <data name="Language_RestartLater" xml:space="preserve"><value>Mais tarde</value></data>
+</root>

@@ -1,4 +1,5 @@
-﻿using CsWinRTApp.Models;
+﻿using CsWinRTApp.Helpers;
+using CsWinRTApp.Models;
 using CsWinRTApp.Pages;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
@@ -299,7 +300,7 @@ namespace CsWinRTApp
         {
             if (FileGridView.SelectedItem is GeFileView selectedFile)
             {
-                StatusBarText.Text = $"选中: {selectedFile.FileInfo.FilePath}";
+                StatusBarText.Text = LocalizationHelper.GetFormattedString("Status_Selected", selectedFile.FileInfo.FilePath);
             }
             else
             {
@@ -311,7 +312,7 @@ namespace CsWinRTApp
         {
             if (FileListView.SelectedItem is GeFileView selectedFile)
             {
-                StatusBarText.Text = $"选中: {selectedFile.FileInfo.FilePath}";
+                StatusBarText.Text = LocalizationHelper.GetFormattedString("Status_Selected", selectedFile.FileInfo.FilePath);
             }
             else
             {
@@ -323,11 +324,11 @@ namespace CsWinRTApp
         {
             if (!string.IsNullOrEmpty(_currentDirectory))
             {
-                StatusBarText.Text = $"当前位置: {_currentDirectory}";
+                StatusBarText.Text = LocalizationHelper.GetFormattedString("Status_CurrentLocation", _currentDirectory);
             }
             else
             {
-                StatusBarText.Text = "就绪";
+                StatusBarText.Text = LocalizationHelper.GetString("Status_Ready");
             }
 
             UpdateBackButtonState();
@@ -735,7 +736,7 @@ namespace CsWinRTApp
                 }
                 if (fileTypeText != null)
                 {
-                    fileTypeText.Text = "文件夹";
+                    fileTypeText.Text = LocalizationHelper.GetString("FileType_Folder");
                 }
             }
             else
@@ -801,7 +802,7 @@ namespace CsWinRTApp
                     if (fileTypeText != null)
                     {
                         var ext = Path.GetExtension(item.FileInfo.FilePath);
-                        fileTypeText.Text = string.IsNullOrEmpty(ext) ? "文件" : ext.ToUpper();
+                        fileTypeText.Text = string.IsNullOrEmpty(ext) ? LocalizationHelper.GetString("FileType_File") : ext.ToUpper();
                     }
                 }
             }
@@ -1205,9 +1206,9 @@ namespace CsWinRTApp
                 var notFoundDialog = new ContentDialog
                 {
                     XamlRoot = this.XamlRoot,
-                    Title = "错误",
-                    Content = $"文件不存在: {fileName}",
-                    CloseButtonText = "确定"
+                    Title = LocalizationHelper.GetString("Error_Title"),
+                    Content = LocalizationHelper.GetFormattedString("Error_FileNotFound", fileName),
+                    CloseButtonText = LocalizationHelper.GetString("OK_Button")
                 };
                 await notFoundDialog.ShowAsync();
                 FilesCollection.Remove(item);
@@ -1218,10 +1219,10 @@ namespace CsWinRTApp
             var confirmDialog = new ContentDialog
             {
                 XamlRoot = this.XamlRoot,
-                Title = "确认删除",
-                Content = $"确定要将 '{fileName}' 移至回收站吗？",
-                PrimaryButtonText = "删除",
-                CloseButtonText = "取消"
+                Title = LocalizationHelper.GetString("Delete_Confirm_Title"),
+                Content = LocalizationHelper.GetFormattedString("Delete_Confirm_Message", fileName),
+                PrimaryButtonText = LocalizationHelper.GetString("Delete_Button"),
+                CloseButtonText = LocalizationHelper.GetString("Cancel_Button")
             };
 
             var result = await confirmDialog.ShowAsync();
@@ -1232,16 +1233,16 @@ namespace CsWinRTApp
             {
                 _fileService.MoveToRecycleBin(item.FileInfo.FilePath, item.FileInfo.IsDirectory);
                 FilesCollection.Remove(item);
-                StatusBarText.Text = $"已删除: {fileName}";
+                StatusBarText.Text = LocalizationHelper.GetFormattedString("Status_Deleted", fileName);
             }
             catch (Exception ex)
             {
                 var errorDialog = new ContentDialog
                 {
                     XamlRoot = this.XamlRoot,
-                    Title = "删除失败",
-                    Content = $"无法删除 '{fileName}': {ex.Message}",
-                    CloseButtonText = "确定"
+                    Title = LocalizationHelper.GetString("Delete_Failed_Title"),
+                    Content = LocalizationHelper.GetFormattedString("Delete_Failed_Message", fileName, ex.Message),
+                    CloseButtonText = LocalizationHelper.GetString("OK_Button")
                 };
                 await errorDialog.ShowAsync();
             }

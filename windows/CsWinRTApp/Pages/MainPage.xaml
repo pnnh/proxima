@@ -13,7 +13,7 @@
 
     <Page.Resources>
         <MenuFlyout x:Name="FileContextMenu">
-            <MenuFlyoutItem Text="删除" Click="DeleteMenuItem_Click">
+            <MenuFlyoutItem x:Uid="MainPage_DeleteMenuItem" Click="DeleteMenuItem_Click">
                 <MenuFlyoutItem.Icon>
                     <FontIcon Glyph="&#xE74D;"/>
                 </MenuFlyoutItem.Icon>
@@ -45,67 +45,67 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
-                <Button x:Name="BackButton" 
+                <Button x:Name="BackButton"
+                        x:Uid="MainPage_BackButton"
                         Click="BackButton_Click"
-                        IsEnabled="False"
-                        ToolTipService.ToolTip="返回上一级">
+                        IsEnabled="False">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <FontIcon Glyph="&#xE72B;" FontSize="16"/>
-                        <TextBlock Text="返回" VerticalAlignment="Center"/>
+                        <TextBlock x:Uid="MainPage_BackButtonText" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="UpButton" 
+                <Button x:Name="UpButton"
+                        x:Uid="MainPage_UpButton"
                         Click="UpButton_Click"
-                        IsEnabled="False"
-                        ToolTipService.ToolTip="上级目录">
+                        IsEnabled="False">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <FontIcon Glyph="&#xE74A;" FontSize="16"/>
-                        <TextBlock Text="上级" VerticalAlignment="Center"/>
+                        <TextBlock x:Uid="MainPage_UpButtonText" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button x:Name="myButton" Click="myButton_Click">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <FontIcon Glyph="&#xE8B7;" FontSize="16"/>
-                        <TextBlock Text="选择目录" VerticalAlignment="Center"/>
+                        <TextBlock x:Uid="MainPage_SelectDirText" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <AppBarSeparator/>
-                <Button x:Name="GridViewButton" 
-                        Click="GridViewButton_Click"
-                        ToolTipService.ToolTip="网格视图">
+                <Button x:Name="GridViewButton"
+                        x:Uid="MainPage_GridViewButton"
+                        Click="GridViewButton_Click">
                     <FontIcon Glyph="&#xE80A;" FontSize="16"/>
                 </Button>
-                <Button x:Name="ListViewButton" 
-                        Click="ListViewButton_Click"
-                        ToolTipService.ToolTip="列表视图">
+                <Button x:Name="ListViewButton"
+                        x:Uid="MainPage_ListViewButton"
+                        Click="ListViewButton_Click">
                     <FontIcon Glyph="&#xE8FD;" FontSize="16"/>
                 </Button>
                 <AppBarSeparator/>
-                <ToggleButton x:Name="ShowHiddenFilesButton" 
+                <ToggleButton x:Name="ShowHiddenFilesButton"
+                              x:Uid="MainPage_ShowHiddenFiles"
                               Click="ShowHiddenFilesButton_Click"
-                              IsChecked="False"
-                              ToolTipService.ToolTip="显示隐藏文件">
+                              IsChecked="False">
                     <FontIcon Glyph="&#xE7B3;" FontSize="16"/>
                 </ToggleButton>
-                <ToggleButton x:Name="ShowExcludedFilesButton" 
+                <ToggleButton x:Name="ShowExcludedFilesButton"
+                              x:Uid="MainPage_ShowExcludedFiles"
                               Click="ShowExcludedFilesButton_Click"
-                              IsChecked="True"
-                              ToolTipService.ToolTip="显示排除文件">
+                              IsChecked="True">
                     <FontIcon Glyph="&#xE74C;" FontSize="16"/>
                 </ToggleButton>
             </StackPanel>
 
             <Grid Grid.Column="1">
-                <TextBlock Text="文件浏览器" 
+                <TextBlock x:Uid="MainPage_FileBrowserTitle"
                            VerticalAlignment="Center"
                            Margin="16,0,0,0"
                            FontSize="16"
                            FontWeight="SemiBold"/>
                 <Button x:Name="SettingsButton"
+                        x:Uid="MainPage_SettingsButton"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
-                        Click="SettingsButton_Click"
-                        ToolTipService.ToolTip="设置">
+                        Click="SettingsButton_Click">
                     <FontIcon Glyph="&#xE713;" FontSize="16"/>
                 </Button>
             </Grid>
@@ -127,8 +127,8 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0" 
-                           Text="文件夹历史" 
+                <TextBlock Grid.Row="0"
+                           x:Uid="MainPage_FolderHistory"
                            Margin="12,8"
                            FontSize="14"
                            FontWeight="SemiBold"/>
@@ -201,7 +201,7 @@
                         <ColumnDefinition x:Name="HeaderTypeColumn" Width="100"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="名称"
+                    <TextBlock Grid.Column="0" x:Uid="MainPage_ColumnName"
                                VerticalAlignment="Center"
                                Margin="64,0,0,0"
                                FontSize="12"
@@ -223,7 +223,7 @@
                                    HorizontalAlignment="Center"/>
                     </Border>
 
-                    <TextBlock Grid.Column="2" Text="修改时间"
+                    <TextBlock Grid.Column="2" x:Uid="MainPage_ColumnModified"
                                VerticalAlignment="Center"
                                Margin="4,0,0,0"
                                FontSize="12"
@@ -245,7 +245,7 @@
                                    HorizontalAlignment="Center"/>
                     </Border>
 
-                    <TextBlock Grid.Column="4" Text="类型"
+                    <TextBlock Grid.Column="4" x:Uid="MainPage_ColumnType"
                                VerticalAlignment="Center"
                                Margin="4,0,0,0"
                                FontSize="12"
@@ -368,8 +368,8 @@
         <Grid Grid.Row="2" Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
               Padding="8,4" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" 
               BorderThickness="0,1,0,0">
-            <TextBlock x:Name="StatusBarText" 
-                       Text="就绪" 
+            <TextBlock x:Name="StatusBarText"
+                       x:Uid="MainPage_StatusBar"
                        VerticalAlignment="Center"
                        FontSize="12"/>
         </Grid>

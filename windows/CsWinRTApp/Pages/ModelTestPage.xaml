@@ -14,7 +14,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ── 顶部工具栏 ── -->
         <Grid Grid.Row="0"
               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
               Padding="8,4"
@@ -26,53 +25,45 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 返回 -->
             <Button Grid.Column="0"
-                    Click="BackButton_Click"
-                    ToolTipService.ToolTip="返回">
+                    x:Uid="ModelTest_BackButton"
+                    Click="BackButton_Click">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <FontIcon Glyph="&#xE72B;" FontSize="16"/>
-                    <TextBlock Text="返回" VerticalAlignment="Center"/>
+                    <TextBlock x:Uid="ModelTest_BackButtonText" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
 
             <TextBlock Grid.Column="1"
-                       Text="模型测试"
+                       x:Uid="ModelTest_Title"
                        VerticalAlignment="Center"
                        Margin="16,0,0,0"
                        FontSize="16"
                        FontWeight="SemiBold"/>
 
-            <!-- 连接状态 + 连接/断开按钮 -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-
-                <!-- 连接中 spinner -->
                 <ProgressRing x:Name="ConnectingRing"
                               IsActive="False"
                               Visibility="Collapsed"
                               Width="20" Height="20"/>
 
-                <!-- 状态文本 -->
                 <TextBlock x:Name="ConnectionStatusText"
-                           Text="未连接"
+                           x:Uid="ModelTest_StatusLabel"
                            VerticalAlignment="Center"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
 
-                <!-- 连接 / 断开 按钮 -->
                 <Button x:Name="ConnectButton"
                         Click="ConnectButton_Click"
                         Style="{StaticResource AccentButtonStyle}">
-                    <TextBlock x:Name="ConnectButtonText" Text="连接"/>
+                    <TextBlock x:Name="ConnectButtonText" x:Uid="ModelTest_ConnectButton"/>
                 </Button>
             </StackPanel>
         </Grid>
 
-        <!-- ── 主体内容 ── -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Padding="24,16" MaxWidth="800" HorizontalAlignment="Left">
 
-                <!-- 模型选择 -->
-                <TextBlock Text="模型" FontWeight="SemiBold"/>
+                <TextBlock x:Uid="ModelTest_ModelLabel" FontWeight="SemiBold"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -80,17 +71,17 @@
                     </Grid.ColumnDefinitions>
 
                     <ComboBox x:Name="ModelComboBox"
+                              x:Uid="ModelTest_ModelPlaceholder"
                               Grid.Column="0"
-                              PlaceholderText="选择模型…"
                               HorizontalAlignment="Stretch"
                               Margin="0,0,8,0"
                               IsEnabled="False"/>
 
                     <Button x:Name="RefreshModelsButton"
+                            x:Uid="ModelTest_RefreshButton"
                             Grid.Column="1"
                             Click="RefreshModelsButton_Click"
-                            IsEnabled="False"
-                            ToolTipService.ToolTip="刷新模型列表">
+                            IsEnabled="False">
                         <ProgressRing x:Name="RefreshRing"
                                       IsActive="False"
                                       Visibility="Collapsed"
@@ -99,22 +90,20 @@
                 </Grid>
 
                 <TextBlock x:Name="NoModelsText"
-                           Text="连接后将自动加载模型列表"
+                           x:Uid="ModelTest_AutoLoadHint"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            Visibility="Visible"/>
 
-                <!-- 提示词输入 -->
-                <TextBlock Text="提示词" FontWeight="SemiBold"/>
+                <TextBlock x:Uid="ModelTest_PromptLabel" FontWeight="SemiBold"/>
                 <TextBox x:Name="PromptTextBox"
-                         PlaceholderText="输入提示词…"
+                         x:Uid="ModelTest_PromptPlaceholder"
                          AcceptsReturn="True"
                          TextWrapping="Wrap"
                          MinHeight="100"
                          MaxHeight="240"
                          ScrollViewer.VerticalScrollBarVisibility="Auto"
-                         Text="你好，请简单介绍一下你自己。"/>
+                         Text=""/>
 
-                <!-- 发送 / 停止 -->
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button x:Name="SendButton"
                             Click="SendButton_Click"
@@ -126,18 +115,17 @@
                                           Visibility="Collapsed"
                                           Width="14" Height="14"/>
                             <FontIcon x:Name="SendIcon" Glyph="&#xE724;" FontSize="14"/>
-                            <TextBlock x:Name="SendButtonText" Text="发送"/>
+                            <TextBlock x:Name="SendButtonText" x:Uid="ModelTest_SendButton"/>
                         </StackPanel>
                     </Button>
 
                     <Button x:Name="StopButton"
-                            Content="停止"
+                            x:Uid="ModelTest_StopButton"
                             Click="StopButton_Click"
                             Visibility="Collapsed"/>
                 </StackPanel>
 
-                <!-- 生成结果 -->
-                <TextBlock Text="生成结果" FontWeight="SemiBold"/>
+                <TextBlock x:Uid="ModelTest_ResultLabel" FontWeight="SemiBold"/>
                 <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
                         CornerRadius="4"
                         Padding="12"
@@ -146,12 +134,12 @@
                                   VerticalScrollBarVisibility="Auto"
                                   MaxHeight="400">
                         <TextBlock x:Name="ResultTextBlock"
+                                   x:Uid="ModelTest_ResultPlaceholder"
                                    TextWrapping="Wrap"
                                    IsTextSelectionEnabled="True"
                                    FontFamily="Consolas"
                                    FontSize="13"
-                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                   Text="输出将在这里显示。"/>
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"/>
                     </ScrollViewer>
                 </Border>
 

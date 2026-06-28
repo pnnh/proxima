@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- MainPage XAML -->
+  <data name="MainPage_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Go back</value></data>
+  <data name="MainPage_BackButtonText.Text" xml:space="preserve"><value>Back</value></data>
+  <data name="MainPage_UpButton.ToolTipService.ToolTip" xml:space="preserve"><value>Parent directory</value></data>
+  <data name="MainPage_UpButtonText.Text" xml:space="preserve"><value>Up</value></data>
+  <data name="MainPage_SelectDirText.Text" xml:space="preserve"><value>Select Folder</value></data>
+  <data name="MainPage_GridViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>Grid view</value></data>
+  <data name="MainPage_ListViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>List view</value></data>
+  <data name="MainPage_ShowHiddenFiles.ToolTipService.ToolTip" xml:space="preserve"><value>Show hidden files</value></data>
+  <data name="MainPage_ShowExcludedFiles.ToolTipService.ToolTip" xml:space="preserve"><value>Show excluded files</value></data>
+  <data name="MainPage_FileBrowserTitle.Text" xml:space="preserve"><value>File Browser</value></data>
+  <data name="MainPage_SettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
+  <data name="MainPage_FolderHistory.Text" xml:space="preserve"><value>Folder History</value></data>
+  <data name="MainPage_ColumnName.Text" xml:space="preserve"><value>Name</value></data>
+  <data name="MainPage_ColumnModified.Text" xml:space="preserve"><value>Modified</value></data>
+  <data name="MainPage_ColumnType.Text" xml:space="preserve"><value>Type</value></data>
+  <data name="MainPage_DeleteMenuItem.Text" xml:space="preserve"><value>Delete</value></data>
+  <data name="MainPage_StatusBar.Text" xml:space="preserve"><value>Ready</value></data>
+
+  <!-- SettingsPage XAML -->
+  <data name="Settings_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
+  <data name="Settings_BackButtonText.Text" xml:space="preserve"><value>Back</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_DevToolsHeader.Text" xml:space="preserve"><value>Developer Tools</value></data>
+  <data name="Settings_TestModelText.Text" xml:space="preserve"><value>Test Model</value></data>
+
+  <!-- PreviewPage XAML -->
+  <data name="Preview_BackButtonText.Text" xml:space="preserve"><value>Back</value></data>
+  <data name="Preview_FitWindow.ToolTipService.ToolTip" xml:space="preserve"><value>Fit Window</value></data>
+  <data name="Preview_ActualSize.ToolTipService.ToolTip" xml:space="preserve"><value>Actual Size</value></data>
+
+  <!-- ModelTestPage XAML -->
+  <data name="ModelTest_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>Back</value></data>
+  <data name="ModelTest_BackButtonText.Text" xml:space="preserve"><value>Back</value></data>
+  <data name="ModelTest_Title.Text" xml:space="preserve"><value>Model Test</value></data>
+  <data name="ModelTest_StatusLabel.Text" xml:space="preserve"><value>Not Connected</value></data>
+  <data name="ModelTest_ConnectButton.Text" xml:space="preserve"><value>Connect</value></data>
+  <data name="ModelTest_ModelLabel.Text" xml:space="preserve"><value>Model</value></data>
+  <data name="ModelTest_ModelPlaceholder.PlaceholderText" xml:space="preserve"><value>Select model…</value></data>
+  <data name="ModelTest_RefreshButton.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh model list</value></data>
+  <data name="ModelTest_AutoLoadHint.Text" xml:space="preserve"><value>Will auto-load model list after connecting</value></data>
+  <data name="ModelTest_PromptLabel.Text" xml:space="preserve"><value>Prompt</value></data>
+  <data name="ModelTest_PromptPlaceholder.PlaceholderText" xml:space="preserve"><value>Enter prompt…</value></data>
+  <data name="ModelTest_DefaultPrompt.Text" xml:space="preserve"><value>Hello, please briefly introduce yourself.</value></data>
+  <data name="ModelTest_SendButton.Text" xml:space="preserve"><value>Send</value></data>
+  <data name="ModelTest_StopButton.Content" xml:space="preserve"><value>Stop</value></data>
+  <data name="ModelTest_ResultLabel.Text" xml:space="preserve"><value>Generated Result</value></data>
+  <data name="ModelTest_ResultPlaceholder.Text" xml:space="preserve"><value>Output will be displayed here.</value></data>
+
+  <!-- Code-behind: MainPage -->
+  <data name="Status_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="Status_CurrentLocation" xml:space="preserve"><value>Current location: {0}</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>Deleted: {0}</value></data>
+  <data name="FileType_Folder" xml:space="preserve"><value>Folder</value></data>
+  <data name="FileType_File" xml:space="preserve"><value>File</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
+  <data name="OK_Button" xml:space="preserve"><value>OK</value></data>
+  <data name="Delete_Confirm_Title" xml:space="preserve"><value>Confirm Delete</value></data>
+  <data name="Delete_Confirm_Message" xml:space="preserve"><value>Move '{0}' to Recycle Bin?</value></data>
+  <data name="Delete_Button" xml:space="preserve"><value>Delete</value></data>
+  <data name="Cancel_Button" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Delete_Failed_Title" xml:space="preserve"><value>Delete Failed</value></data>
+  <data name="Delete_Failed_Message" xml:space="preserve"><value>Cannot delete '{0}': {1}</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="Error_InitDirNotSpecified" xml:space="preserve"><value>Initial directory not specified</value></data>
+
+  <!-- Code-behind: ModelTestPage -->
+  <data name="ModelTest_NotConnected" xml:space="preserve"><value>Not Connected</value></data>
+  <data name="ModelTest_Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="ModelTest_Connecting" xml:space="preserve"><value>Connecting…</value></data>
+  <data name="ModelTest_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="ModelTest_Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="ModelTest_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="ModelTest_NoModelsFound" xml:space="preserve"><value>Server found no models</value></data>
+  <data name="ModelTest_Default" xml:space="preserve"><value>Default</value></data>
+  <data name="ModelTest_AutoLoadHintText" xml:space="preserve"><value>Will auto-load model list after connecting</value></data>
+  <data name="ModelTest_InferenceFailed" xml:space="preserve"><value>Inference Failed</value></data>
+  <data name="ModelTest_Generating" xml:space="preserve"><value>Generating…</value></data>
+  <data name="ModelTest_Send" xml:space="preserve"><value>Send</value></data>
+
+  <!-- Code-behind: App -->
+  <data name="Error_AppCrash" xml:space="preserve"><value>Application Error</value></data>
+
+  <!-- Language settings -->
+  <data name="Language_RestartTitle" xml:space="preserve"><value>Restart Required</value></data>
+  <data name="Language_RestartRequired" xml:space="preserve"><value>Language changed. Please restart the application for the change to take effect.</value></data>
+  <data name="Language_RestartNow" xml:space="preserve"><value>Restart Now</value></data>
+  <data name="Language_RestartLater" xml:space="preserve"><value>Later</value></data>
+</root>

@@ -1,4 +1,5 @@
-﻿using CsWinRTApp.Services;
+﻿using CsWinRTApp.Helpers;
+using CsWinRTApp.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -17,6 +18,8 @@ using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Windows.Globalization;
+using Windows.Storage;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -39,6 +42,20 @@ namespace CsWinRTApp
             Debug.WriteLine($"Current Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}");
             Debug.WriteLine($"Current User: {Environment.UserName}");
             Debug.WriteLine($"AppData Path: {Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)}");
+
+            try
+            {
+                var savedLang = ApplicationData.Current.LocalSettings.Values["AppLanguage"] as string;
+                if (!string.IsNullOrEmpty(savedLang))
+                {
+                    ApplicationLanguages.PrimaryLanguageOverride = savedLang;
+                    Debug.WriteLine($"Language override set to: {savedLang}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to set language override: {ex.Message}");
+            }
 
             try
             {
@@ -192,9 +209,9 @@ Stack Trace:
                 {
                     var dialog = new ContentDialog
                     {
-                        Title = "程序错误",
-                        Content = $"发生了一个错误：\n\n{exception?.Message}\n\n详细信息已记录到日志文件。",
-                        CloseButtonText = "确定",
+                        Title = LocalizationHelper.GetString("Error_AppCrash"),
+                        Content = $"{exception?.Message}",
+                        CloseButtonText = LocalizationHelper.GetString("OK_Button"),
                         XamlRoot = m_window.Content.XamlRoot
                     };
 

@@ -26,16 +26,16 @@
             </Grid.ColumnDefinitions>
 
             <Button Grid.Column="0"
-                    Click="BackButton_Click"
-                    ToolTipService.ToolTip="返回">
+                    x:Uid="Settings_BackButton"
+                    Click="BackButton_Click">
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <FontIcon Glyph="&#xE72B;" FontSize="16"/>
-                    <TextBlock Text="返回" VerticalAlignment="Center"/>
+                    <TextBlock x:Uid="Settings_BackButtonText" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
 
             <TextBlock Grid.Column="1"
-                       Text="设置"
+                       x:Uid="Settings_Title"
                        VerticalAlignment="Center"
                        Margin="16,0,0,0"
                        FontSize="16"
@@ -46,9 +46,30 @@
         <ScrollViewer Grid.Row="1" Padding="24,16">
             <StackPanel Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
 
+                <!-- 语言设置 -->
+                <TextBlock x:Uid="Settings_LanguageHeader"
+                           Text="Language"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Margin="0,16,0,4"/>
+
+                <ComboBox x:Name="LanguageComboBox"
+                          HorizontalAlignment="Stretch"
+                          SelectionChanged="LanguageComboBox_SelectionChanged">
+                    <ComboBoxItem Tag="en-US" Content="English"/>
+                    <ComboBoxItem Tag="es-ES" Content="Español"/>
+                    <ComboBoxItem Tag="de-DE" Content="Deutsch"/>
+                    <ComboBoxItem Tag="fr-FR" Content="Français"/>
+                    <ComboBoxItem Tag="pt-PT" Content="Português"/>
+                    <ComboBoxItem Tag="ja-JP" Content="日本語"/>
+                    <ComboBoxItem Tag="zh-CN" Content="简体中文"/>
+                    <ComboBoxItem Tag="zh-TW" Content="繁體中文"/>
+                </ComboBox>
+
                 <!-- 开发者工具分组（仅 Debug） -->
                 <TextBlock x:Name="DevToolsHeader"
-                           Text="开发者工具"
+                           x:Uid="Settings_DevToolsHeader"
+                           Text="Developer Tools"
                            FontSize="14"
                            FontWeight="SemiBold"
                            Margin="0,16,0,4"/>
@@ -58,7 +79,7 @@
                         HorizontalAlignment="Stretch">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE9D9;" FontSize="16"/>
-                        <TextBlock Text="测试模型" VerticalAlignment="Center"/>
+                        <TextBlock x:Uid="Settings_TestModelText" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
 

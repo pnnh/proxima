@@ -1,3 +1,4 @@
+using CsWinRTApp.Helpers;
 using CsWinRTApp.Services;
 using Magnetic;
 using Microsoft.UI.Xaml;
@@ -67,8 +68,8 @@ namespace CsWinRTApp.Pages
                 case ConnectionState.Disconnected:
                     ConnectingRing.Visibility = Visibility.Collapsed;
                     ConnectingRing.IsActive = false;
-                    ConnectionStatusText.Text = "未连接";
-                    ConnectButtonText.Text = "连接";
+                    ConnectionStatusText.Text = LocalizationHelper.GetString("ModelTest_NotConnected");
+                    ConnectButtonText.Text = LocalizationHelper.GetString("ModelTest_Connect");
                     ConnectButton.IsEnabled = true;
                     SendButton.IsEnabled = false;
                     RefreshModelsButton.IsEnabled = false;
@@ -78,7 +79,7 @@ namespace CsWinRTApp.Pages
                 case ConnectionState.Connecting:
                     ConnectingRing.Visibility = Visibility.Visible;
                     ConnectingRing.IsActive = true;
-                    ConnectionStatusText.Text = "连接中…";
+                    ConnectionStatusText.Text = LocalizationHelper.GetString("ModelTest_Connecting");
                     ConnectButton.IsEnabled = false;
                     SendButton.IsEnabled = false;
                     break;
@@ -86,8 +87,8 @@ namespace CsWinRTApp.Pages
                 case ConnectionState.Connected:
                     ConnectingRing.Visibility = Visibility.Collapsed;
                     ConnectingRing.IsActive = false;
-                    ConnectionStatusText.Text = "已连接";
-                    ConnectButtonText.Text = "断开";
+                    ConnectionStatusText.Text = LocalizationHelper.GetString("ModelTest_Connected");
+                    ConnectButtonText.Text = LocalizationHelper.GetString("ModelTest_Disconnect");
                     ConnectButton.IsEnabled = true;
                     RefreshModelsButton.IsEnabled = true;
                     ModelComboBox.IsEnabled = true;
@@ -97,8 +98,8 @@ namespace CsWinRTApp.Pages
                 case ConnectionState.Error:
                     ConnectingRing.Visibility = Visibility.Collapsed;
                     ConnectingRing.IsActive = false;
-                    ConnectionStatusText.Text = $"错误: {_grpc.LastError}";
-                    ConnectButtonText.Text = "重试";
+                    ConnectionStatusText.Text = $"{LocalizationHelper.GetString("Error_Title")}: {_grpc.LastError}";
+                    ConnectButtonText.Text = LocalizationHelper.GetString("ModelTest_Retry");
                     ConnectButton.IsEnabled = true;
                     SendButton.IsEnabled = false;
                     RefreshModelsButton.IsEnabled = false;
@@ -143,7 +144,7 @@ namespace CsWinRTApp.Pages
 
             if (models.Count == 0)
             {
-                NoModelsText.Text = "服务器未找到模型";
+                NoModelsText.Text = LocalizationHelper.GetString("ModelTest_NoModelsFound");
                 NoModelsText.Visibility = Visibility.Visible;
                 UpdateSendButtonState();
                 return;
@@ -152,7 +153,7 @@ namespace CsWinRTApp.Pages
             NoModelsText.Visibility = Visibility.Collapsed;
 
             // "默认" = empty model name, uses whatever the server already has loaded.
-            ModelComboBox.Items.Add(new ComboBoxItem { Content = "默认", Tag = "" });
+            ModelComboBox.Items.Add(new ComboBoxItem { Content = LocalizationHelper.GetString("ModelTest_Default"), Tag = "" });
 
             foreach (var m in models)
             {
@@ -171,7 +172,7 @@ namespace CsWinRTApp.Pages
         {
             ModelComboBox.Items.Clear();
             _models = null;
-            NoModelsText.Text = "连接后将自动加载模型列表";
+            NoModelsText.Text = LocalizationHelper.GetString("ModelTest_AutoLoadHintText");
             NoModelsText.Visibility = Visibility.Visible;
         }
 
@@ -208,9 +209,9 @@ namespace CsWinRTApp.Pages
                 Debug.WriteLine($"[ModelTestPage] GenerateAsync failed: {ex.Message}");
                 var dialog = new ContentDialog
                 {
-                    Title = "推理失败",
+                    Title = LocalizationHelper.GetString("ModelTest_InferenceFailed"),
                     Content = ex.Message,
-                    CloseButtonText = "确定",
+                    CloseButtonText = LocalizationHelper.GetString("OK_Button"),
                     XamlRoot = this.XamlRoot,
                 };
                 _ = dialog.ShowAsync();
@@ -233,7 +234,7 @@ namespace CsWinRTApp.Pages
             GeneratingRing.IsActive = generating;
             GeneratingRing.Visibility = generating ? Visibility.Visible : Visibility.Collapsed;
             SendIcon.Visibility = generating ? Visibility.Collapsed : Visibility.Visible;
-            SendButtonText.Text = generating ? "生成中…" : "发送";
+            SendButtonText.Text = generating ? LocalizationHelper.GetString("ModelTest_Generating") : LocalizationHelper.GetString("ModelTest_Send");
             SendButton.IsEnabled = !generating && _grpc.ConnectionState == ConnectionState.Connected;
             StopButton.Visibility = generating ? Visibility.Visible : Visibility.Collapsed;
             ModelComboBox.IsEnabled = !generating;

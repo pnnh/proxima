@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- MainPage XAML -->
+  <data name="MainPage_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>返回上一層</value></data>
+  <data name="MainPage_BackButtonText.Text" xml:space="preserve"><value>返回</value></data>
+  <data name="MainPage_UpButton.ToolTipService.ToolTip" xml:space="preserve"><value>上層目錄</value></data>
+  <data name="MainPage_UpButtonText.Text" xml:space="preserve"><value>向上</value></data>
+  <data name="MainPage_SelectDirText.Text" xml:space="preserve"><value>選擇資料夾</value></data>
+  <data name="MainPage_GridViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>格狀檢視</value></data>
+  <data name="MainPage_ListViewButton.ToolTipService.ToolTip" xml:space="preserve"><value>清單檢視</value></data>
+  <data name="MainPage_ShowHiddenFiles.ToolTipService.ToolTip" xml:space="preserve"><value>顯示隱藏檔案</value></data>
+  <data name="MainPage_ShowExcludedFiles.ToolTipService.ToolTip" xml:space="preserve"><value>顯示排除檔案</value></data>
+  <data name="MainPage_FileBrowserTitle.Text" xml:space="preserve"><value>檔案瀏覽器</value></data>
+  <data name="MainPage_SettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>設定</value></data>
+  <data name="MainPage_FolderHistory.Text" xml:space="preserve"><value>資料夾歷史</value></data>
+  <data name="MainPage_ColumnName.Text" xml:space="preserve"><value>名稱</value></data>
+  <data name="MainPage_ColumnModified.Text" xml:space="preserve"><value>修改時間</value></data>
+  <data name="MainPage_ColumnType.Text" xml:space="preserve"><value>類型</value></data>
+  <data name="MainPage_DeleteMenuItem.Text" xml:space="preserve"><value>刪除</value></data>
+  <data name="MainPage_StatusBar.Text" xml:space="preserve"><value>就緒</value></data>
+
+  <!-- SettingsPage XAML -->
+  <data name="Settings_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>返回</value></data>
+  <data name="Settings_BackButtonText.Text" xml:space="preserve"><value>返回</value></data>
+  <data name="Settings_Title.Text" xml:space="preserve"><value>設定</value></data>
+  <data name="Settings_LanguageHeader.Text" xml:space="preserve"><value>語言</value></data>
+  <data name="Settings_DevToolsHeader.Text" xml:space="preserve"><value>開發者工具</value></data>
+  <data name="Settings_TestModelText.Text" xml:space="preserve"><value>測試模型</value></data>
+
+  <!-- PreviewPage XAML -->
+  <data name="Preview_BackButtonText.Text" xml:space="preserve"><value>返回</value></data>
+  <data name="Preview_FitWindow.ToolTipService.ToolTip" xml:space="preserve"><value>配合視窗大小</value></data>
+  <data name="Preview_ActualSize.ToolTipService.ToolTip" xml:space="preserve"><value>實際大小</value></data>
+
+  <!-- ModelTestPage XAML -->
+  <data name="ModelTest_BackButton.ToolTipService.ToolTip" xml:space="preserve"><value>返回</value></data>
+  <data name="ModelTest_BackButtonText.Text" xml:space="preserve"><value>返回</value></data>
+  <data name="ModelTest_Title.Text" xml:space="preserve"><value>模型測試</value></data>
+  <data name="ModelTest_StatusLabel.Text" xml:space="preserve"><value>未連線</value></data>
+  <data name="ModelTest_ConnectButton.Text" xml:space="preserve"><value>連線</value></data>
+  <data name="ModelTest_ModelLabel.Text" xml:space="preserve"><value>模型</value></data>
+  <data name="ModelTest_ModelPlaceholder.PlaceholderText" xml:space="preserve"><value>選擇模型…</value></data>
+  <data name="ModelTest_RefreshButton.ToolTipService.ToolTip" xml:space="preserve"><value>重新整理模型清單</value></data>
+  <data name="ModelTest_AutoLoadHint.Text" xml:space="preserve"><value>連線後將自動載入模型清單</value></data>
+  <data name="ModelTest_PromptLabel.Text" xml:space="preserve"><value>提示詞</value></data>
+  <data name="ModelTest_PromptPlaceholder.PlaceholderText" xml:space="preserve"><value>輸入提示詞…</value></data>
+  <data name="ModelTest_DefaultPrompt.Text" xml:space="preserve"><value>你好，請簡單介紹一下你自己。</value></data>
+  <data name="ModelTest_SendButton.Text" xml:space="preserve"><value>傳送</value></data>
+  <data name="ModelTest_StopButton.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="ModelTest_ResultLabel.Text" xml:space="preserve"><value>產生結果</value></data>
+  <data name="ModelTest_ResultPlaceholder.Text" xml:space="preserve"><value>輸出結果將在此處顯示。</value></data>
+
+  <!-- Code-behind: MainPage -->
+  <data name="Status_Ready" xml:space="preserve"><value>就緒</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>已選取: {0}</value></data>
+  <data name="Status_CurrentLocation" xml:space="preserve"><value>目前位置: {0}</value></data>
+  <data name="Status_Deleted" xml:space="preserve"><value>已刪除: {0}</value></data>
+  <data name="FileType_Folder" xml:space="preserve"><value>資料夾</value></data>
+  <data name="FileType_File" xml:space="preserve"><value>檔案</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>錯誤</value></data>
+  <data name="OK_Button" xml:space="preserve"><value>確定</value></data>
+  <data name="Delete_Confirm_Title" xml:space="preserve"><value>確認刪除</value></data>
+  <data name="Delete_Confirm_Message" xml:space="preserve"><value>將 '{0}' 移至資源回收筒？</value></data>
+  <data name="Delete_Button" xml:space="preserve"><value>刪除</value></data>
+  <data name="Cancel_Button" xml:space="preserve"><value>取消</value></data>
+  <data name="Delete_Failed_Title" xml:space="preserve"><value>刪除失敗</value></data>
+  <data name="Delete_Failed_Message" xml:space="preserve"><value>無法刪除 '{0}': {1}</value></data>
+  <data name="Error_FileNotFound" xml:space="preserve"><value>找不到檔案: {0}</value></data>
+  <data name="Error_InitDirNotSpecified" xml:space="preserve"><value>未指定初始目錄</value></data>
+
+  <!-- Code-behind: ModelTestPage -->
+  <data name="ModelTest_NotConnected" xml:space="preserve"><value>未連線</value></data>
+  <data name="ModelTest_Connect" xml:space="preserve"><value>連線</value></data>
+  <data name="ModelTest_Connecting" xml:space="preserve"><value>正在連線…</value></data>
+  <data name="ModelTest_Connected" xml:space="preserve"><value>已連線</value></data>
+  <data name="ModelTest_Disconnect" xml:space="preserve"><value>中斷連線</value></data>
+  <data name="ModelTest_Retry" xml:space="preserve"><value>重試</value></data>
+  <data name="ModelTest_NoModelsFound" xml:space="preserve"><value>伺服器未找到模型</value></data>
+  <data name="ModelTest_Default" xml:space="preserve"><value>預設</value></data>
+  <data name="ModelTest_AutoLoadHintText" xml:space="preserve"><value>連線後將自動載入模型清單</value></data>
+  <data name="ModelTest_InferenceFailed" xml:space="preserve"><value>推論失敗</value></data>
+  <data name="ModelTest_Generating" xml:space="preserve"><value>正在產生…</value></data>
+  <data name="ModelTest_Send" xml:space="preserve"><value>傳送</value></data>
+
+  <!-- Code-behind: App -->
+  <data name="Error_AppCrash" xml:space="preserve"><value>應用程式錯誤</value></data>
+
+  <!-- Language settings -->
+  <data name="Language_RestartTitle" xml:space="preserve"><value>需要重新啟動</value></data>
+  <data name="Language_RestartRequired" xml:space="preserve"><value>語言已變更。請重新啟動應用程式以套用變更。</value></data>
+  <data name="Language_RestartNow" xml:space="preserve"><value>立即重新啟動</value></data>
+  <data name="Language_RestartLater" xml:space="preserve"><value>稍後</value></data>
+</root>
