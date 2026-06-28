@@ -51,6 +51,8 @@ namespace CsWinRTApp
         private double _columnResizeStartWidth = 0;
         private const double MinColumnWidth = 50;
 
+        private GeFileView? _contextMenuTargetItem;
+
         public MainPage()
         {
             System.Diagnostics.Debug.WriteLine("=== MainPage Constructor START ===");
@@ -1150,6 +1152,98 @@ namespace CsWinRTApp
                 {
                     SyncItemColumnWidths(itemGrid);
                 }
+            }
+        }
+
+        #endregion
+
+        #region Context Menu Logic
+
+        private void FileContainer_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            if (sender is Border border && border.Tag is GeFileView fileView)
+            {
+                _contextMenuTargetItem = fileView;
+                FileContextMenu.ShowAt(border, e.GetPosition(border));
+                e.Handled = true;
+            }
+        }
+
+        private void FileListItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            if (sender is Grid grid)
+            {
+                var container = FileListView.ContainerFromItem(grid.DataContext) as ListViewItem;
+                if (container != null)
+                {
+                    var item = FileListView.ItemFromContainer(container) as GeFileView;
+                    if (item != null)
+                    {
+                        _contextMenuTargetItem = item;
+                        FileContextMenu.ShowAt(grid, e.GetPosition(grid));
+                        e.Handled = true;
+                    }
+                }
+            }
+        }
+
+        private async void DeleteMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            if (_contextMenuTargetItem != null)
+            {
+                await DeleteFileWithConfirmationAsync(_contextMenuTargetItem);
+                _contextMenuTargetItem = null;
+            }
+        }
+
+        private async Task DeleteFileWithConfirmationAsync(GeFileView item)
+        {
+            var fileName = Path.GetFileName(item.FileInfo.FilePath);
+
+            if (!File.Exists(item.FileInfo.FilePath) && !Directory.Exists(item.FileInfo.FilePath))
+            {
+                var notFoundDialog = new ContentDialog
+                {
+                    XamlRoot = this.XamlRoot,
+                    Title = "错误",
+                    Content = $"文件不存在: {fileName}",
+                    CloseButtonText = "确定"
+                };
+                await notFoundDialog.ShowAsync();
+                FilesCollection.Remove(item);
+                UpdateStatusBar();
+                return;
+            }
+
+            var confirmDialog = new ContentDialog
+            {
+                XamlRoot = this.XamlRoot,
+                Title = "确认删除",
+                Content = $"确定要将 '{fileName}' 移至回收站吗？",
+                PrimaryButtonText = "删除",
+                CloseButtonText = "取消"
+            };
+
+            var result = await confirmDialog.ShowAsync();
+            if (result != ContentDialogResult.Primary)
+                return;
+
+            try
+            {
+                _fileService.MoveToRecycleBin(item.FileInfo.FilePath, item.FileInfo.IsDirectory);
+                FilesCollection.Remove(item);
+                StatusBarText.Text = $"已删除: {fileName}";
+            }
+            catch (Exception ex)
+            {
+                var errorDialog = new ContentDialog
+                {
+                    XamlRoot = this.XamlRoot,
+                    Title = "删除失败",
+                    Content = $"无法删除 '{fileName}': {ex.Message}",
+                    CloseButtonText = "确定"
+                };
+                await errorDialog.ShowAsync();
             }
         }
 

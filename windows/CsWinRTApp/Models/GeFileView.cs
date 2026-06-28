@@ -23,32 +23,6 @@ namespace CsWinRTApp.Models
 
         public GeFileInfo FileInfo { get; set; }
 
-        public bool IsWebpPending
-        {
-            get => FileInfo.IsWebpPending;
-            set
-            {
-                if (FileInfo.IsWebpPending != value)
-                {
-                    FileInfo.IsWebpPending = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
-        public bool IsSvgPending
-        {
-            get => FileInfo.IsSvgPending;
-            set
-            {
-                if (FileInfo.IsSvgPending != value)
-                {
-                    FileInfo.IsSvgPending = value;
-                    OnPropertyChanged();
-                }
-            }
-        }
-
         public string LastModifiedDisplay =>
             FileInfo.LastModified == DateTime.MinValue ? "" : FileInfo.LastModified.ToString("yyyy/MM/dd HH:mm");
 
@@ -64,27 +38,7 @@ namespace CsWinRTApp.Models
             FileInfo.PropertyChanged += (s, e) =>
             {
                 // 当FileInfo的任何属性改变时，通知UI相关属性也改变了
-                if (e.PropertyName == nameof(GeFileInfo.IsWebpPending))
-                {
-                    OnPropertyChanged(nameof(IsWebpPending));
-                    // WebP转换完成，清除缓存的BitmapImage以便重新加载
-                    if (!FileInfo.IsWebpPending)
-                    {
-                        BitmapImage = null;
-                        OnPropertyChanged(nameof(BitmapImage));
-                    }
-                }
-                else if (e.PropertyName == nameof(GeFileInfo.IsSvgPending))
-                {
-                    OnPropertyChanged(nameof(IsSvgPending));
-                    // SVG转换完成，清除缓存的BitmapImage以便重新加载
-                    if (!FileInfo.IsSvgPending)
-                    {
-                        BitmapImage = null;
-                        OnPropertyChanged(nameof(BitmapImage));
-                    }
-                }
-                else if (e.PropertyName == nameof(GeFileInfo.ThumbnailPath))
+                if (e.PropertyName == nameof(GeFileInfo.ThumbnailPath))
                 {
                     OnPropertyChanged(nameof(FileInfo));
                     BitmapImage = null;

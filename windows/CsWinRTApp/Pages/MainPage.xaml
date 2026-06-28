@@ -11,6 +11,16 @@
     NavigationCacheMode="Enabled"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 
+    <Page.Resources>
+        <MenuFlyout x:Name="FileContextMenu">
+            <MenuFlyoutItem Text="删除" Click="DeleteMenuItem_Click">
+                <MenuFlyoutItem.Icon>
+                    <FontIcon Glyph="&#xE74D;"/>
+                </MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+    </Page.Resources>
+
     <Grid HorizontalAlignment="Stretch"
           VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
@@ -258,7 +268,8 @@
                         <DataTemplate x:DataType="models:GeFileView">
                             <Border x:Name="FileContainer"
                                     Background="Transparent"
-                                    DoubleTapped="FileContainer_DoubleTapped">
+                                    DoubleTapped="FileContainer_DoubleTapped"
+                                    RightTapped="FileContainer_RightTapped">
                             </Border>
                         </DataTemplate>
                     </GridView.ItemTemplate>
@@ -292,7 +303,8 @@
                     </ListView.ItemContainerStyle>
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:GeFileView">
-                            <Grid Height="48" Padding="8,4">
+                            <Grid Height="48" Padding="8,4"
+                                  RightTapped="FileListItem_RightTapped">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="8"/>

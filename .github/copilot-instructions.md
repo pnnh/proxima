@@ -45,5 +45,5 @@ mcp_codebase-memo_get_architecture({ "project": "<display_name>" })
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan at
-specs/001-list-view-header/plan.md
+specs/002-file-context-menu/plan.md
 <!-- SPECKIT END -->

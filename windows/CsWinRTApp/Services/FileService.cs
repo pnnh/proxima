@@ -11,6 +11,7 @@ using Windows.ApplicationModel;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using CsWinRTApp.Models;
+using Microsoft.VisualBasic.FileIO;
 
 
 namespace CsWinRTApp.Services
@@ -258,7 +259,6 @@ namespace CsWinRTApp.Services
                                 {
                                     System.Diagnostics.Debug.WriteLine($"[FileService] WebP decode failed ({completed}/{total}): {Path.GetFileName(sourceFile)}");
                                 }
-                                info.IsWebpPending = false;
                             });
 
                             if (!dispatched)
@@ -326,6 +326,22 @@ namespace CsWinRTApp.Services
             }
 
             return list;
+        }
+
+        public void MoveToRecycleBin(string path, bool isDirectory)
+        {
+            if (isDirectory)
+            {
+                if (!Directory.Exists(path))
+                    throw new FileNotFoundException($"目录不存在: {Path.GetFileName(path)}");
+                FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            }
+            else
+            {
+                if (!File.Exists(path))
+                    throw new FileNotFoundException($"文件不存在: {Path.GetFileName(path)}");
+                FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            }
         }
 
     }
