@@ -175,7 +175,8 @@ namespace CsWinRTApp.Services
                         continue;
                     if (!showExcludedFiles && IsExcludedFile(directory))
                         continue;
-                    list.Add(new GeFileInfo(directory, true));
+                    var dirInfo = new DirectoryInfo(directory);
+                    list.Add(new GeFileInfo(directory, true) { LastModified = dirInfo.LastWriteTime });
                 }
 
                 // Then get all files in the directory
@@ -195,14 +196,13 @@ namespace CsWinRTApp.Services
                         string pngPath = Path.Combine(tempPngDir, pngName);
                         if (!File.Exists(pngPath))
                         {
-                            var info = new GeFileInfo(file, false, isWebpPending: true);
+                            var info = new GeFileInfo(file, false, isWebpPending: true) { LastModified = new FileInfo(file).LastWriteTime };
                             list.Add(info);
                             convertTasks.Add((info, file, pngPath));
                         }
                         else
                         {
-                            // PNG已存在，直接使用
-                            list.Add(new GeFileInfo(pngPath, false));
+                            list.Add(new GeFileInfo(pngPath, false) { LastModified = new FileInfo(file).LastWriteTime });
                         }
                     }
                     else if (IsSvgFile(file))
@@ -211,18 +211,18 @@ namespace CsWinRTApp.Services
                         string svgPngPath = Path.Combine(tempPngDir, svgPngName);
                         if (!File.Exists(svgPngPath))
                         {
-                            var info = new GeFileInfo(file, false, isSvgPending: true);
+                            var info = new GeFileInfo(file, false, isSvgPending: true) { LastModified = new FileInfo(file).LastWriteTime };
                             list.Add(info);
                             svgConvertTasks.Add((info, file, svgPngPath));
                         }
                         else
                         {
-                            list.Add(new GeFileInfo(svgPngPath, false));
+                            list.Add(new GeFileInfo(svgPngPath, false) { LastModified = new FileInfo(file).LastWriteTime });
                         }
                     }
                     else
                     {
-                        list.Add(new GeFileInfo(file, false));
+                        list.Add(new GeFileInfo(file, false) { LastModified = new FileInfo(file).LastWriteTime });
                     }
                 }
             }

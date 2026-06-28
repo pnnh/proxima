@@ -10,17 +10,6 @@
         "matcher": "TodoWrite"
       }
     ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "command": "bd prime",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
-      }
-    ],
     "PreToolUse": [
       {
         "hooks": [],
@@ -42,15 +31,6 @@
       {
         "hooks": [],
         "matcher": ""
-      },
-      {
-        "hooks": [
-          {
-            "command": "bd prime",
-            "type": "command"
-          }
-        ],
-        "matcher": ""
       }
     ],
     "Stop": [
@@ -68,7 +48,6 @@
   },
   "permissions": {
     "allow": [
-      "Bash(bd --version)",
       "mcp__codebase-memory-mcp__index_status",
       "mcp__codebase-memory-mcp__get_architecture",
       "mcp__codebase-memory-mcp__search_graph",

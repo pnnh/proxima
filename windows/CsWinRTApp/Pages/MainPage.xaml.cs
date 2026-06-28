@@ -43,6 +43,14 @@ namespace CsWinRTApp
         private const double MinSidebarWidth = 256;
         private const double MaxSidebarWidth = 512;
 
+        private double _modifiedColumnWidth = 150;
+        private double _typeColumnWidth = 100;
+        private bool _isColumnResizing = false;
+        private int _resizingColumnIndex = -1;
+        private double _columnResizeStartX = 0;
+        private double _columnResizeStartWidth = 0;
+        private const double MinColumnWidth = 50;
+
         public MainPage()
         {
             System.Diagnostics.Debug.WriteLine("=== MainPage Constructor START ===");
@@ -157,6 +165,7 @@ namespace CsWinRTApp
             _isGridView = true;
             FileGridView.Visibility = Visibility.Visible;
             FileListView.Visibility = Visibility.Collapsed;
+            ListViewHeader.Visibility = Visibility.Collapsed;
             UpdateViewModeButtons();
         }
 
@@ -165,6 +174,7 @@ namespace CsWinRTApp
             _isGridView = false;
             FileGridView.Visibility = Visibility.Collapsed;
             FileListView.Visibility = Visibility.Visible;
+            ListViewHeader.Visibility = Visibility.Visible;
             UpdateViewModeButtons();
         }
 
@@ -676,10 +686,19 @@ namespace CsWinRTApp
             grid.Padding = new Thickness(4 + indent, 4, 8, 4);
             args.ItemContainer.MinWidth = FileListView.ActualWidth + indent;
 
-            var treeToggleBtn = grid.FindName("TreeToggleButton") as Button;
-            var iconContainer = grid.FindName("ListIconContainer") as Border;
-            var fileNameText = grid.FindName("ListFileName") as TextBlock;
+            var nameGrid = grid.Children[0] as Grid;
+            var treeToggleBtn = nameGrid?.FindName("TreeToggleButton") as Button;
+            var iconContainer = nameGrid?.FindName("ListIconContainer") as Border;
+            var fileNameText = nameGrid?.FindName("ListFileName") as TextBlock;
+            var fileModifiedText = grid.FindName("ListFileModified") as TextBlock;
             var fileTypeText = grid.FindName("ListFileType") as TextBlock;
+
+            if (fileModifiedText != null)
+            {
+                fileModifiedText.Text = item.LastModifiedDisplay;
+            }
+
+            SyncItemColumnWidths(grid);
 
             if (fileNameText != null)
             {
@@ -980,6 +999,157 @@ namespace CsWinRTApp
                 }
                 // 恢复默认光标
                 ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
+            }
+        }
+
+        #endregion
+
+        #region Column Header Resize Logic
+
+        private void ColumnDivider_PointerEntered(object sender, PointerRoutedEventArgs e)
+        {
+            if (sender is Border border)
+            {
+                border.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(128, 200, 200, 200));
+                ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
+            }
+        }
+
+        private void ColumnDivider_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+            if (!_isColumnResizing)
+            {
+                if (sender is Border border)
+                {
+                    border.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                }
+                ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
+            }
+        }
+
+        private void ColumnDivider_PointerPressed(object sender, PointerRoutedEventArgs e)
+        {
+            if (sender is Border border && border.Tag is string tagStr && int.TryParse(tagStr, out int colIndex))
+            {
+                _isColumnResizing = true;
+                _resizingColumnIndex = colIndex;
+                _columnResizeStartX = e.GetCurrentPoint(this).Position.X;
+                _columnResizeStartWidth = colIndex == 0 ? _modifiedColumnWidth : _typeColumnWidth;
+                border.CapturePointer(e.Pointer);
+                ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.SizeWestEast);
+                e.Handled = true;
+            }
+        }
+
+        private void ColumnDivider_PointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+            if (_isColumnResizing)
+            {
+                var currentX = e.GetCurrentPoint(this).Position.X;
+                var delta = currentX - _columnResizeStartX;
+
+                if (_resizingColumnIndex == 0)
+                {
+                    var newWidth = Math.Max(MinColumnWidth, _columnResizeStartWidth - delta);
+                    _modifiedColumnWidth = newWidth;
+                    HeaderModifiedColumn.Width = new GridLength(newWidth);
+                }
+                else if (_resizingColumnIndex == 1)
+                {
+                    var newWidth = Math.Max(MinColumnWidth, _columnResizeStartWidth - delta);
+                    _typeColumnWidth = newWidth;
+                    HeaderTypeColumn.Width = new GridLength(newWidth);
+                }
+
+                SyncAllItemColumnWidths();
+                e.Handled = true;
+            }
+        }
+
+        private void ColumnDivider_PointerReleased(object sender, PointerRoutedEventArgs e)
+        {
+            if (_isColumnResizing && sender is Border border)
+            {
+                _isColumnResizing = false;
+                border.ReleasePointerCapture(e.Pointer);
+                border.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
+                e.Handled = true;
+            }
+        }
+
+        private void ColumnDivider_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
+        {
+            if (_isColumnResizing)
+            {
+                _isColumnResizing = false;
+                if (sender is Border border)
+                {
+                    border.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                }
+                ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
+            }
+        }
+
+        private void ColumnDivider_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+        {
+            if (sender is Border border && border.Tag is string tagStr && int.TryParse(tagStr, out int colIndex))
+            {
+                double maxWidth = MinColumnWidth;
+
+                for (int i = 0; i < FilesCollection.Count; i++)
+                {
+                    if (FileListView.ContainerFromIndex(i) is ListViewItem container &&
+                        container.ContentTemplateRoot is Grid itemGrid)
+                    {
+                        TextBlock target = null;
+                        if (colIndex == 0)
+                            target = itemGrid.FindName("ListFileModified") as TextBlock;
+                        else if (colIndex == 1)
+                            target = itemGrid.FindName("ListFileType") as TextBlock;
+
+                        if (target != null)
+                        {
+                            target.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                            maxWidth = Math.Max(maxWidth, target.DesiredSize.Width + 16);
+                        }
+                    }
+                }
+
+                if (colIndex == 0)
+                {
+                    _modifiedColumnWidth = maxWidth;
+                    HeaderModifiedColumn.Width = new GridLength(maxWidth);
+                }
+                else if (colIndex == 1)
+                {
+                    _typeColumnWidth = maxWidth;
+                    HeaderTypeColumn.Width = new GridLength(maxWidth);
+                }
+
+                SyncAllItemColumnWidths();
+                e.Handled = true;
+            }
+        }
+
+        private void SyncItemColumnWidths(Grid itemGrid)
+        {
+            if (itemGrid.ColumnDefinitions.Count >= 5)
+            {
+                itemGrid.ColumnDefinitions[2].Width = new GridLength(_modifiedColumnWidth);
+                itemGrid.ColumnDefinitions[4].Width = new GridLength(_typeColumnWidth);
+            }
+        }
+
+        private void SyncAllItemColumnWidths()
+        {
+            for (int i = 0; i < FilesCollection.Count; i++)
+            {
+                if (FileListView.ContainerFromIndex(i) is ListViewItem container &&
+                    container.ContentTemplateRoot is Grid itemGrid)
+                {
+                    SyncItemColumnWidths(itemGrid);
+                }
             }
         }
 

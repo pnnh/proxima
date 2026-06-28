@@ -20,6 +20,7 @@ namespace CsWinRTApp.Models
         private bool _isWebpPending;
         private bool _isSvgPending;
         private string _thumbnailPath;
+        private DateTime _lastModified;
 
         public string FilePath 
         { 
@@ -80,6 +81,19 @@ namespace CsWinRTApp.Models
                 if (_thumbnailPath != value)
                 {
                     _thumbnailPath = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public DateTime LastModified
+        {
+            get => _lastModified;
+            set
+            {
+                if (_lastModified != value)
+                {
+                    _lastModified = value;
                     OnPropertyChanged();
                 }
             }

@@ -170,96 +170,185 @@
 
             <!-- 右侧文件视图区域 -->
             <Grid Grid.Column="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            <!-- GridView -->
-            <GridView x:Name="FileGridView" ItemsSource="{x:Bind FilesCollection, Mode=OneWay}" 
-                      ContainerContentChanging="FileGridView_ContainerContentChanging" 
-                      ItemClick="FileGridView_ItemClick"
-                      SelectionChanged="FileGridView_SelectionChanged"
-                      IsItemClickEnabled="True"
-                      SelectionMode="Single"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch"
-                      SizeChanged="FileGridView_SizeChanged">
-                <GridView.ItemTemplate>
-                    <DataTemplate x:DataType="models:GeFileView">
-                        <Border x:Name="FileContainer" 
-                                Background="Transparent" 
-                                DoubleTapped="FileContainer_DoubleTapped">
-                        </Border>
-                    </DataTemplate>
-                </GridView.ItemTemplate>
-                <GridView.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <ItemsWrapGrid Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </GridView.ItemsPanel>
-            </GridView>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
 
-            <!-- ListView -->
-            <ListView x:Name="FileListView" ItemsSource="{x:Bind FilesCollection, Mode=OneWay}" 
-                      ContainerContentChanging="FileListView_ContainerContentChanging"
-                      ItemClick="FileListView_ItemClick"
-                      SelectionChanged="FileListView_SelectionChanged"
-                      DoubleTapped="FileListView_DoubleTapped"
-                      IsItemClickEnabled="True"
-                      SelectionMode="Single"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch"
-                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                      ScrollViewer.HorizontalScrollMode="Enabled"
-                      ScrollViewer.IsHorizontalRailEnabled="False"
+                <!-- List View Column Header -->
+                <Grid x:Name="ListViewHeader" Grid.Row="0"
+                      Height="32"
+                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                      BorderThickness="0,0,0,1"
+                      Padding="8,0"
                       Visibility="Collapsed">
-                <ListView.ItemContainerTransitions>
-                    <TransitionCollection/>
-                </ListView.ItemContainerTransitions>
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-                        <Setter Property="HorizontalAlignment" Value="Left"/>
-                        <Setter Property="Padding" Value="0"/>
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="models:GeFileView">
-                        <Grid Height="48" Padding="8,4">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="24"/>
-                                <ColumnDefinition Width="40"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="HeaderNameColumn" Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition x:Name="HeaderModifiedColumn" Width="150"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition x:Name="HeaderTypeColumn" Width="100"/>
+                    </Grid.ColumnDefinitions>
 
-                            <Button x:Name="TreeToggleButton"
-                                    Grid.Column="0"
-                                    Width="20" Height="20"
-                                    Padding="2"
+                    <TextBlock Grid.Column="0" Text="名称"
+                               VerticalAlignment="Center"
+                               Margin="64,0,0,0"
+                               FontSize="12"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                    <Border Grid.Column="1" x:Name="ColumnDivider1"
+                            Width="8" Background="Transparent"
+                            Tag="0"
+                            PointerEntered="ColumnDivider_PointerEntered"
+                            PointerExited="ColumnDivider_PointerExited"
+                            PointerPressed="ColumnDivider_PointerPressed"
+                            PointerMoved="ColumnDivider_PointerMoved"
+                            PointerReleased="ColumnDivider_PointerReleased"
+                            PointerCaptureLost="ColumnDivider_PointerCaptureLost"
+                            DoubleTapped="ColumnDivider_DoubleTapped">
+                        <Rectangle Width="1"
+                                   Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock Grid.Column="2" Text="修改时间"
+                               VerticalAlignment="Center"
+                               Margin="4,0,0,0"
+                               FontSize="12"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                    <Border Grid.Column="3" x:Name="ColumnDivider2"
+                            Width="8" Background="Transparent"
+                            Tag="1"
+                            PointerEntered="ColumnDivider_PointerEntered"
+                            PointerExited="ColumnDivider_PointerExited"
+                            PointerPressed="ColumnDivider_PointerPressed"
+                            PointerMoved="ColumnDivider_PointerMoved"
+                            PointerReleased="ColumnDivider_PointerReleased"
+                            PointerCaptureLost="ColumnDivider_PointerCaptureLost"
+                            DoubleTapped="ColumnDivider_DoubleTapped">
+                        <Rectangle Width="1"
+                                   Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock Grid.Column="4" Text="类型"
+                               VerticalAlignment="Center"
+                               Margin="4,0,0,0"
+                               FontSize="12"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </Grid>
+
+                <!-- GridView -->
+                <GridView x:Name="FileGridView" Grid.Row="1"
+                          ItemsSource="{x:Bind FilesCollection, Mode=OneWay}"
+                          ContainerContentChanging="FileGridView_ContainerContentChanging"
+                          ItemClick="FileGridView_ItemClick"
+                          SelectionChanged="FileGridView_SelectionChanged"
+                          IsItemClickEnabled="True"
+                          SelectionMode="Single"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          SizeChanged="FileGridView_SizeChanged">
+                    <GridView.ItemTemplate>
+                        <DataTemplate x:DataType="models:GeFileView">
+                            <Border x:Name="FileContainer"
                                     Background="Transparent"
-                                    BorderThickness="0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Visibility="Collapsed"/>
-
-                            <Border x:Name="ListIconContainer" 
-                                    Grid.Column="1"
-                                    Width="32" 
-                                    Height="32"
-                                    VerticalAlignment="Center">
+                                    DoubleTapped="FileContainer_DoubleTapped">
                             </Border>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
 
-                            <TextBlock x:Name="ListFileName" 
-                                       Grid.Column="2" 
-                                       VerticalAlignment="Center"
-                                       Margin="8,0,0,0"
-                                       TextTrimming="CharacterEllipsis"/>
+                <!-- ListView -->
+                <ListView x:Name="FileListView" Grid.Row="1"
+                          ItemsSource="{x:Bind FilesCollection, Mode=OneWay}"
+                          ContainerContentChanging="FileListView_ContainerContentChanging"
+                          ItemClick="FileListView_ItemClick"
+                          SelectionChanged="FileListView_SelectionChanged"
+                          DoubleTapped="FileListView_DoubleTapped"
+                          IsItemClickEnabled="True"
+                          SelectionMode="Single"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Stretch"
+                          Visibility="Collapsed">
+                    <ListView.ItemContainerTransitions>
+                        <TransitionCollection/>
+                    </ListView.ItemContainerTransitions>
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:GeFileView">
+                            <Grid Height="48" Padding="8,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
 
-                            <TextBlock x:Name="ListFileType" 
-                                       Grid.Column="3" 
-                                       VerticalAlignment="Center"
-                                       Margin="8,0,0,0"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                        </Grid>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                                <Grid Grid.Column="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button x:Name="TreeToggleButton"
+                                            Grid.Column="0"
+                                            Width="20" Height="20"
+                                            Padding="2"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Visibility="Collapsed"/>
+
+                                    <Border x:Name="ListIconContainer"
+                                            Grid.Column="1"
+                                            Width="32"
+                                            Height="32"
+                                            VerticalAlignment="Center">
+                                    </Border>
+
+                                    <TextBlock x:Name="ListFileName"
+                                               Grid.Column="2"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+
+                                <TextBlock x:Name="ListFileModified"
+                                           Grid.Column="2"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,0,0"
+                                           FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+                                <TextBlock x:Name="ListFileType"
+                                           Grid.Column="4"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,0,0"
+                                           FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
             </Grid>
         </Grid>
 

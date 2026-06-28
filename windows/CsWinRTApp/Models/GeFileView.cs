@@ -49,6 +49,9 @@ namespace CsWinRTApp.Models
             }
         }
 
+        public string LastModifiedDisplay =>
+            FileInfo.LastModified == DateTime.MinValue ? "" : FileInfo.LastModified.ToString("yyyy/MM/dd HH:mm");
+
         public int TreeLevel { get; set; } = 0;
         public bool IsExpanded { get; set; } = false;
 

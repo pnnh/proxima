@@ -70,11 +70,6 @@ docker/assets
 # Graphify
 graphify-out/
 
-# Beads / Dolt files (added by bd init)
-.dolt/
-*.db
-.beads-credential-key
-
 .codebase-memory/
 .codebase/
 
@@ -83,3 +78,6 @@ windows/CppWinRTProjection/nuget/
 
 # Logs
 *.log
+
+# AI Agent计划文件目录
+/plan/

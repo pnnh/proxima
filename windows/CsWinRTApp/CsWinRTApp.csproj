@@ -26,6 +26,7 @@
       duplicate entries. Suppress NETSDK1152 so the build succeeds; the files are identical.
     -->
     <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+    <SatelliteResourceLanguages>en-us;fr-FR;es-ES;ja-JP;de-DE;pt-PT;zh-CN;zh-TW</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="Assets\developer2.jpg" />
