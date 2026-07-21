@@ -1,0 +1,22 @@
+.beads/issues.jsonl
+  s_ecf3c55c442264::t_deb0b53500b259 35
+.beads/interactions.jsonl
+  s_ecf3c55c442264::t_deb0b53500b259 78
+  s_ecf3c55c442264::t_2f4a26fb0ed6c2 76-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.0",
+  "base_commit_sha": "a16314291eab5686b763497be26e7056acf44e3f",
+  "prompts": {},
+  "sessions": {
+    "s_ecf3c55c442264": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c135fa25-5428-4657-9abf-3f4d65a6e2af",
+        "model": "gpt-4.1"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

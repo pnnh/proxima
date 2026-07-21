@@ -1,0 +1,30 @@
+scripts/install-vcpkg-slow.sh
+  s_9450fb7c81c5cc::t_3740bc72340483 1-7,10-21,24-26,29-31,37-50
+  s_9450fb7c81c5cc::t_223f484fb69940 8-9,23,27-28,32-36
+  s_9450fb7c81c5cc::t_9cc1410f1fd8aa 22
+scripts/install-vcpkg-slow.ps1
+  s_9450fb7c81c5cc::t_71f162a6527281 6-31
+CMakePresets.json
+  h_de2c1989c48e7b 14,23,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.7",
+  "base_commit_sha": "5def98ea1f3852b362b3cb5766523727964267a1",
+  "prompts": {},
+  "humans": {
+    "h_de2c1989c48e7b": {
+      "author": "xspanni <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_9450fb7c81c5cc": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b1dac70e-2fc4-4a22-be38-aa18ac60f8eb",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "xspanni <xspanni@gmail.com>"
+    }
+  }
+}

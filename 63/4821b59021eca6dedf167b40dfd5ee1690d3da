@@ -1,0 +1,50 @@
+windows/CsWinRTApp/Services/FileService.cs
+  s_bfafeb77ea0a98::t_f90c73f2d3abea 14,229-235
+Directory.Build.props
+  s_df0ca5e67cff42::t_9f5179d363b13b 4-9,13-25
+proxima.code-workspace
+  h_d02c471fbc535d 40,42-43,50-52
+.beads/issues.jsonl
+  s_bfafeb77ea0a98::t_fa19a10cfbb7bc 4
+windows/CsWinRTApp/Services/WebPImageService.cs
+  s_bfafeb77ea0a98::t_9dca9493457a8a 271-272,274-280
+  s_bfafeb77ea0a98::t_895d8e76c19b77 193,195-196,201
+  s_bfafeb77ea0a98::t_95e68fa4b84908 2,148
+  s_bfafeb77ea0a98::t_ae08224b638f85 80,82-90,94-95,100-103,107,111,114-115,118,120-121,123-126,128-130,132-134,136,138-139,141-142,145-147
+  s_bfafeb77ea0a98::t_849c394ba577be 15
+windows/CsWinRTApp/CsWinRTApp.csproj
+  s_df0ca5e67cff42::t_1b9ad274377b88 23-28
+windows/CppWinRTComponent/CppWinRTComponent.vcxproj
+  h_d02c471fbc535d 105-106,120-123
+.beads/interactions.jsonl
+  s_bfafeb77ea0a98::t_fa19a10cfbb7bc 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.0",
+  "base_commit_sha": "634821b59021eca6dedf167b40dfd5ee1690d3da",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_bfafeb77ea0a98": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "82397586-eb58-40c0-9ac9-e5f625ff2837",
+        "model": "gpt-4.1"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    },
+    "s_df0ca5e67cff42": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c042ba22-8028-47bb-b3f4-2b96a97a9c7b",
+        "model": "gpt-4.1"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
