@@ -22,7 +22,6 @@
 ├── CppWinRTComponent/  # Windows C++/WinRT 原生组件
 ├── CppWinRTProjection/ # CsWinRT 投影工程
 ├── justitia/           # Web / PWA 客户端（React + TypeScript）
-├── pulsar/             # C++ 后端服务
 ├── src/                # Rust 后端服务（Shine，Axum + Tokio）
 ├── euler/              # iOS 备用工程
 ├── macos/              # macOS 平台原生 C++ 辅助库
@@ -145,16 +144,6 @@ npm run build  # 生产构建
 cargo build
 cargo run
 ```
-
-#### C++ — `pulsar/`
-
-| 项目   | 技术                                               |
-|------|----------------------------------------------------|
-| HTTP | 自实现路由（controllers/）                           |
-| 语言   | C++23                                              |
-| 构建   | CMake + vcpkg                                      |
-
----
 
 ## 基础库 — `quark/`（MTQuark）
 

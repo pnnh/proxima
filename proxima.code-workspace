@@ -11,7 +11,6 @@
 		},
 		"chat.tools.terminal.autoApprove": {
 			"rtk": true,
-			"bd": true,
 			"SRCROOT": true,
 			"xcodebuild": true,
 			"otool": true,
