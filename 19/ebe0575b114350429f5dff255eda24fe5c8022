@@ -1,0 +1,46 @@
+macos/Kepler.xcodeproj/project.pbxproj
+  s_7836333a96daf2::t_3e264bccc4119c 123
+  s_7836333a96daf2::t_7bead058e76cc8 264-283
+  s_7836333a96daf2::t_a69257bd0d14c0 61
+  s_7836333a96daf2::t_12e3094af06e15 164,169
+  s_7836333a96daf2::t_4e7189f7093bb5 11
+  s_7836333a96daf2::t_7c0991f2823f45 33-43
+.beads/issues.jsonl
+  s_7836333a96daf2::t_ebd7ae0ddcd4a2 1
+macos/KeplerWorker/KeplerWorker.entitlements
+  s_7836333a96daf2::t_3592f19fd49124 1-10
+.beads/interactions.jsonl
+  s_66209422a9b4c4::t_1b7e31df85e1d2 18
+  s_66209422a9b4c4::t_d3a36433c1d8c5 19
+  s_66209422a9b4c4::t_d232414fc8d2e5 17
+macos/native/module.modulemap
+  s_7836333a96daf2::t_4d6ded26f98d97 4
+macos/native/worker_manager/worker_manager.h
+  s_7836333a96daf2::t_a5731e72cf193d 1-18
+macos/native/worker_manager/worker_manager.cpp
+  s_7836333a96daf2::t_8006ec29de22a6 1-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "19ebe0575b114350429f5dff255eda24fe5c8022",
+  "prompts": {},
+  "sessions": {
+    "s_66209422a9b4c4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ccc0b86-0947-4766-adfc-085ffa0ddeef",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    },
+    "s_7836333a96daf2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1439d7a3-7d1d-4785-83eb-818c4013981a",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

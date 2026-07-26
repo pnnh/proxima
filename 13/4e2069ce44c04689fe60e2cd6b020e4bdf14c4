@@ -1,0 +1,67 @@
+windows/CsWinRTApp/Services/WorkerService.cs
+  s_f451e782e2205e::t_acf12ed1086f24 178-191
+.beads/interactions.jsonl
+  s_f451e782e2205e::t_1ddadb6c6ef54c 11
+  s_f451e782e2205e::t_3347d1e80cc8e2 8-9
+  s_f451e782e2205e::t_1fd9790891f8a6 10
+windows/WorkerProcess/model_loader.cpp
+  s_f451e782e2205e::t_fc0f19a9842f12 103,105,119
+  s_f451e782e2205e::t_83f7270fb8959c 59-63,65,67-68,70-74,76-81,84-93,95,102,104,106-113,115,117-118,120-125
+  s_f451e782e2205e::t_7d09607e5034e8 66,114
+windows/WorkerProcess/model_loader.h
+  h_d02c471fbc535d 5,38-41,54,56,59-60
+windows/CsWinRTApp/Pages/SettingsPage.xaml.cs
+  s_f451e782e2205e::t_acd750c402b807 1-33
+windows/CppWinRTComponent/WorkerManager.h
+  s_f451e782e2205e::t_2760081cccd123 44-46
+windows/CppWinRTComponent/WorkerManager.cpp
+  s_f451e782e2205e::t_de93befa876137 489-490,492-550
+windows/CsWinRTApp/Pages/ModelTestPage.xaml
+  s_f451e782e2205e::t_b2cafc9dabffdd 1-118
+windows/CppWinRTComponent/WorkerManager.idl
+  s_f451e782e2205e::t_d62ed7a590f383 68-72
+windows/common/ipc_protocol.h
+  s_f451e782e2205e::t_54681aa6adcea9 28
+windows/WorkerProcess/main.cpp
+  s_f451e782e2205e::t_f3cc460b18a565 129-159
+windows/CsWinRTApp/Pages/MainPage.xaml.cs
+  s_f451e782e2205e::t_85873eecdb7b4f 107-111
+.beads/issues.jsonl
+  s_f451e782e2205e::t_e48877238b1290 9
+  s_f451e782e2205e::t_4da8293aee97ba 1,10-11
+  s_f451e782e2205e::t_b1ca47d1c19155 2
+  s_f451e782e2205e::t_b6b01acde1a5a0 3
+windows/WorkerProcess/analysis_engine.cpp
+  s_f451e782e2205e::t_f7803a710bd0b1 26
+windows/CsWinRTApp/Services/ModelDiscoveryService.cs
+  s_f451e782e2205e::t_70a1dfd81cd2d4 1-68
+windows/WorkerProcess/analysis_engine.h
+  s_f451e782e2205e::t_1d9b139928b49e 8-11,14-23
+windows/CsWinRTApp/Pages/ModelTestPage.xaml.cs
+  s_f451e782e2205e::t_479c1bf116dd1a 1-102
+windows/CsWinRTApp/Pages/SettingsPage.xaml
+  s_f451e782e2205e::t_fd57081d04ed28 1-68
+windows/CsWinRTApp/Pages/MainPage.xaml
+  s_f451e782e2205e::t_9e04a3d1d2e9b1 88-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "134e2069ce44c04689fe60e2cd6b020e4bdf14c4",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f451e782e2205e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5518a212-364e-41ae-a567-fb4b6a29bfb5",
+        "model": "unknown"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

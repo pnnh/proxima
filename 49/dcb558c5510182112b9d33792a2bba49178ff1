@@ -1,0 +1,60 @@
+.claude/settings.local.json
+  5688e1302650c07a 1-4,11-13
+  bd97e91861ab0ee2 5-9
+  h_0d098b1c016293 10
+AGENTS.md
+  efb02a03cd444c91 80,82,106-107,134
+Kepler/Pages/MainPage.swift
+  bd97e91861ab0ee2 154,686-691
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "49dcb558c5510182112b9d33792a2bba49178ff1",
+  "prompts": {
+    "5688e1302650c07a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4ca433ab-6e62-41aa-b62d-617166bb43e7",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 7,
+      "overriden_lines": 0
+    },
+    "bd97e91861ab0ee2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b938ff72-5c21-44ae-b94c-07036d9bcec5",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 11,
+      "total_deletions": 5,
+      "accepted_lines": 12,
+      "overriden_lines": 0
+    },
+    "efb02a03cd444c91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60d3de90-4b75-4f6e-bea4-022915e1b764",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 5,
+      "total_deletions": 5,
+      "accepted_lines": 5,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}

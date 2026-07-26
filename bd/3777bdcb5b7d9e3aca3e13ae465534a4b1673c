@@ -1,0 +1,30 @@
+Kepler/Services/AppLanguage.swift
+  h_0d098b1c016293 89-91,96,99-100,102
+Kepler/Pages/SettingsPage.swift
+  50318e5efb84d809 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.4",
+  "base_commit_sha": "bd3777bdcb5b7d9e3aca3e13ae465534a4b1673c",
+  "prompts": {
+    "50318e5efb84d809": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b0aed371-8495-4a58-a621-e07abfdbd2a5",
+        "model": "copilot/claude-sonnet-4.6"
+      },
+      "human_author": "larry",
+      "messages": [],
+      "total_additions": 2,
+      "total_deletions": 6,
+      "accepted_lines": 969,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_0d098b1c016293": {
+      "author": "larry"
+    }
+  }
+}

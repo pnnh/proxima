@@ -1,0 +1,16 @@
+CMakeLists.txt
+  h_6465a203f88bd5 265,267
+Kepler.xcworkspace/contents.xcworkspacedata
+  h_6465a203f88bd5 5,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "eb2a6a252f70feedd16ff7f1cc6dc474f1441a09",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

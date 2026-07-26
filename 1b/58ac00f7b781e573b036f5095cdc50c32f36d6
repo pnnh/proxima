@@ -1,0 +1,31 @@
+.beads/interactions.jsonl
+  s_f451e782e2205e::t_4da8293aee97ba 15
+  s_f451e782e2205e::t_e48877238b1290 16
+  s_f451e782e2205e::t_b1ca47d1c19155 12-13
+  s_f451e782e2205e::t_ba9a17928c7d77 14
+windows/CsWinRTApp/CsWinRTApp.csproj
+  h_d02c471fbc535d 73-74,80-89,132-135
+windows/CsWinRTApp/Package.appxmanifest
+  h_d02c471fbc535d 44-46,54-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "1b58ac00f7b781e573b036f5095cdc50c32f36d6",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f451e782e2205e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5518a212-364e-41ae-a567-fb4b6a29bfb5",
+        "model": "unknown"
+      },
+      "human_author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

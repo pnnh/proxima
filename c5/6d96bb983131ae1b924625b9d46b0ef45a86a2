@@ -1,0 +1,26 @@
+macos/native/README.md
+  h_6465a203f88bd5 4
+CMakeLists.txt
+  h_6465a203f88bd5 276-278,280,285-286
+macos/Kepler.xcodeproj/project.pbxproj
+  h_6465a203f88bd5 1-543
+macos/.gitignore
+  h_6465a203f88bd5 2
+Kepler.xcworkspace/contents.xcworkspacedata
+  h_6465a203f88bd5 5
+macos/native/logger/logger.h
+  h_6465a203f88bd5 4,7
+macos/native/svgutil/svgutil.h
+  h_6465a203f88bd5 4,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "c56d96bb983131ae1b924625b9d46b0ef45a86a2",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

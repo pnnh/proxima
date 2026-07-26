@@ -1,0 +1,59 @@
+macos/KeplerWorker/xpc_handler.cpp
+  h_6465a203f88bd5 56-80
+macos/native/worker_manager/worker_manager.h
+  h_6465a203f88bd5 14-21
+macos/Kepler/Services/ModelDiscoveryService.swift
+  h_6465a203f88bd5 4-10,13,15-30,34,37-39
+common/ipc/ipc_protocol.h
+  h_6465a203f88bd5 13
+.beads/issues.jsonl
+  ai_agent 14
+macos/native/worker_manager/worker_manager.cpp
+  h_6465a203f88bd5 7,27-40,90-121
+macos/Kepler/Kepler.entitlements
+  h_6465a203f88bd5 11-15
+macos/Kepler/Services/WorkerService.swift
+  h_6465a203f88bd5 4,6-9,18-22,32,46-62
+.beads/interactions.jsonl
+  s_2990514232d748::t_ba980422dce372 27-30
+  s_2990514232d748::t_a748a575ba0c8a 31
+  s_2990514232d748::t_d1be9b2114ddeb 32
+  s_a715bc67757a6b::t_fcd8f4c5c27ae9 26
+macos/KeplerWorker/KeplerWorker.entitlements
+  h_6465a203f88bd5 9-13
+proxima.code-workspace
+  h_6465a203f88bd5 13-15
+common/services/model_loader/model_loader.cpp
+  h_6465a203f88bd5 96-102,104,122-126,128-132,134,136,138-150,153
+macos/Kepler/Pages/ModelTest/ModelTestPage.swift
+  h_6465a203f88bd5 5,11-12,20,30-43,46,50-61,70-89,93,120-133,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "fb1531670e06eccc848632bc0d6630b6a6456d9d",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_2990514232d748": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "67b6069e-9cec-4c08-925a-b4304b2d6051",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    },
+    "s_a715bc67757a6b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00599364-a4ed-4c25-b711-4eaa31d28785",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

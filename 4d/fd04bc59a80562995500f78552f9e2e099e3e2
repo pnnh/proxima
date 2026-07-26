@@ -1,0 +1,31 @@
+gravity/macos/svgutil/svgutil.cpp
+  s_f9ae6bdbfd9b84::t_7ea96ae3c8ba0f 2
+kepler/Kepler.xcodeproj/project.pbxproj
+  s_f9ae6bdbfd9b84::t_5f3e4b41aba4bf 50
+  s_f9ae6bdbfd9b84::t_ba6acac4afa1dc 57
+  s_f9ae6bdbfd9b84::t_8df8ee48cd8873 455-522
+CMakeLists.txt
+  h_6465a203f88bd5 277-278,284
+  s_f9ae6bdbfd9b84::t_4878f55f160577 276
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "4dfd04bc59a80562995500f78552f9e2e099e3e2",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_f9ae6bdbfd9b84": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad0c0d3b-cbd3-434b-a1ec-fed688e6c7d6",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

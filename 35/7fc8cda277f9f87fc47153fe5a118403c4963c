@@ -1,0 +1,34 @@
+.beads/interactions.jsonl
+  s_4307ef85ecf82d::t_a605052ae3bfc3 34
+  s_4307ef85ecf82d::t_7c4380397f7be3 33
+macos/Kepler.xcodeproj/project.pbxproj
+  h_6465a203f88bd5 21-30,127
+.beads/issues.jsonl
+  s_4307ef85ecf82d::t_7c4380397f7be3 2
+  s_4307ef85ecf82d::t_a605052ae3bfc3 1
+macos/KeplerWorker/KeplerWorker-Bridging-Header.h
+  h_6465a203f88bd5 8-15,23-26
+macos/KeplerWorker.xcodeproj/project.pbxproj
+  h_6465a203f88bd5 309,356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "357fc8cda277f9f87fc47153fe5a118403c4963c",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_4307ef85ecf82d": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "07f5b081-17f4-49d7-9439-97a0c93af249",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

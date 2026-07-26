@@ -1,0 +1,21 @@
+.gitattributes
+  s_007ba04dae6f7a::t_8c5ea60439e555 1-15
+web/justitia/public/images/logo256.svg
+  s_007ba04dae6f7a::t_195a1c34705131 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "ad06806875f52fefbcaa9952afaa78e988a1c42a",
+  "prompts": {},
+  "sessions": {
+    "s_007ba04dae6f7a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "7af2b39b-4f3d-4833-9bf9-d80143dc8f44",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}

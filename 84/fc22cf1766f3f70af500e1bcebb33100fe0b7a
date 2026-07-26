@@ -1,0 +1,14 @@
+.gitignore
+  h_d02c471fbc535d 75-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.4",
+  "base_commit_sha": "84fc22cf1766f3f70af500e1bcebb33100fe0b7a",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}

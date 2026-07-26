@@ -1,0 +1,44 @@
+.gitignore
+  h_6465a203f88bd5 20-23
+magnetic/process/model_loader.cpp
+  h_6465a203f88bd5 1,55,63,69
+vcpkg/ports/llama-cpp/cmake-config.diff
+  h_6465a203f88bd5 5-7
+vcpkg/ports/llama-cpp/vcpkg.json
+  h_6465a203f88bd5 29
+  s_c2ae6c58b2f7bd::t_405da206f86e4f 3
+vcpkg/ports/llama-cpp/portfile.cmake
+  s_c2ae6c58b2f7bd::t_6e2211f242cc4c 36
+  h_6465a203f88bd5 5,37,42-47
+magnetic/CMakeLists.txt
+  h_6465a203f88bd5 5,89
+magnetic/server/service_impl.cpp
+  h_6465a203f88bd5 5,81-100,138-146,152,230-232,234-236,239,246-249,253,257
+kepler/Kepler/Pages/ModelTest/ModelTestPage.swift
+  h_6465a203f88bd5 33-34
+magnetic/model_loader/analysis_engine.cpp
+  h_6465a203f88bd5 19-37,39-49,53-54,69,75
+proxima.code-workspace
+  h_6465a203f88bd5 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.10",
+  "base_commit_sha": "b0253b2de7c5417bc4b66211c231b4e8eec15c74",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_c2ae6c58b2f7bd": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "bd900c7d-3eec-4ee3-8372-4c07fe312fc6",
+        "model": "gpt-4.1"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
