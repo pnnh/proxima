@@ -40,7 +40,9 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+*Language (宪章原则 I)：本 plan 及同特性 research/data-model/quickstart/contracts 的说明性文字 MUST 使用简体中文；API/路径/库名等标识符可保留英文。*
+
+[Gates determined based on constitution file — 对照 `.specify/memory/constitution.md` 原则 I–V]
 
 ## Project Structure
 

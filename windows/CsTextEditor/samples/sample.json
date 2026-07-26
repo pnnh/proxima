@@ -1,0 +1,6 @@
+{
+  "name": "CsTextEditor",
+  "version": 1,
+  "features": ["open", "save", "highlight"],
+  "enabled": true
+}

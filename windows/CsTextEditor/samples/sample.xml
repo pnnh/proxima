@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample XML for syntax highlighting -->
+<root>
+  <item id="1" name="hello" />
+  <item id="2" name="world" />
+</root>

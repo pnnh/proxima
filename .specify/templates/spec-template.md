@@ -8,6 +8,8 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+**语言（宪章原则 I）**：用户故事、验收场景、功能需求、成功标准等说明性文字 MUST 使用简体中文；类名、路径、协议等技术标识可保留英文。
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
