@@ -1,0 +1,16 @@
+Gliese.slnx
+  h_d02c471fbc535d 13-18,28-32
+windows/CsWinRTApp/CsWinRTApp.csproj
+  h_d02c471fbc535d 87-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "2abac23eceda502bcf6894ff70daf78b39b83d9a",
+  "prompts": {},
+  "humans": {
+    "h_d02c471fbc535d": {
+      "author": "pnnh <linyangz@outlook.com>"
+    }
+  }
+}
