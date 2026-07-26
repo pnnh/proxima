@@ -2,47 +2,81 @@
   "hooks": {
     "PostToolUse": [
       {
-        "hooks": [],
-        "matcher": "Task"
+        "matcher": "Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code post-task'"
+          }
+        ]
       },
       {
-        "hooks": [],
-        "matcher": "TodoWrite"
+        "matcher": "TodoWrite",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code post-todo'"
+          }
+        ]
       }
     ],
     "PreToolUse": [
       {
-        "hooks": [],
-        "matcher": "Task"
+        "matcher": "Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code pre-task'"
+          }
+        ]
       },
       {
-        "hooks": [ 
-        ],
-        "matcher": "Skill"
+        "matcher": "Skill",
+        "hooks": []
       }
     ],
     "SessionEnd": [
       {
-        "hooks": [],
-        "matcher": ""
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code session-end'"
+          }
+        ]
       }
     ],
     "SessionStart": [
       {
-        "hooks": [],
-        "matcher": ""
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then printf \"%s\\n\" \"{\\\"systemMessage\\\":\\\"\\\\n\\\\nEntire CLI is enabled but not installed or not on PATH.\\\\nInstallation guide: https://docs.entire.io/cli/installation#installation-methods\\\"}\"; exit 0; fi; exec entire hooks claude-code session-start'"
+          }
+        ]
       }
     ],
     "Stop": [
       {
-        "hooks": [],
-        "matcher": ""
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code stop'"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
       {
-        "hooks": [],
-        "matcher": ""
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'if ! command -v entire >/dev/null 2>&1; then exit 0; fi; exec entire hooks claude-code user-prompt-submit'"
+          }
+        ]
       }
     ]
   },
@@ -58,6 +92,8 @@
       "Bash(rtk find *)",
       "Bash(rtk ls *)"
     ],
-    "deny": []
+    "deny": [
+      "Read(./.entire/metadata/**)"
+    ]
   }
 }

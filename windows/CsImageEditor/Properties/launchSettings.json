@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "CsImageEditor (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "CsImageEditor (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

@@ -78,15 +78,16 @@
     <PackageReference Include="Google.Protobuf" Version="3.35.0" />
     <PackageReference Include="Grpc.Net.Client" Version="2.80.0" />
     <PackageReference Include="Grpc.Tools" Version="2.80.0" PrivateAssets="All" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.12" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
 
   <!-- Proto codegen: generate C# stubs from the shared service.proto -->
   <ItemGroup>
-    <Protobuf Include="..\..\magnetic\protocol\service.proto" GrpcServices="Client" AdditionalImportDirs="..\..\magnetic\vendor\googleapis" ProtoRoot="..\..\magnetic\protocol" />
-    <Protobuf Include="..\..\magnetic\vendor\googleapis\google\api\annotations.proto" GrpcServices="None" AdditionalImportDirs="..\..\magnetic\vendor\googleapis" ProtoRoot="..\..\magnetic\vendor\googleapis" />
-    <Protobuf Include="..\..\magnetic\vendor\googleapis\google\api\http.proto" GrpcServices="None" AdditionalImportDirs="..\..\magnetic\vendor\googleapis" ProtoRoot="..\..\magnetic\vendor\googleapis" />
-    <Protobuf Include="..\..\vulcan\protocol\vulcan.proto" GrpcServices="Client" ProtoRoot="..\..\vulcan\protocol" />
+    <Protobuf Include="..\..\services\magnetic\protocol\service.proto" GrpcServices="Client" AdditionalImportDirs="..\..\services\magnetic\vendor\googleapis" ProtoRoot="..\..\services\magnetic\protocol" />
+    <Protobuf Include="..\..\services\magnetic\vendor\googleapis\google\api\annotations.proto" GrpcServices="None" AdditionalImportDirs="..\..\services\magnetic\vendor\googleapis" ProtoRoot="..\..\services\magnetic\vendor\googleapis" />
+    <Protobuf Include="..\..\services\magnetic\vendor\googleapis\google\api\http.proto" GrpcServices="None" AdditionalImportDirs="..\..\services\magnetic\vendor\googleapis" ProtoRoot="..\..\services\magnetic\vendor\googleapis" />
+    <Protobuf Include="..\..\services\vulcan\protocol\vulcan.proto" GrpcServices="Client" ProtoRoot="..\..\services\vulcan\protocol" />
   </ItemGroup>
 
   <ItemGroup>

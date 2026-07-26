@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "CsTextEditor (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "CsTextEditor (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
