@@ -1,7 +1,7 @@
 #include "location.h"
 
-#include "proxima/models/location.h"
-#include "proxima/services/location_service.h"
+#include "models/location.h"
+#include "services/location_service.h"
 #include "quark/infra/utils/md5.h"
 #include <QUrl>
 #include <filesystem>

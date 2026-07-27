@@ -4,7 +4,7 @@
 #include <qdir.h>
 #include <qdiriterator.h>
 
-#include "proxima/models/location.h"
+#include "models/location.h"
 #include "quark/services/database/sqlite_service.h"
 
 proxima::LocationService::LocationService() {
