@@ -1,0 +1,40 @@
+CMakeLists.txt
+  s_ef04764d39031f::t_53106b24b09556 132
+  s_ef04764d39031f::t_1059f0415c414b 134-138
+  s_ef04764d39031f::t_80d6b61d7214fd 77
+  s_ef04764d39031f::t_b374684ffc7d45 133
+  s_ef04764d39031f::t_3950ccbb905b4f 139
+linux/proxima/CMakeLists.txt
+  h_6465a203f88bd5 44
+  s_ef04764d39031f::t_cb8fd7ba8dd8bb 1-43,46-130
+  s_ef04764d39031f::t_8b29fa7d26800f 45
+linux/proxima/services/location_service.cpp
+  h_6465a203f88bd5 1-123
+linux/proxima/services/threads/SyncThread.cpp
+  h_6465a203f88bd5 1-31
+linux/proxima/content/sources/location.cpp
+  h_6465a203f88bd5 1-103
+linux/proxima/services/location_service.h
+  h_6465a203f88bd5 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "76a102d4326ead54a7e173a3528eedc88ab1571b",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_ef04764d39031f": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1785135176834",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
