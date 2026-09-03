@@ -1,0 +1,23 @@
+CMakeLists.txt
+  s_0ec9237bc503c8::t_0c4c6419bc15fe 73-79
+macos/kepler/Kepler.xcodeproj/project.pbxproj
+  s_0ec9237bc503c8::t_b207e5f121f4f0 45
+  s_0ec9237bc503c8::t_7988016e9f81c8 443-444,452-453,458-459,467
+  s_0ec9237bc503c8::t_eaf4a4a6f949ce 495-496,504-505,510-511,519
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "764baae5a8de64efe6a1590b1e3cecacc9cfede6",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9237bc503c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dace0c05-c8c5-4e65-9571-80e35bca5afe",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
