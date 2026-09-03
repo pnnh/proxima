@@ -258,10 +258,7 @@ struct PSMainPage: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-                .onTapGesture {
-                    isSearchFieldExpanded = false
-                    searchKeyword = ""
-                }
+                .onTapGesture { exitSearch() }
             TextField("Search", text: $searchKeyword)
                 .textFieldStyle(.plain)
                 .frame(width: 180)
@@ -269,21 +266,27 @@ struct PSMainPage: View {
                 ProgressView()
                     .controlSize(.small)
             } else if !searchKeyword.isEmpty {
-                Button(action: { searchKeyword = "" }) {
+                Button(action: exitSearch) {
                     Image(systemName: "xmark.circle.fill")
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
             }
+            // Invisible Esc handler — SwiftUI's keyboard-shortcut registration is more
+            // reliable than .onExitCommand for a TextField hosted inside a toolbar item
+            // (see research.md §10), so both paths are kept as a safety net.
+            Button(action: exitSearch) {
+                EmptyView()
+            }
+            .keyboardShortcut(.escape, modifiers: [])
+            .frame(width: 0, height: 0)
+            .opacity(0)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
         .background(RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.controlBackgroundColor)))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3), lineWidth: 0.5))
-        .onExitCommand {
-            isSearchFieldExpanded = false
-            searchKeyword = ""
-        }
+        .onExitCommand(perform: exitSearch)
     }
 
     /// Below-results hint: index-not-ready takes priority over the
@@ -448,16 +451,27 @@ struct PSMainPage: View {
 
             // ── Current location title (centre) ──────────────────
             ToolbarItem(placement: .principal) {
-                if let dir = currentDirectory {
-                    Text(principalTitle)
-                        .font(.headline)
-                        .background(Color.clear)
-                        .help(dir.path)
-                } else {
-                    Text("Kepler")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                        .background(Color.clear)
+                Group {
+                    if let dir = currentDirectory {
+                        Text(principalTitle)
+                            .font(.headline)
+                            .background(Color.clear)
+                            .help(dir.path)
+                    } else {
+                        Text("Kepler")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                            .background(Color.clear)
+                    }
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    // Clicking the (otherwise blank-looking) title area exits search,
+                    // but only when the keyword is empty — a non-empty keyword must
+                    // never be discarded by an incidental click (FR-024).
+                    if isSearchFieldExpanded && searchKeyword.trimmingCharacters(in: .whitespaces).isEmpty {
+                        exitSearch()
+                    }
                 }
             }.sharedBackgroundVisibility(.hidden)
 
@@ -474,47 +488,50 @@ struct PSMainPage: View {
                         .help(isCurrentLocationReadonly
                               ? "This location doesn't support search (read-only)."
                               : "Search")
-
-                        Button(action: { showNewFolderSheet = true }) {
-                            Image(systemName: "folder.badge.plus")
-                        }
-                        .disabled(currentDirectory == nil)
-                        .help(appLanguage.text(.newFolder))
-
-                        Button(action: { showNewFileSheet = true }) {
-                            Image(systemName: "doc.badge.plus")
-                        }
-                        .disabled(currentDirectory == nil)
-                        .help(appLanguage.text(.newTextFile))
-
-                        Divider()
-
-                        Button(action: { sortAscending.toggle() }) {
-                            Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
-                        }
-                        .help(sortAscending ? appLanguage.text(.sortAscendingHelp) : appLanguage.text(.sortDescendingHelp))
-
-                        Divider()
-
-                        Button(action: { showHiddenFiles.toggle() }) {
-                            Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
-                        }
-                        .help(showHiddenFiles ? appLanguage.text(.showHiddenFiles) : appLanguage.text(.hideHiddenFiles))
-
-                        Button(action: { showExcluded.toggle() }) {
-                            Image(systemName: "xmark.circle")
-                        }
-                        .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
-                        .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
-
-                        Picker(appLanguage.text(.viewMode), selection: $viewMode) {
-                            Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
-                            Image(systemName: "list.bullet").tag(ViewMode.list)
-                        }
-                        .pickerStyle(.segmented)
-                        .help(appLanguage.text(.switchViewMode))
-                        .frame(width: 64)
                     }
+
+                    // Remaining actions stay visible while the search field is expanded
+                    // (FR-005 update, 2026-09-04) — the system's native toolbar overflow
+                    // menu handles narrow windows instead of hiding them ourselves.
+                    Button(action: { showNewFolderSheet = true }) {
+                        Image(systemName: "folder.badge.plus")
+                    }
+                    .disabled(currentDirectory == nil)
+                    .help(appLanguage.text(.newFolder))
+
+                    Button(action: { showNewFileSheet = true }) {
+                        Image(systemName: "doc.badge.plus")
+                    }
+                    .disabled(currentDirectory == nil)
+                    .help(appLanguage.text(.newTextFile))
+
+                    Divider()
+
+                    Button(action: { sortAscending.toggle() }) {
+                        Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
+                    }
+                    .help(sortAscending ? appLanguage.text(.sortAscendingHelp) : appLanguage.text(.sortDescendingHelp))
+
+                    Divider()
+
+                    Button(action: { showHiddenFiles.toggle() }) {
+                        Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
+                    }
+                    .help(showHiddenFiles ? appLanguage.text(.showHiddenFiles) : appLanguage.text(.hideHiddenFiles))
+
+                    Button(action: { showExcluded.toggle() }) {
+                        Image(systemName: "xmark.circle")
+                    }
+                    .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
+                    .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
+
+                    Picker(appLanguage.text(.viewMode), selection: $viewMode) {
+                        Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
+                        Image(systemName: "list.bullet").tag(ViewMode.list)
+                    }
+                    .pickerStyle(.segmented)
+                    .help(appLanguage.text(.switchViewMode))
+                    .frame(width: 64)
                 }
 
                 switch panelState {
@@ -739,6 +756,13 @@ struct PSMainPage: View {
                 searchErrorCode    = nil
             }
         }
+    }
+
+    /// Collapses the search field and clears the keyword — shared by the
+    /// Esc handlers, the clear icon, and tapping the blank title bar area.
+    private func exitSearch() {
+        isSearchFieldExpanded = false
+        searchKeyword = ""
     }
 
     /// Runs a vulcan keyword search scoped to the currently selected location

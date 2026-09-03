@@ -65,3 +65,21 @@
 - **Rationale**: 与「源码为真相」「简洁优先」一致——`unofficial-sqlite3` 已经是仓库根 `vcpkg.json` 声明的依赖并有 `gravity` 模块的成功先例，直接复用同一 vcpkg 包比引入 quark 的封装层更简单、耦合更少。
 - **Alternatives considered**:
   - 复用 quark 的 `MTSqliteService` 封装——需要额外链接 quark 相关目标/头文件，为一个独立的跨平台 gRPC 服务引入了 Qt 桌面应用生态的间接依赖，予以否决。
+
+## 9. 搜索工具栏布局：不隐藏其它按钮（2026-09-04 增量）
+
+- **Decision**: `ToolbarItemGroup(.primaryAction)` 内，搜索展开时 `searchFieldView` 与其余按钮并列渲染（不再是 `if isSearchFieldExpanded { 只显示搜索框 } else { 只显示其余按钮 }` 的二选一结构）；窗口过窄导致工具栏放不下全部元素时，交给 macOS 原生 `NSToolbar` 的溢出（"»"）机制处理，不写任何自适应宽度代码。
+- **Rationale**: SwiftUI 的 `.toolbar` 修饰符在 macOS 上底层即映射为 `NSToolbarItem`，继承 `NSToolbar` 本身「放不下的项自动收进溢出菜单」的默认行为，零成本获得「窗口过窄时仍可用、不整体消失」的效果；2026-09-04 澄清已确认不引入 `NSSearchToolbarItem`/`NSToolbarDelegate` 桥接（架构级改动，代价与收益不成正比）。
+- **Alternatives considered**: 见 spec.md Clarifications 2026-09-04 关于 AppKit 桥接方案的讨论，已由用户明确否决。
+
+## 10. Esc 可靠退出搜索（2026-09-04 增量）
+
+- **Decision**: 在 `searchFieldView` 内新增一个不参与布局的 `Button`（`.keyboardShortcut(.escape, modifiers: [])`，配合 `.frame(width: 0, height: 0)` 或 `.hidden()` 隐藏其可视形态），点击时调用与退出逻辑相同的私有方法；保留既有 `.onExitCommand` 不删除。
+- **Rationale**: 实测/核实既有 `.onExitCommand` 修饰符依赖 AppKit 的 `cancelOperation:` 沿视图责任链传播到设置了该修饰符的祖先视图，而 SwiftUI 工具栏项在 macOS 上由独立的 `NSHostingView` 承载，其与主窗口内容视图的责任链关系不总是保证 `.onExitCommand` 能收到 Esc（已知的 SwiftUI/AppKit 工具栏薄弱点，与用户反馈的现象吻合）。`.keyboardShortcut` 走的是 SwiftUI 自身的命令/按键等价物注册机制（与菜单项、默认按钮的 Enter/Esc 处理是同一套），不依赖不确定的责任链传播，更可靠。两者并存作为双重保险，不产生冲突（一次 Esc 最多触发一次退出，因为两者都会先检查 `isSearchFieldExpanded` 状态是否仍为真）。
+- **Alternatives considered**: 仅修复/替换 `.onExitCommand` 单一路径——若该修饰符在此 macOS/Xcode 版本上确实完全不生效，单一路径修复无法验证其可靠性；保留双路径成本极低（几行代码），风险更低。
+
+## 11. 点击标题栏空白区域退出搜索（2026-09-04 增量）
+
+- **Decision**: 给 `.principal` `ToolbarItem` 中的标题 `Text`（`principalTitle`／`"Kepler"`）追加 `.onTapGesture`，仅当 `isSearchFieldExpanded && searchKeyword` 为空（trim 后）时执行退出；关键词非空时点击不触发任何行为。
+- **Rationale**: SwiftUI 的 `.toolbar` API 不暴露 NSToolbar 背景本身的点击事件——业务代码能获得点击回调的只有各个 `ToolbarItem`/`ToolbarItemGroup` 内部声明的 SwiftUI 视图。「标题栏空白区域」在当前技术栈下唯一可行的落地方式，是把手势加在视觉上最接近「空白」的 `.principal` 标题文字区域；这是本次分析确认的平台限制，不是需求被打折扣，而是「空白区域」概念在 SwiftUI 工具栏语境下的唯一可实现映射。
+- **Alternatives considered**: 通过 `NSApp.keyWindow`/`NSEvent.addLocalMonitorForEvents` 全局监听点击并判断点击位置是否落在工具栏空白区域——需要手动计算 NSToolbar 各子视图的屏幕坐标做命中测试，脆弱且随窗口尺寸/系统外观变化容易失准，复杂度与「简洁优先」不符，予以否决。

@@ -186,6 +186,29 @@ description: "Task list template for feature implementation"
 
 ---
 
+## Phase 10: Increment — 搜索工具栏布局与取消交互修复 (2026-09-04)
+
+**Goal**: 修复 spec.md 2026-09-04 澄清补充的 3 项遗漏行为——搜索展开时不隐藏其它工具栏按钮、Esc 可靠退出、clear 图标同时收起搜索框、新增点击标题栏空白区域退出（对应 FR-005 更新、FR-022~FR-024）
+
+**Independent Test**: 按 `quickstart.md` 场景 B 新增的第 2、6–10 条验证点手动验证
+
+**Scope**: 仅 `macos/kepler/Kepler/Pages/MainPage.swift`，不涉及 vulcan（C++）侧或 `contracts/vulcan.proto`
+
+### Implementation
+
+- [X] T042 [US2] 在 `macos/kepler/Kepler/Pages/MainPage.swift` 的 `PSMainPage` 中新增私有方法 `exitSearch()`：`isSearchFieldExpanded = false; searchKeyword = ""`，抽取为共享退出逻辑，供 T044/T045/T046 复用
+- [X] T043 [US2] 修改 `ToolbarItemGroup(placement: .primaryAction)` 结构：将 `if isSearchFieldExpanded { searchFieldView } else { <新建文件夹/新建文件/排序/隐藏文件/网格列表切换等按钮> }` 改为并列渲染——搜索展开时 `searchFieldView` 与其余按钮同时显示，不再二选一（对应 FR-005 更新）；窗口过窄时依赖系统原生工具栏溢出菜单，不新增自适应宽度代码（依赖 T042）
+- [X] T044 [US2] 修正 `searchFieldView` 中清除按钮（`xmark.circle.fill`）的 `action`，改为调用 `exitSearch()`（而不是仅清空 `searchKeyword`），使点击 clear 图标同时收起搜索框（对应 FR-023）（依赖 T042）
+- [X] T045 [US2] 在 `searchFieldView` 中新增一个不可见的 `Button(action: exitSearch)`，附加 `.keyboardShortcut(.escape, modifiers: [])` 并隐藏其可视形态（如 `.frame(width: 0, height: 0)` + `.opacity(0)` 或 `.buttonStyle(.plain).hidden()`）；同时将既有 `.onExitCommand` 闭包也改为调用 `exitSearch()`，两条路径并存作为双重保险（对应 FR-022，research.md §10）（依赖 T042）
+- [X] T046 [US2] 给 `.principal` `ToolbarItem` 中显示 `principalTitle`/`"Kepler"` 的 `Text` 追加 `.onTapGesture`：仅当 `isSearchFieldExpanded && searchKeyword.trimmingCharacters(in: .whitespaces).isEmpty` 为真时调用 `exitSearch()`；关键词非空时点击不触发任何行为（对应 FR-024、Edge Cases，research.md §11）（依赖 T042）
+- [X] T047 运行 `cd macos/kepler && xcodebuild -project Kepler.xcodeproj -scheme Kepler -configuration Debug -destination 'platform=macOS' build`，确认修复后 `BUILD SUCCEEDED`（依赖 T043–T046）
+- [ ] T048 按 `specs/007-vulcan-index-search/quickstart.md` 场景 B 第 2、6–10 条手动验证（其它按钮常驻可见、ESC 退出、clear 图标同时收起、空白区域点击的两种情形、溢出菜单可用性）（依赖 T047）
+- [X] T049 对照 `AGENTS.md` 2.3「精准手术式修改」自查本次 diff：确认改动仅集中在 `searchFieldView`、`.principal` ToolbarItem、`ToolbarItemGroup(.primaryAction)` 结构调整，未触及 `VulcanGRPCClient.swift`、`services/vulcan/*`、Feature 006 已实现的排序/列宽组件（依赖 T047）
+
+**Checkpoint**: 三个待修复的交互缺口全部修复，User Story 2 的搜索工具栏行为与 spec.md 最新版本一致
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -199,6 +222,7 @@ description: "Task list template for feature implementation"
 - **User Story 5 (Phase 7)**：依赖 US1（复用 `refreshLocationIndex(_:)` 与 `isIndexing` 机制）
 - **User Story 6 (Phase 8)**：依赖 US2（扩展 `performSearch()`）与 US1（扩展 `refreshLocationIndex(_:)`）
 - **Polish (Phase 9)**：依赖全部六个用户故事完成
+- **Increment (Phase 10)**：依赖 Phase 9 已完成的既有实现（在其基础上做行为修正）；仅涉及 US2 范围内的工具栏/搜索框代码，不依赖 US1/US3–US6 的新增工作
 
 ### 用户故事依赖说明
 
@@ -209,6 +233,7 @@ description: "Task list template for feature implementation"
 - Foundational 阶段：`T005`/`T006`（vulcan 索引/搜索实现）可并行；整个 vulcan 轨道（T003 完成后的 T004–T008）与整个 Kepler 轨道（T009–T012）可并行推进
 - 除 Foundational 阶段已注明的 `[P]` 外，其余任务均集中在 `MainPage.swift` 单文件或存在真实实现顺序依赖，不建议并行
 - Polish 阶段的 `T040`（quickstart 走查）与 `T041`（diff 自查）可并行，均需在 `T039` 构建通过之后
+- Increment 阶段：`T043`–`T046` 均改动 `searchFieldView`/工具栏同一区域，不建议并行；`T048`（quickstart 验证）与 `T049`（diff 自查）可并行，均需在 `T047` 构建通过之后
 
 ---
 
@@ -237,7 +262,7 @@ description: "Task list template for feature implementation"
 
 ## Notes
 
-- **T017/T024/T026/T030/T034/T038/T040（quickstart 手动 GUI 验证）保持未勾选**：实现代理所在环境无法截图/可视化操作，无法亲眼确认 Kepler 侧的表头、搜索框展开、加载图标、右键菜单等界面效果。已完成的替代验证：① 两端代码全部通过编译（`cmake --build ... vulcan_server`、`xcodebuild ... build` 均 `BUILD SUCCEEDED`，见 T039）；② vulcan 服务端逻辑通过一个临时 gRPC 测试客户端做了真实的端到端调用验证（启动 vulcan_server、对真实测试目录执行 `UpdateIndex`/`Search`，核对了索引文件数、关键词大小写不敏感匹配、`sub_dir` 范围过滤、LIKE 特殊字符转义、只读目录返回 `ERROR_CODE_LOCATION_READONLY`、从未建索引返回 `ERROR_CODE_INDEX_NOT_READY`、`.vulcan` 自身不被收录等场景，全部符合预期；测试脚手架验证后已从 `services/vulcan/CMakeLists.txt` 移除，不在最终 diff 中）。Kepler 侧的实际 GUI 交互效果仍需你在本机运行 Kepler.app 并按 `quickstart.md` 逐项核对后手动勾选。
+- **T017/T024/T026/T030/T034/T038/T040/T048（quickstart 手动 GUI 验证）保持未勾选**：实现代理所在环境无法截图/可视化操作，无法亲眼确认 Kepler 侧的表头、搜索框展开、加载图标、右键菜单、ESC/clear/点击空白区域退出等界面效果。已完成的替代验证：① 两端代码全部通过编译（`cmake --build ... vulcan_server`、`xcodebuild ... build` 均 `BUILD SUCCEEDED`，见 T039、T047）；② vulcan 服务端逻辑通过一个临时 gRPC 测试客户端做了真实的端到端调用验证（启动 vulcan_server、对真实测试目录执行 `UpdateIndex`/`Search`，核对了索引文件数、关键词大小写不敏感匹配、`sub_dir` 范围过滤、LIKE 特殊字符转义、只读目录返回 `ERROR_CODE_LOCATION_READONLY`、从未建索引返回 `ERROR_CODE_INDEX_NOT_READY`、`.vulcan` 自身不被收录等场景，全部符合预期；测试脚手架验证后已从 `services/vulcan/CMakeLists.txt` 移除，不在最终 diff 中）；③ Phase 10 的 diff 自查（T049）确认改动范围精确匹配计划、并发现并修正了一处文档注释错位问题。Kepler 侧的实际 GUI 交互效果仍需你在本机运行 Kepler.app 并按 `quickstart.md` 逐项核对后手动勾选。
 - 本特性同时改动两个代码库（`services/vulcan` C++、`macos/kepler` Swift），Foundational 阶段是唯一存在真正跨语言并行机会的阶段；进入用户故事阶段后改动几乎全部集中在 Kepler 的 `MainPage.swift`，`[P]` 标记因此非常少
 - `[Story]` 标签仅用于追溯任务与用户故事的对应关系；因存在真实的方法复用依赖（`refreshLocationIndex`/`performSearch`），实际执行顺序不可随意打乱
 - 每个 Phase 完成后建议提交一次代码变更，便于回滚与审查

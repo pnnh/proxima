@@ -1,13 +1,28 @@
 {
-  "version": "0.11.9",
+  "version": "0.15.2",
   "integration_state_schema": 1,
   "installed_integrations": [
-    "claude"
+    "claude",
+    "qodercli",
+    "codex",
+    "kilocode"
   ],
   "integration_settings": {
     "claude": {
       "script": "ps",
       "invoke_separator": "-"
+    },
+    "qodercli": {
+      "script": "py",
+      "invoke_separator": "."
+    },
+    "codex": {
+      "script": "py",
+      "invoke_separator": "-"
+    },
+    "kilocode": {
+      "script": "py",
+      "invoke_separator": "."
     }
   },
   "integration": "claude",

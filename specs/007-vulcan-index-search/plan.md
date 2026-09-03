@@ -1,6 +1,6 @@
 # Implementation Plan: 位置目录索引与关键词搜索（vulcan 集成）
 
-**Branch**: `007-vulcan-index-search` | **Date**: 2026-09-03 | **Spec**: [spec.md](./spec.md)
+**Branch**: `007-vulcan-index-search` | **Date**: 2026-09-03（增量更新：2026-09-04） | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/007-vulcan-index-search/spec.md`
 
@@ -44,7 +44,7 @@
 - `services/vulcan/CMakeLists.txt`：新增 `unofficial-sqlite3` 依赖与 `vulcan_indexer` 静态库目标
 - `macos/kepler/Kepler/Generated/vulcan.pb.swift`、`vulcan.grpc.swift`（新增，手写风格同 `service.pb.swift`/`service.grpc.swift`）
 - `macos/kepler/Kepler/Services/VulcanGRPCClient.swift`（新增，结构对齐 `MagneticGRPCClient.swift`）
-- `macos/kepler/Kepler/Pages/MainPage.swift`：工具栏搜索入口、`SidebarFolderRow` 右键菜单+加载指示、`PSMainPage` 搜索状态与内容区错误/边界提示、搜索结果转换为既有 `FileItem` 复用 `ContentAreaView`
+- `macos/kepler/Kepler/Pages/MainPage.swift`：工具栏搜索入口、`SidebarFolderRow` 右键菜单+加载指示、`PSMainPage` 搜索状态与内容区错误/边界提示、搜索结果转换为既有 `FileItem` 复用 `ContentAreaView`；**增量（2026-09-04）**：搜索展开时不再隐藏其它工具栏按钮、修复 ESC 退出可靠性、clear 图标点击需一并收起搜索框、新增点击标题栏空白区域退出（见下方「Increment」一节与 `research.md` 新增决策）
 - `macos/kepler/Makefile`：新增 `proto-gen-vulcan` 说明性目标（文档记录手写桩代码来源，而非真正可执行的 codegen 命令，见 `research.md`）
 
 ## Constitution Check
@@ -108,6 +108,22 @@ macos/kepler/
 ```
 
 **Structure Decision**: vulcan 侧新增能力放在与 `converter/` 平级的新目录 `indexer/`，保持既有「按功能域分目录、`server/` 只做 RPC 转发」的结构；Kepler 侧沿用「一个远端服务对应一个 `XxxGRPCClient.swift`」的既有约定（`MagneticGRPCClient.swift` 先例），`MainPage.swift` 继续沿用「页面级子视图同文件内定义」的既有惯例（Feature 006 已确认并延续），不新增页面级 Swift 文件。
+
+## Increment: 搜索工具栏布局与取消交互修复（2026-09-04）
+
+**背景**：spec.md 2026-09-04 澄清会话补充了 3 项此前遗漏的行为（FR-005 措辞更新、新增 FR-022~FR-024）。本特性主体已实现并通过构建验证（见 `tasks.md`），本次是针对这几点差异的小范围修复，不改变整体架构、不涉及 vulcan（C++）侧或 gRPC 契约。
+
+**现状核实**：源码显示 `searchFieldView` 已经尝试了 `.onExitCommand`（Esc）和一个清除按钮，但均存在缺口——`.onExitCommand` 在 SwiftUI 工具栏内的 `TextField` 场景下不保证可靠接收 Esc（工具栏项的响应者链与主内容视图不完全一致，是 SwiftUI/AppKit 混合场景下的已知薄弱点）；清除按钮目前只清空关键词、未收起 `isSearchFieldExpanded`；搜索展开时其余按钮被整体隐藏（`if isSearchFieldExpanded { searchFieldView } else { <全部按钮> }` 的二选一结构）；点击标题栏空白区域退出的交互此前完全未实现。
+
+**修复方案**：
+
+1. **不再隐藏其它按钮**：把 `if/else` 二选一结构改为并列——搜索展开时 `searchFieldView` 与其余按钮（新建文件夹/新建文件/排序/隐藏文件/网格列表切换）同时渲染在同一个 `ToolbarItemGroup` 内。不引入 AppKit `NSSearchToolbarItem` 桥接（已在 2026-09-04 澄清中确认），窗口过窄时依赖 macOS 原生工具栏溢出（"»"）菜单，零额外代码。
+2. **ESC 可靠退出**：在 `searchFieldView` 中新增一个不可见的 `Button`（`.keyboardShortcut(.escape, modifiers: [])` + `.hidden()`/零尺寸），点击时执行与 `.onExitCommand` 相同的退出闭包；`.keyboardShortcut` 通过 SwiftUI 的命令系统注册按键等价物，不依赖 `cancelOperation:` 沿视图责任链传播，比单独依赖 `.onExitCommand` 更可靠。保留 `.onExitCommand` 作为双重保险，不移除。
+3. **clear 图标收起搜索框**：修正现有清除按钮的 action，在清空 `searchKeyword` 的同时把 `isSearchFieldExpanded` 置为 `false`（对应 FR-023）。
+4. **点击标题栏空白区域退出**：给 `.principal` `ToolbarItem` 中的标题 `Text` 追加 `.onTapGesture`，仅当 `isSearchFieldExpanded && searchKeyword.trimmingCharacters(in: .whitespaces).isEmpty` 时执行退出闭包；关键词非空时点击不触发（对应 FR-024、Edge Cases）。「空白区域」的可实现范围限定为 `.principal` 标题文字本身的可点击区域——SwiftUI 工具栏 API 无法让业务代码对 NSToolbar 真正的空白像素区域做命中测试，这是本次分析确认的平台限制，已记录在 `research.md`。
+5. 上述 4 项抽取为同一个私有方法 `exitSearch()`（`isSearchFieldExpanded = false; searchKeyword = ""`），供 ESC 按钮、clear 按钮、标题点击手势三处共用，避免重复逻辑（精准手术式修改，最小化改动面）。
+
+**Scope**：仅 `macos/kepler/Kepler/Pages/MainPage.swift`（`searchFieldView`、`.principal` ToolbarItem、`ToolbarItemGroup(.primaryAction)` 结构调整）。不涉及 `services/vulcan/*`、`contracts/vulcan.proto`、`VulcanGRPCClient.swift`、`data-model.md` 描述的任何实体。
 
 ## Complexity Tracking
 
