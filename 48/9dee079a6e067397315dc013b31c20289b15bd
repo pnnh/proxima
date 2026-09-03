@@ -1,0 +1,132 @@
+specs/007-vulcan-index-search/plan.md
+  s_0ec9237bc503c8::t_64ce84d6cd1769 18
+  s_0ec9237bc503c8::t_182ab03a62772d 1,3,5,11,15,17,19-20,22,24,26,28,30,32,34-37,39,41-48,55-56,58-64,66-67,73-80,86-107,110,114
+  s_0ec9237bc503c8::t_70ca7bfe122913 33
+  s_0ec9237bc503c8::t_b1c234a3e140c9 40
+  s_0ec9237bc503c8::t_4f85d04d2483e6 2,4,6-10,12-14,16,21,23,25,27,29,31,38,49-54,57,65,68-72,81-85,108-109,111-113
+services/vulcan/indexer/index_service.cpp
+  s_0ec9237bc503c8::t_a9cbca7799bbdf 69
+  s_0ec9237bc503c8::t_9d69e68fe68799 1-68,70-274
+services/vulcan/server/service_impl.cpp
+  s_0ec9237bc503c8::t_d7f35af94b3842 5-6
+  s_0ec9237bc503c8::t_3cb9d6b1c81ecf 81-119
+services/vulcan/indexer/search_service.h
+  s_0ec9237bc503c8::t_32c5b1838e891b 1-35
+services/vulcan/protocol/vulcan.proto
+  s_0ec9237bc503c8::t_5fd43fdd8b8776 15-64,68-73
+specs/007-vulcan-index-search/data-model.md
+  s_0ec9237bc503c8::t_2d823525f59b93 1-87
+services/vulcan/indexer/search_service.cpp
+  s_0ec9237bc503c8::t_2479ec67af2ebb 1-146
+macos/kepler/Kepler/Services/VulcanGRPCClient.swift
+  s_0ec9237bc503c8::t_4aaefcd587fb37 1-357
+services/vulcan/server/service_impl.h
+  s_0ec9237bc503c8::t_03ef7b0ab9fc0c 17-24
+macos/kepler/Kepler/Pages/MainPage.swift
+  s_0ec9237bc503c8::t_99bd0196c72fe1 342-344
+  s_0ec9237bc503c8::t_79be94d07be583 727-728,730-740
+  s_0ec9237bc503c8::t_d5595b4f7a8cef 210-213,220
+  s_0ec9237bc503c8::t_4764e6fea71cbb 1215-1217
+  s_0ec9237bc503c8::t_8d44d0fe2f367f 729
+  s_0ec9237bc503c8::t_951046b5227d4d 352-366,368-370
+  s_0ec9237bc503c8::t_d8b771123ff474 239-244,252-267,272-288
+  s_0ec9237bc503c8::t_a7bf5d7b77b285 1280-1283
+  s_0ec9237bc503c8::t_e7e8b8c7064a3c 1241-1242
+  s_0ec9237bc503c8::t_cd1f0a58f2d849 700-707
+  s_0ec9237bc503c8::t_2adab806da13db 770
+  s_0ec9237bc503c8::t_f6a3a9cf59a16b 410
+  s_0ec9237bc503c8::t_9bbbe14574b23d 289-300,321-331
+  s_0ec9237bc503c8::t_b0103e538ea2a2 301-320
+  s_0ec9237bc503c8::t_d6099948f97f3d 351,367,371-372
+  s_0ec9237bc503c8::t_8ff95f57771ba3 1170-1171
+  s_0ec9237bc503c8::t_5012a9d8e0d557 245-251
+  s_0ec9237bc503c8::t_191f244926715b 774-781
+  s_0ec9237bc503c8::t_aa0238a875dfcd 1167
+  s_0ec9237bc503c8::t_9fea5e099cfb76 1238,1257-1260
+  s_0ec9237bc503c8::t_cd76bfc8ffeba2 214-216
+  s_0ec9237bc503c8::t_533c64201dcf27 744-763,767,809,814-815
+  s_0ec9237bc503c8::t_a9d2907ed1150d 467-476,478-482,484-488,490,492-495,497,499-502,504-516
+  s_0ec9237bc503c8::t_b06fd4c2bd0280 207-209
+  s_0ec9237bc503c8::t_926a525c8f596d 217-219
+  s_0ec9237bc503c8::t_41327f65e3f2e0 340
+  s_0ec9237bc503c8::t_0a584e3ef84b52 765-766,769,771-773,782-808,812-813
+  s_0ec9237bc503c8::t_4bafa5841e5b56 268-271
+  s_0ec9237bc503c8::t_57243dfd2603ce 697-699,722-726,741
+  s_0ec9237bc503c8::t_44b3f4eb064466 718-721
+  s_0ec9237bc503c8::t_7c1ebd22bed686 1213
+  s_0ec9237bc503c8::t_0cc37a9e247dc5 764,768,810-811
+  s_0ec9237bc503c8::t_63657af1f35dea 708-717,742
+  s_0ec9237bc503c8::t_a0e8bdf9c4a5d1 743
+specs/007-vulcan-index-search/research.md
+  s_0ec9237bc503c8::t_d29b3ea826b034 1-67
+.specify/feature.json
+  s_0ec9237bc503c8::t_aec5beae3688d2 2
+services/vulcan/indexer/index_service.h
+  s_0ec9237bc503c8::t_ae89ca8888219a 1-23
+.github/copilot-instructions.md
+  s_0ec9237bc503c8::t_c99c8363ae2d8b 48
+services/vulcan/CMakeLists.txt
+  s_0ec9237bc503c8::t_2edefae10e8bda 60-66,68-71,82
+  s_0ec9237bc503c8::t_b54131b881d283 67
+  s_0ec9237bc503c8::t_7811eea4d2aeaf 8
+macos/kepler/Kepler/Generated/vulcan.grpc.swift
+  s_0ec9237bc503c8::t_9810a30a4618f9 1-29
+specs/007-vulcan-index-search/tasks.md
+  s_0ec9237bc503c8::t_e1ee7885f50643 83-86
+  s_0ec9237bc503c8::t_bc062d6032d909 66-69
+  s_0ec9237bc503c8::t_b45bf19b4735f3 45
+  s_0ec9237bc503c8::t_9d45fac6f47467 1-43,46-56,63-65,70-82,87-100,107-120,122-135,139-152,156-169,173-182,184,186-239,241-245
+  s_0ec9237bc503c8::t_620ad8d9f7dd3f 153-155
+  s_0ec9237bc503c8::t_8abdfbd59b1255 170-172
+  s_0ec9237bc503c8::t_c2d215729eca3a 183,185
+  s_0ec9237bc503c8::t_985d23d1014109 240
+  s_0ec9237bc503c8::t_fdeb7065c2e844 121
+  s_0ec9237bc503c8::t_1257e1b3b0b645 136-138
+  s_0ec9237bc503c8::t_c07ac67b25161d 101-106
+  s_0ec9237bc503c8::t_92e414e7885024 44
+  s_0ec9237bc503c8::t_f16959436fb47f 57-62
+specs/007-vulcan-index-search/contracts/vulcan.proto
+  s_0ec9237bc503c8::t_66a9f12b24869d 1-80
+specs/007-vulcan-index-search/spec.md
+  s_0ec9237bc503c8::t_c25f2af9270132 183
+  s_0ec9237bc503c8::t_5ecbad7d20d93b 175-178
+  s_0ec9237bc503c8::t_d300ab3ef49087 2,4,6-8,10-12,40,51,56,58,60,62,64,66-68,74-76,78,80,82,84-86,90-92,94,96,98,100-102,107-109,129,131,133,135,137,140,142,144,153,155,157,186-190,198-200
+  s_0ec9237bc503c8::t_02115b3cdfd887 197
+  s_0ec9237bc503c8::t_0116324ccfbd13 158,160
+  s_0ec9237bc503c8::t_9e2070b96f1557 110-128
+  s_0ec9237bc503c8::t_d2a4f1b0aeb23f 18
+  s_0ec9237bc503c8::t_7c081f7bfd670b 210-212
+  s_0ec9237bc503c8::t_40f4eac098f0c7 151-152
+  s_0ec9237bc503c8::t_36523644f62b36 21,23-29
+  s_0ec9237bc503c8::t_5d055eeda7be84 55
+  s_0ec9237bc503c8::t_1b9f971d8a3804 171
+  s_0ec9237bc503c8::t_a1a8bcc0b150e8 1,3,5,9,13-17,19-20,22,30,41-50,52-54,57,59,61,63,65,69-73,77,79,81,83,87-89,93,95,97,99,103-106,130,132,134,136,138-139,141,143,145-150,154,156,159,161-170,172-173,179-182,184-185,191-196,201-207,209
+  s_0ec9237bc503c8::t_c05f10fcdaf751 31-39
+  s_0ec9237bc503c8::t_c94e3886c7bb0f 174
+  s_0ec9237bc503c8::t_bdcf41351b1d78 208
+specs/007-vulcan-index-search/quickstart.md
+  s_0ec9237bc503c8::t_d3411db75a499e 1-77
+specs/007-vulcan-index-search/checklists/requirements.md
+  s_0ec9237bc503c8::t_caf56e9dcdac78 16-17,27,35
+  s_0ec9237bc503c8::t_6d6cf5a07c5e86 1-15,18-26,28-34
+macos/kepler/Kepler.xcodeproj/project.pbxproj
+  s_0ec9237bc503c8::t_ac06e368032615 12-13,34,45,70,85
+macos/kepler/Kepler/Generated/vulcan.pb.swift
+  s_0ec9237bc503c8::t_e48cb35e529687 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "489dee079a6e067397315dc013b31c20289b15bd",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9237bc503c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dace0c05-c8c5-4e65-9571-80e35bca5afe",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
