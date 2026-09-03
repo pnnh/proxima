@@ -23,6 +23,33 @@ struct FileItem: Identifiable {
     let name: String
     let isDirectory: Bool
     let icon: NSImage
+    let fileSize: Int64?
+    let modificationDate: Date?
+    let typeDescription: String
+
+    /// Human-readable size (B/KB/MB/GB…). Directories and unreadable sizes show "--".
+    var formattedSize: String {
+        guard !isDirectory, let size = fileSize else { return "--" }
+        return ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+    }
+
+    /// Localized, human-readable last modification date/time. Missing values show "--".
+    var formattedModificationDate: String {
+        guard let date = modificationDate else { return "--" }
+        return FileItem.modificationDateFormatter.string(from: date)
+    }
+
+    /// System-provided localized kind description (e.g. "Folder", "PDF Document"). Empty shows "--".
+    var displayTypeDescription: String {
+        typeDescription.isEmpty ? "--" : typeDescription
+    }
+
+    private static let modificationDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter
+    }()
 }
 
 enum RightPanelState {
@@ -33,6 +60,76 @@ enum RightPanelState {
 }
 
 enum ViewMode { case grid, list }
+
+// MARK: - List Column Layout (Finder-style header)
+
+/// Fixed horizontal gap (divider line + padding) between list-view columns.
+/// Shared by the header and data rows so column boundaries line up exactly.
+let listColumnGap: CGFloat = 9
+
+/// Identifies one sortable/resizable column in the list-view header.
+enum ColumnKey: CaseIterable {
+    case name, size, modified, kind
+
+    var title: String {
+        switch self {
+        case .name:     return "名称"
+        case .size:     return "大小"
+        case .modified: return "修改时间"
+        case .kind:     return "类型"
+        }
+    }
+}
+
+/// Shared column widths + sort state for the list-view header and its data rows.
+/// Injected via `.environmentObject` so the recursive `FileTreeNode` tree doesn't need
+/// per-level parameter threading.
+final class ListColumnLayout: ObservableObject {
+    @Published var nameWidth: CGFloat = 260
+    @Published var sizeWidth: CGFloat = 90
+    @Published var modifiedWidth: CGFloat = 160
+    @Published var kindWidth: CGFloat = 120
+
+    @Published var sortColumn: ColumnKey = .name
+    @Published var sortAscending: Bool = true
+
+    static let nameWidthRange: ClosedRange<CGFloat> = 120...480
+    static let sizeWidthRange: ClosedRange<CGFloat> = 70...160
+    static let modifiedWidthRange: ClosedRange<CGFloat> = 120...260
+    static let kindWidthRange: ClosedRange<CGFloat> = 90...220
+
+    /// Toggles direction if `column` is already the sort column, otherwise switches
+    /// to `column` with ascending order.
+    func selectSortColumn(_ column: ColumnKey) {
+        if sortColumn == column {
+            sortAscending.toggle()
+        } else {
+            sortColumn = column
+            sortAscending = true
+        }
+    }
+}
+
+/// Sorts list-view items: directories first (existing convention), then by `column`/`ascending`.
+func sortedFileItems(_ items: [FileItem], by column: ColumnKey, ascending: Bool) -> [FileItem] {
+    items.sorted { a, b in
+        if a.isDirectory != b.isDirectory { return a.isDirectory }
+        switch column {
+        case .name:
+            let order = a.name.localizedCaseInsensitiveCompare(b.name)
+            return ascending ? order == .orderedAscending : order == .orderedDescending
+        case .size:
+            let av = a.fileSize ?? -1, bv = b.fileSize ?? -1
+            return ascending ? av < bv : av > bv
+        case .modified:
+            let av = a.modificationDate ?? .distantPast, bv = b.modificationDate ?? .distantPast
+            return ascending ? av < bv : av > bv
+        case .kind:
+            let order = a.typeDescription.localizedCaseInsensitiveCompare(b.typeDescription)
+            return ascending ? order == .orderedAscending : order == .orderedDescending
+        }
+    }
+}
 
 // MARK: - File Type Sets (file-scope so all views can access)
 
@@ -546,13 +643,19 @@ struct PSMainPage: View {
             return
         }
 
+        let resourceKeys: [URLResourceKey] = [
+            .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .localizedTypeDescriptionKey
+        ]
         fileItems = contents.map { fileURL in
-            let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+            let values = try? fileURL.resourceValues(forKeys: Set(resourceKeys))
             return FileItem(
                 url: fileURL,
                 name: fileURL.lastPathComponent,
-                isDirectory: isDir,
-                icon: NSWorkspace.shared.icon(forFile: fileURL.path)
+                isDirectory: values?.isDirectory ?? false,
+                icon: NSWorkspace.shared.icon(forFile: fileURL.path),
+                fileSize: values?.fileSize.map(Int64.init),
+                modificationDate: values?.contentModificationDate,
+                typeDescription: values?.localizedTypeDescription ?? ""
             )
         }
         .filter { showExcluded ? true : !excludedNames.contains($0.name.lowercased()) }
@@ -1112,6 +1215,81 @@ struct FileItemView: View {
 
 // MARK: - File Tree View
 
+// MARK: - File List Header (Finder-style column header)
+
+struct FileListHeaderView: View {
+    @EnvironmentObject private var columnLayout: ListColumnLayout
+
+    var body: some View {
+        HStack(spacing: 0) {
+            headerLabel(.name, width: columnLayout.nameWidth)
+            ColumnResizeHandle(width: $columnLayout.nameWidth, range: ListColumnLayout.nameWidthRange)
+            headerLabel(.size, width: columnLayout.sizeWidth)
+            ColumnResizeHandle(width: $columnLayout.sizeWidth, range: ListColumnLayout.sizeWidthRange)
+            headerLabel(.modified, width: columnLayout.modifiedWidth)
+            ColumnResizeHandle(width: $columnLayout.modifiedWidth, range: ListColumnLayout.modifiedWidthRange)
+            headerLabel(.kind, width: columnLayout.kindWidth)
+
+            Spacer(minLength: 0)
+        }
+        .frame(height: 24)
+        .background(Color(NSColor.controlBackgroundColor))
+        .overlay(alignment: .bottom) { Divider() }
+    }
+
+    @ViewBuilder
+    private func headerLabel(_ column: ColumnKey, width: CGFloat) -> some View {
+        let isSorted = columnLayout.sortColumn == column
+        HStack(spacing: 2) {
+            Text(column.title)
+                .font(.system(size: 11, weight: isSorted ? .bold : .regular))
+                .lineLimit(1)
+            if isSorted {
+                Image(systemName: columnLayout.sortAscending ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+            }
+        }
+        .foregroundStyle(.secondary)
+        .frame(width: width, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { columnLayout.selectSortColumn(column) }
+    }
+}
+
+// Draggable divider between two list-view header columns — mirrors SidebarResizeHandle's
+// drag/cursor behaviour, clamped to the given column's min/max width.
+private struct ColumnResizeHandle: View {
+    @Binding var width: CGFloat
+    let range: ClosedRange<CGFloat>
+
+    @State private var dragStartWidth: CGFloat = 0
+
+    var body: some View {
+        Color.clear
+            .frame(width: listColumnGap, height: 24)
+            .contentShape(Rectangle())
+            .overlay {
+                Color(NSColor.separatorColor).frame(width: 1, height: 12)
+            }
+            .onHover { inside in
+                if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
+            }
+            .gesture(
+                DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                    .onChanged { value in
+                        if dragStartWidth == 0 { dragStartWidth = width }
+                        let newWidth = dragStartWidth + value.translation.width
+                        width = min(max(newWidth, range.lowerBound), range.upperBound)
+                    }
+                    .onEnded { value in
+                        let newWidth = dragStartWidth + value.translation.width
+                        width = min(max(newWidth, range.lowerBound), range.upperBound)
+                        dragStartWidth = 0
+                    }
+            )
+    }
+}
+
 struct FileTreeView: View {
     let fileItems: [FileItem]
     let currentDirectory: URL?
@@ -1122,26 +1300,35 @@ struct FileTreeView: View {
     let onMove: ([URL], URL) -> Void
 
     @State private var expandedPaths: Set<String> = []
+    @StateObject private var columnLayout = ListColumnLayout()
+
+    private var sortedItems: [FileItem] {
+        sortedFileItems(fileItems, by: columnLayout.sortColumn, ascending: columnLayout.sortAscending)
+    }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(fileItems) { item in
-                    FileTreeNode(
-                        item: item,
-                        level: 0,
-                        expandedPaths: $expandedPaths,
-                        onNavigateInto: onNavigateInto,
-                        onOpenFile: onOpenFile,
-                        onDelete: onDelete,
-                        onRename: onRename,
-                        onMove: onMove
-                    )
-                    Divider().padding(.leading, 36)
+        VStack(spacing: 0) {
+            FileListHeaderView()
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(sortedItems) { item in
+                        FileTreeNode(
+                            item: item,
+                            level: 0,
+                            expandedPaths: $expandedPaths,
+                            onNavigateInto: onNavigateInto,
+                            onOpenFile: onOpenFile,
+                            onDelete: onDelete,
+                            onRename: onRename,
+                            onMove: onMove
+                        )
+                        Divider().padding(.leading, 36)
+                    }
                 }
+                .padding(.vertical, 4)
             }
-            .padding(.vertical, 4)
         }
+        .environmentObject(columnLayout)
         .onChange(of: currentDirectory) { _, _ in
             expandedPaths = []
         }
@@ -1173,49 +1360,74 @@ struct FileTreeNode: View {
     private var indentation: CGFloat { 8 + CGFloat(level) * 20 }
     private var isExpanded: Bool { expandedPaths.contains(item.url.path) }
 
+    @EnvironmentObject private var columnLayout: ListColumnLayout
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                Spacer().frame(width: indentation)
-                Group {
-                    if item.isDirectory {
-                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 16, height: 16)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                if isExpanded {
-                                    expandedPaths.remove(item.url.path)
-                                } else {
-                                    expandedPaths.insert(item.url.path)
+            HStack(spacing: 0) {
+                HStack(spacing: 4) {
+                    Spacer().frame(width: indentation)
+                    Group {
+                        if item.isDirectory {
+                            Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 16, height: 16)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    if isExpanded {
+                                        expandedPaths.remove(item.url.path)
+                                    } else {
+                                        expandedPaths.insert(item.url.path)
+                                    }
                                 }
+                        } else {
+                            Color.clear.frame(width: 16, height: 16)
+                        }
+                    }
+                    Image(nsImage: item.icon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 16, height: 16)
+                    if isRenaming {
+                        TextField("", text: $editingName)
+                            .font(.system(size: 13))
+                            .focused($nameFocused)
+                            .onSubmit { commitRename() }
+                            .onAppear { nameFocused = true }
+                            .onChange(of: nameFocused) { _, focused in
+                                if !focused { isRenaming = false }
                             }
                     } else {
-                        Color.clear.frame(width: 16, height: 16)
+                        Text(item.name)
+                            .font(.system(size: 13))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .help(item.name)
                     }
                 }
-                Image(nsImage: item.icon)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 16, height: 16)
-                if isRenaming {
-                    TextField("", text: $editingName)
-                        .font(.system(size: 13))
-                        .focused($nameFocused)
-                        .onSubmit { commitRename() }
-                        .onAppear { nameFocused = true }
-                        .onChange(of: nameFocused) { _, focused in
-                            if !focused { isRenaming = false }
-                        }
-                } else {
-                    Text(item.name)
-                        .font(.system(size: 13))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(item.name)
-                }
-                Spacer()
+                .frame(width: columnLayout.nameWidth, alignment: .leading)
+                .clipped()
+                Color.clear.frame(width: listColumnGap)
+                Text(item.formattedSize)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(width: columnLayout.sizeWidth, alignment: .leading)
+                Color.clear.frame(width: listColumnGap)
+                Text(item.formattedModificationDate)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(width: columnLayout.modifiedWidth, alignment: .leading)
+                Color.clear.frame(width: listColumnGap)
+                Text(item.displayTypeDescription)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(width: columnLayout.kindWidth, alignment: .leading)
+                Spacer(minLength: 0)
             }
             .frame(height: 28)
             .background(
@@ -1298,19 +1510,22 @@ struct FileTreeNode: View {
             includingPropertiesForKeys: [.isDirectoryKey],
             options: .skipsHiddenFiles
         ) else { return }
+        let resourceKeys: [URLResourceKey] = [
+            .isDirectoryKey, .fileSizeKey, .contentModificationDateKey, .localizedTypeDescriptionKey
+        ]
         children = contents.map { fileURL in
-            let isDir = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+            let values = try? fileURL.resourceValues(forKeys: Set(resourceKeys))
             return FileItem(
                 url: fileURL,
                 name: fileURL.lastPathComponent,
-                isDirectory: isDir,
-                icon: NSWorkspace.shared.icon(forFile: fileURL.path)
+                isDirectory: values?.isDirectory ?? false,
+                icon: NSWorkspace.shared.icon(forFile: fileURL.path),
+                fileSize: values?.fileSize.map(Int64.init),
+                modificationDate: values?.contentModificationDate,
+                typeDescription: values?.localizedTypeDescription ?? ""
             )
         }
-        .sorted {
-            if $0.isDirectory != $1.isDirectory { return $0.isDirectory }
-            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-        }
+        children = sortedFileItems(children, by: columnLayout.sortColumn, ascending: columnLayout.sortAscending)
     }
 
     private func commitRename() {
