@@ -9,8 +9,8 @@
 /* Begin PBXBuildFile section */
 		45CCCE220F4FF4D7D92D3115 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */; };
 		463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */ = {isa = PBXBuildFile; productRef = 463412FE2CDB0F0600EE94E8 /* Logging */; };
-		46A56F482FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */; };
-		46A56F492FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		46A56F482FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib */; };
+		46A56F492FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 46A56F472FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		46EE3C17254B142000EC17BB /* KeplerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EE3C16254B142000EC17BB /* KeplerApp.swift */; };
 		46EE3C1B254B142200EC17BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1A254B142200EC17BB /* Assets.xcassets */; };
 		46EE3C1E254B142200EC17BB /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 46EE3C1D254B142200EC17BB /* Preview Assets.xcassets */; };
@@ -31,7 +31,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				46A56F492FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib in Embed Libraries */,
+				46A56F492FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib in Embed Libraries */,
 			);
 			name = "Embed Libraries";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -42,7 +42,7 @@
 		10D29C7B232941A894E62666 /* MainPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPage.swift; sourceTree = "<group>"; };
 		45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = file.gitignore; path = .gitignore; sourceTree = "<group>"; };
 		4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kepler.entitlements; sourceTree = "<group>"; };
-		46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = ../../build/macos/Debug/libMTGravity.dylib; sourceTree = SOURCE_ROOT; };
+		46A56F472FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = ../../build/macos/Debug/libMTGravity.dylib; sourceTree = SOURCE_ROOT; };
 		46EE3C13254B142000EC17BB /* Kepler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kepler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46EE3C16254B142000EC17BB /* KeplerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerApp.swift; sourceTree = "<group>"; };
 		46EE3C1A254B142200EC17BB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -67,7 +67,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				46A56F482FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib in Frameworks */,
+				46A56F482FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib in Frameworks */,
 				463412FF2CDB0F0600EE94E8 /* Logging in Frameworks */,
 				63C2DA1156B64307B789C47F /* GRPCCore in Frameworks */,
 				CC1DB8D7F8BD424490950676 /* GRPCNIOTransportHTTP2 in Frameworks */,
@@ -82,7 +82,7 @@
 		37508AEFE740CC69BDAB8CAC /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */,
+				46A56F472FB2C0350047337B /* ../../build/macos/Debug/libMTGravity.dylib */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";

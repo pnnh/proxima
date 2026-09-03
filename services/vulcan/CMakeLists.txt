@@ -5,6 +5,7 @@ find_package(spdlog   CONFIG REQUIRED)
 find_package(WebP     CONFIG REQUIRED)
 find_package(PNG              REQUIRED)
 find_package(lunasvg  CONFIG REQUIRED)
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
 
 # ── Proto codegen ──────────────────────────────────────────────────────────────
 find_program(PROTOC          protoc          REQUIRED)
@@ -56,6 +57,18 @@ target_link_libraries(vulcan_converter PUBLIC
         spdlog::spdlog
 )
 
+# ── Indexer library（目录索引 + 关键词搜索）──────────────────────────────────────
+add_library(vulcan_indexer STATIC
+        indexer/index_service.cpp
+        indexer/search_service.cpp
+)
+target_include_directories(vulcan_indexer PUBLIC indexer)
+target_link_libraries(vulcan_indexer PUBLIC
+        vulcan_proto
+        unofficial::sqlite3::sqlite3
+        spdlog::spdlog
+)
+
 # ── Server executable ──────────────────────────────────────────────────────────
 if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/server/main.cpp")
     add_executable(vulcan_server
@@ -66,6 +79,7 @@ if (EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/server/main.cpp")
     target_link_libraries(vulcan_server PRIVATE
             vulcan_proto
             vulcan_converter
+            vulcan_indexer
             gRPC::grpc++
             spdlog::spdlog
     )

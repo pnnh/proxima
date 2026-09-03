@@ -1,0 +1,80 @@
+// 契约草案：本特性对 services/vulcan/protocol/vulcan.proto 的扩展。
+// 实现阶段应在既有文件基础上追加下方新增内容（ConvertRequest/ConvertResponse/
+// ConvertWebP/ConvertSvg 保持不变，不在此重复粘贴既有内容之外的改动）。
+
+syntax = "proto3";
+
+package vulcan;
+
+// ── 既有：图片转换（不变） ──────────────────────────────────────────
+
+message ConvertRequest {
+  string source_path = 1;
+  string dest_path   = 2;
+}
+
+message ConvertResponse {
+  bool   success = 1;
+  string message = 2;
+}
+
+// ── 新增：目录索引与关键词搜索 ──────────────────────────────────────
+
+// 业务错误码，独立于 gRPC 传输层状态码；服务不可达/连接失败由客户端
+// 依据 gRPC 连接状态处理，此处只表达"请求被服务成功处理，但业务上失败"的原因。
+enum ErrorCode {
+  ERROR_CODE_OK                = 0;
+  ERROR_CODE_INVALID_ARGUMENT  = 1; // 缺少 location_path 等必填参数
+  ERROR_CODE_LOCATION_READONLY = 2; // 位置目录只读或无写入权限，无法建立/更新索引
+  ERROR_CODE_INDEX_IN_PROGRESS = 3; // 索引正在建立/更新中（供 UpdateIndex 去重场景使用）
+  ERROR_CODE_INDEX_NOT_READY   = 4; // 尚未建立过索引，Search 无法返回结果
+  ERROR_CODE_INTERNAL_ERROR    = 5; // 其它内部错误（文件系统异常、sqlite 错误等）
+}
+
+message IndexRequest {
+  string location_path = 1; // 位置目录绝对路径
+}
+
+message IndexResponse {
+  bool      success             = 1;
+  ErrorCode error_code          = 2;
+  string    message             = 3; // success = false 时的简短错误说明
+  int32     indexed_file_count  = 4; // 本次索引写入/更新的条目数，success = true 时有意义
+}
+
+message SearchRequest {
+  string location_path = 1; // 位置目录绝对路径（与 IndexRequest 相同的目录概念）
+  string sub_dir        = 2; // 相对 location_path 的子目录，空字符串表示位置目录根
+  string keyword         = 3; // 关键词，服务端按不区分大小写子串匹配文件/文件夹名
+  string sort_by         = 4; // "name" | "size" | "modified" | "kind"；仅决定默认顺序，可为空（默认 "name"）
+  bool   ascending        = 5; // 排序方向；默认 true
+}
+
+message SearchResultItem {
+  string name          = 1;
+  string relative_path  = 2; // 相对 location_path
+  bool   is_directory   = 3;
+  int64  size            = 4; // 目录固定为 0（Kepler 侧按 is_directory 判断是否展示 "--"）
+  int64  modified_time   = 5; // Unix 秒
+  string kind            = 6; // 人类可读类型描述
+}
+
+message SearchResponse {
+  bool                       success            = 1;
+  ErrorCode                  error_code         = 2;
+  string                     message            = 3;
+  repeated SearchResultItem  items              = 4; // 至多 200 条（vulcan 侧可配置常量）
+  bool                       has_more           = 5; // 实际匹配数超过上限时为 true
+  bool                       index_in_progress  = 6; // 命中的位置索引尚未建立完成时为 true
+}
+
+service VulcanService {
+  rpc ConvertWebP(ConvertRequest) returns (ConvertResponse);
+  rpc ConvertSvg (ConvertRequest) returns (ConvertResponse);
+
+  // 对 location_path 建立或更新索引；阻塞至遍历与写库完成才返回（见 research.md §4）。
+  rpc UpdateIndex(IndexRequest) returns (IndexResponse);
+
+  // 在已建立索引的 location_path（可选限定 sub_dir）范围内按 keyword 搜索。
+  rpc Search(SearchRequest) returns (SearchResponse);
+}

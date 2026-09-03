@@ -204,6 +204,20 @@ struct PSMainPage: View {
 
     @State private var sidebarWidth: CGFloat = 220
 
+    /// Locations with an in-flight vulcan UpdateIndex request (auto or manual trigger).
+    @State private var indexingLocationIDs: Set<PersistentIdentifier> = []
+
+    // Toolbar search (vulcan-backed)
+    @State private var isSearchFieldExpanded: Bool = false
+    @State private var searchKeyword: String = ""
+    @State private var searchResults: [FileItem] = []
+    @State private var searchInFlight: Bool = false
+    @State private var searchHasMore: Bool = false
+    @State private var searchIndexInProgress: Bool = false
+    @State private var searchErrorMessage: String? = nil
+    @State private var searchErrorCode: Int32? = nil
+    @State private var locationsReadonly: Set<PersistentIdentifier> = []
+
     private var canGoBack: Bool    { historyIndex > 0 }
     private var canGoForward: Bool { historyIndex < history.count - 1 }
     private var canGoUp: Bool {
@@ -222,6 +236,99 @@ struct PSMainPage: View {
 
     private var existingFileNames: Set<String> { Set(fileItems.map { $0.name }) }
 
+    /// True while a non-empty search keyword is active — drives the content area
+    /// data source switch between normal browsing and vulcan search results.
+    private var isSearchActive: Bool {
+        isSearchFieldExpanded && !searchKeyword.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// True when vulcan has reported the currently selected location as
+    /// read-only / unindexable (FR-017) — the search entry stays disabled.
+    private var isCurrentLocationReadonly: Bool {
+        guard let id = selectedFolderID else { return false }
+        return locationsReadonly.contains(id)
+    }
+
+    private var displayedFileItems: [FileItem] {
+        isSearchActive ? searchResults : fileItems
+    }
+
+    @ViewBuilder
+    private var searchFieldView: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .onTapGesture {
+                    isSearchFieldExpanded = false
+                    searchKeyword = ""
+                }
+            TextField("Search", text: $searchKeyword)
+                .textFieldStyle(.plain)
+                .frame(width: 180)
+            if searchInFlight {
+                ProgressView()
+                    .controlSize(.small)
+            } else if !searchKeyword.isEmpty {
+                Button(action: { searchKeyword = "" }) {
+                    Image(systemName: "xmark.circle.fill")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.controlBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3), lineWidth: 0.5))
+        .onExitCommand {
+            isSearchFieldExpanded = false
+            searchKeyword = ""
+        }
+    }
+
+    /// Below-results hint: index-not-ready takes priority over the
+    /// "too many results" hint (FR-011/FR-012) — they must never be shown
+    /// together, and neither is a substitute for the other.
+    @ViewBuilder
+    private var searchResultBanner: some View {
+        if searchIndexInProgress {
+            searchHintBar("Index not finished yet — please retry shortly.")
+        } else if searchHasMore {
+            searchHintBar("Too many results — refine your keyword to narrow them down.")
+        }
+    }
+
+    /// Shown in place of the results list when vulcan is unreachable or
+    /// returns a business error (FR-013): short message + vulcan error code.
+    private func searchErrorView(message: String, code: Int32?) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 32))
+                .foregroundStyle(.secondary)
+            Text(message)
+                .font(.callout)
+                .multilineTextAlignment(.center)
+            if let code {
+                Text("vulcan error code: \(code)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(24)
+        .background(Color(NSColor.windowBackgroundColor))
+    }
+
+    private func searchHintBar(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(NSColor.controlBackgroundColor))
+            .overlay(alignment: .top) { Divider() }
+    }
+
     var body: some View {
         Group {
             if case .directory = panelState {
@@ -230,24 +337,39 @@ struct PSMainPage: View {
                         onOpenFolder: openFolder,
                         savedFolders: savedFolders,
                         selectedFolderID: selectedFolderID,
+                        indexingLocationIDs: indexingLocationIDs,
                         onSelectFolder: navigateToSavedFolder,
-                        onMove: moveItems
+                        onMove: moveItems,
+                        onRemoveFolder: removeSavedFolder,
+                        onRefreshIndex: refreshLocationIndex
                     )
                     .frame(width: sidebarWidth)
 
                     // Draggable resize handle — visually identical to status bar top border
                     SidebarResizeHandle(sidebarWidth: $sidebarWidth)
 
-                    ContentAreaView(
-                        fileItems: fileItems,
-                        currentDirectory: currentDirectory,
-                        viewMode: viewMode,
-                        onNavigateInto: navigateInto,
-                        onOpenFile: openFile,
-                        onDelete: deleteItem,
-                        onRename: renameItem,
-                        onMove: moveItems
-                    )
+                    VStack(spacing: 0) {
+                        if isSearchActive, let message = searchErrorMessage {
+                            searchErrorView(message: message, code: searchErrorCode)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        } else {
+                            ContentAreaView(
+                                fileItems: displayedFileItems,
+                                currentDirectory: currentDirectory,
+                                viewMode: viewMode,
+                                onNavigateInto: navigateInto,
+                                onOpenFile: openFile,
+                                onDelete: deleteItem,
+                                onRename: renameItem,
+                                onMove: moveItems
+                            )
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                            if isSearchActive {
+                                searchResultBanner
+                            }
+                        }
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -285,6 +407,7 @@ struct PSMainPage: View {
         .onChange(of: showHiddenFiles) { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
         .onChange(of: showExcluded)    { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
         .onChange(of: sortAscending)   { _, _ in if let d = currentDirectory { loadFiles(from: d) } }
+        .onChange(of: searchKeyword)   { _, _ in performSearch() }
         .sheet(isPresented: $showNewFolderSheet) {
             NewFolderSheet(existingNames: existingFileNames, onCreate: createFolder)
         }
@@ -341,45 +464,57 @@ struct PSMainPage: View {
             // ── Actions (trailing) ───────────────────────────────
             ToolbarItemGroup(placement: .primaryAction) {
                 if case .directory = panelState {
-                    Button(action: { showNewFolderSheet = true }) {
-                        Image(systemName: "folder.badge.plus")
+                    if isSearchFieldExpanded {
+                        searchFieldView
+                    } else {
+                        Button(action: { isSearchFieldExpanded = true }) {
+                            Image(systemName: "magnifyingglass")
+                        }
+                        .disabled(currentDirectory == nil || isCurrentLocationReadonly)
+                        .help(isCurrentLocationReadonly
+                              ? "This location doesn't support search (read-only)."
+                              : "Search")
+
+                        Button(action: { showNewFolderSheet = true }) {
+                            Image(systemName: "folder.badge.plus")
+                        }
+                        .disabled(currentDirectory == nil)
+                        .help(appLanguage.text(.newFolder))
+
+                        Button(action: { showNewFileSheet = true }) {
+                            Image(systemName: "doc.badge.plus")
+                        }
+                        .disabled(currentDirectory == nil)
+                        .help(appLanguage.text(.newTextFile))
+
+                        Divider()
+
+                        Button(action: { sortAscending.toggle() }) {
+                            Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
+                        }
+                        .help(sortAscending ? appLanguage.text(.sortAscendingHelp) : appLanguage.text(.sortDescendingHelp))
+
+                        Divider()
+
+                        Button(action: { showHiddenFiles.toggle() }) {
+                            Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
+                        }
+                        .help(showHiddenFiles ? appLanguage.text(.showHiddenFiles) : appLanguage.text(.hideHiddenFiles))
+
+                        Button(action: { showExcluded.toggle() }) {
+                            Image(systemName: "xmark.circle")
+                        }
+                        .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
+                        .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
+
+                        Picker(appLanguage.text(.viewMode), selection: $viewMode) {
+                            Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
+                            Image(systemName: "list.bullet").tag(ViewMode.list)
+                        }
+                        .pickerStyle(.segmented)
+                        .help(appLanguage.text(.switchViewMode))
+                        .frame(width: 64)
                     }
-                    .disabled(currentDirectory == nil)
-                    .help(appLanguage.text(.newFolder))
-
-                    Button(action: { showNewFileSheet = true }) {
-                        Image(systemName: "doc.badge.plus")
-                    }
-                    .disabled(currentDirectory == nil)
-                    .help(appLanguage.text(.newTextFile))
-
-                    Divider()
-
-                    Button(action: { sortAscending.toggle() }) {
-                        Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
-                    }
-                    .help(sortAscending ? appLanguage.text(.sortAscendingHelp) : appLanguage.text(.sortDescendingHelp))
-
-                    Divider()
-
-                    Button(action: { showHiddenFiles.toggle() }) {
-                        Image(systemName: showHiddenFiles ? "eye" : "eye.slash")
-                    }
-                    .help(showHiddenFiles ? appLanguage.text(.showHiddenFiles) : appLanguage.text(.hideHiddenFiles))
-
-                    Button(action: { showExcluded.toggle() }) {
-                        Image(systemName: "xmark.circle")
-                    }
-                    .foregroundStyle(showExcluded ? Color.accentColor : Color.secondary)
-                    .help(showExcluded ? appLanguage.text(.showExcludedFiles) : appLanguage.text(.hideExcludedFiles))
-
-                    Picker(appLanguage.text(.viewMode), selection: $viewMode) {
-                        Image(systemName: "square.grid.2x2").tag(ViewMode.grid)
-                        Image(systemName: "list.bullet").tag(ViewMode.list)
-                    }
-                    .pickerStyle(.segmented)
-                    .help(appLanguage.text(.switchViewMode))
-                    .frame(width: 64)
                 }
 
                 switch panelState {
@@ -559,6 +694,125 @@ struct PSMainPage: View {
         selectedFolderID = folder.id
         switchRootAccess(to: resolved, stopPrevious: true)
         navigateInto(resolved)
+        refreshLocationIndex(folder)
+    }
+
+    /// Removes `folder` from the sidebar "位置" list only — deliberately does
+    /// not touch the `.vulcan` index data already written under that
+    /// directory (FR-019, clarified: no "delete index" capability is offered).
+    private func removeSavedFolder(_ folder: SavedFolder) {
+        if folder.id == selectedFolderID { selectedFolderID = nil }
+        modelContext.delete(folder)
+    }
+
+    /// Lazily connects to vulcan on first use — there is no explicit "connect"
+    /// UI for vulcan (unlike the MagneticGRPCClient ModelTestPage flow), since
+    /// indexing/search are triggered implicitly by browsing, not by the user
+    /// opening a dedicated settings screen first.
+    private func ensureVulcanConnected() async {
+        if VulcanGRPCClient.shared.connectionState == .disconnected {
+            await VulcanGRPCClient.shared.connect()
+        }
+    }
+
+    /// Requests vulcan to build/refresh the index for `folder`. No-ops if a
+    /// request for this location is already in flight (dedup, FR-020); used
+    /// both for the automatic trigger above and the "刷新位置索引" context
+    /// menu action.
+    private func refreshLocationIndex(_ folder: SavedFolder) {
+        guard !indexingLocationIDs.contains(folder.id) else { return }
+        indexingLocationIDs.insert(folder.id)
+
+        Task {
+            defer { indexingLocationIDs.remove(folder.id) }
+            do {
+                await ensureVulcanConnected()
+                let response = try await VulcanGRPCClient.shared.updateIndex(locationPath: folder.path)
+                if response.errorCode == .locationReadonly {
+                    locationsReadonly.insert(folder.id)
+                } else if !response.success {
+                    searchErrorMessage = response.message
+                    searchErrorCode    = Int32(response.errorCode.rawValue)
+                }
+            } catch {
+                searchErrorMessage = error.localizedDescription
+                searchErrorCode    = nil
+            }
+        }
+    }
+
+    /// Runs a vulcan keyword search scoped to the currently selected location
+    /// (and, if browsing a subfolder, to that subfolder). No-ops on an empty
+    /// keyword, leaving `searchResults` untouched — `isSearchActive` already
+    /// falls back to normal browsing in that case.
+    private func performSearch() {
+        let trimmed = searchKeyword.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty,
+              let folderID = selectedFolderID,
+              let folder = savedFolders.first(where: { $0.id == folderID }),
+              let currentDirectory
+        else { return }
+
+        let locationPath = folder.path
+        var subDir = ""
+        let currentPath = currentDirectory.path
+        if currentPath.hasPrefix(locationPath), currentPath.count > locationPath.count {
+            subDir = String(currentPath.dropFirst(locationPath.count))
+            if subDir.hasPrefix("/") { subDir.removeFirst() }
+        }
+
+        searchInFlight = true
+        searchErrorMessage = nil
+        searchErrorCode    = nil
+        Task {
+            defer { searchInFlight = false }
+            do {
+                await ensureVulcanConnected()
+                let response = try await VulcanGRPCClient.shared.search(
+                    locationPath: locationPath, subDir: subDir, keyword: trimmed
+                )
+                if response.errorCode == .indexNotReady {
+                    // Not yet indexed / a previous attempt failed — same user-facing
+                    // treatment as "still indexing" (FR-009/FR-012), not a hard error.
+                    searchResults = []
+                    searchHasMore = false
+                    searchIndexInProgress = true
+                    return
+                }
+                guard response.errorCode == .ok else {
+                    searchResults = []
+                    searchHasMore = false
+                    searchIndexInProgress = false
+                    if response.errorCode == .locationReadonly, let folderID = selectedFolderID {
+                        locationsReadonly.insert(folderID)
+                    }
+                    searchErrorMessage = response.message
+                    searchErrorCode    = Int32(response.errorCode.rawValue)
+                    return
+                }
+                searchHasMore          = response.hasMore
+                searchIndexInProgress  = response.indexInProgress
+                searchResults = response.indexInProgress ? [] : response.items.map { item in
+                    let url = URL(fileURLWithPath: locationPath).appendingPathComponent(item.relativePath)
+                    return FileItem(
+                        url: url,
+                        name: item.name,
+                        isDirectory: item.isDirectory,
+                        icon: NSWorkspace.shared.icon(forFile: url.path),
+                        fileSize: item.isDirectory ? nil : item.size,
+                        modificationDate: item.modifiedTime > 0
+                            ? Date(timeIntervalSince1970: TimeInterval(item.modifiedTime)) : nil,
+                        typeDescription: item.kind
+                    )
+                }
+            } catch {
+                searchResults = []
+                searchHasMore = false
+                searchIndexInProgress = false
+                searchErrorMessage = error.localizedDescription
+                searchErrorCode    = nil
+            }
+        }
     }
 
     /// Starts accessing `newURL` as a security-scoped resource and, optionally,
@@ -910,8 +1164,11 @@ struct SidebarView: View {
     let onOpenFolder: () -> Void
     let savedFolders: [SavedFolder]
     let selectedFolderID: PersistentIdentifier?
+    let indexingLocationIDs: Set<PersistentIdentifier>
     let onSelectFolder: (SavedFolder) -> Void
     let onMove: ([URL], URL) -> Void
+    let onRemoveFolder: (SavedFolder) -> Void
+    let onRefreshIndex: (SavedFolder) -> Void
     @EnvironmentObject private var appLanguage: AppLanguageStore
 
     var body: some View {
@@ -953,8 +1210,11 @@ struct SidebarView: View {
                             SidebarFolderRow(
                                 folder: folder,
                                 isSelected: folder.id == selectedFolderID,
+                                isIndexing: indexingLocationIDs.contains(folder.id),
                                 onTap: { onSelectFolder(folder) },
-                                onMove: onMove
+                                onMove: onMove,
+                                onRemove: onRemoveFolder,
+                                onRefreshIndex: onRefreshIndex
                             )
                         }
                     }
@@ -975,8 +1235,11 @@ struct SidebarView: View {
 struct SidebarFolderRow: View {
     let folder: SavedFolder
     let isSelected: Bool
+    let isIndexing: Bool
     let onTap: () -> Void
     let onMove: ([URL], URL) -> Void
+    let onRemove: (SavedFolder) -> Void
+    let onRefreshIndex: (SavedFolder) -> Void
 
     @State private var isHovered = false
     @State private var isDropTargeted = false
@@ -991,6 +1254,10 @@ struct SidebarFolderRow: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer()
+            if isIndexing {
+                ProgressView()
+                    .controlSize(.small)
+            }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
@@ -1010,6 +1277,10 @@ struct SidebarFolderRow: View {
             onMove(urls, URL(fileURLWithPath: folder.path))
             return true
         }, isTargeted: { isDropTargeted = $0 })
+        .contextMenu {
+            Button("Remove Location") { onRemove(folder) }
+            Button("Refresh Location Index") { onRefreshIndex(folder) }
+        }
     }
 }
 
