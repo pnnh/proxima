@@ -1,0 +1,46 @@
+specs/007-vulcan-index-search/spec.md
+  s_0ec9237bc503c8::t_18aaa89c848ce0 78-82
+  s_0ec9237bc503c8::t_71efcfa74f7021 190-192
+  s_0ec9237bc503c8::t_17b0155916b65d 222
+  s_0ec9237bc503c8::t_6a1821be60b168 162-163
+  s_0ec9237bc503c8::t_a0f04d4d3cb23c 183
+  s_0ec9237bc503c8::t_7bff6a66e1fb06 173
+  s_0ec9237bc503c8::t_03dd177dedcb6e 212-213
+  s_0ec9237bc503c8::t_3bd28d8612a910 40-44
+specs/007-vulcan-index-search/plan.md
+  s_0ec9237bc503c8::t_2eb93f10fe43d0 47
+  s_0ec9237bc503c8::t_9707f6cc9f7eed 3
+  s_0ec9237bc503c8::t_38f0cff827a206 112-127
+specs/007-vulcan-index-search/research.md
+  s_0ec9237bc503c8::t_56a7f421be2598 68-85
+specs/007-vulcan-index-search/quickstart.md
+  s_0ec9237bc503c8::t_e02eb030b2aae5 46,50-54
+specs/007-vulcan-index-search/tasks.md
+  s_0ec9237bc503c8::t_49e854f4c791d9 265
+  s_0ec9237bc503c8::t_6d602b23d18656 189-198,205,207-211
+  s_0ec9237bc503c8::t_85705b1c66d225 199-203
+  s_0ec9237bc503c8::t_b1cd0ab1851edf 204,206
+  s_0ec9237bc503c8::t_15f0b6e7e9328b 236
+  s_0ec9237bc503c8::t_53841a3cdac4cb 225
+macos/kepler/Kepler/Pages/MainPage.swift
+  s_0ec9237bc503c8::t_29cf895077f26e 761-767
+  s_0ec9237bc503c8::t_1ec9112e080a2b 454-474
+  s_0ec9237bc503c8::t_6ac2093a691535 491,493-500,502-506,508,510-513,515,517-520,522-526,528-530,532-534
+  s_0ec9237bc503c8::t_4f99bd410251df 261,269,275-283,289
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "4e1f28052411ebf2917b3d9e432707630d847962",
+  "prompts": {},
+  "sessions": {
+    "s_0ec9237bc503c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dace0c05-c8c5-4e65-9571-80e35bca5afe",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
