@@ -42,7 +42,7 @@
 		10D29C7B232941A894E62666 /* MainPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPage.swift; sourceTree = "<group>"; };
 		45CCC8B9C25C93AA2BAC1BF9 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = file.gitignore; path = .gitignore; sourceTree = "<group>"; };
 		4673A56F2D1BE5A3001BF929 /* Kepler.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kepler.entitlements; sourceTree = "<group>"; };
-		46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = ../build/macos/Debug/libMTGravity.dylib; sourceTree = SOURCE_ROOT; };
+		46A56F472FB2C0350047337B /* ../build/macos/Debug/libMTGravity.dylib */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.dylib"; path = ../../build/macos/Debug/libMTGravity.dylib; sourceTree = SOURCE_ROOT; };
 		46EE3C13254B142000EC17BB /* Kepler.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kepler.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		46EE3C16254B142000EC17BB /* KeplerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerApp.swift; sourceTree = "<group>"; };
 		46EE3C1A254B142200EC17BB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -440,8 +440,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(SRCROOT)\"",
-					"\"$(SRCROOT)/..\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/include\"",
+					"\"$(SRCROOT)/../..\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/include\"",
 				);
 				INFOPLIST_FILE = Kepler/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -449,14 +449,14 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
-					"\"$(SRCROOT)/../build/macos/$(CONFIGURATION)\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/lib\"",
+					"\"$(SRCROOT)/../../build/macos/$(CONFIGURATION)\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/lib\"",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"\"$(inherited)\"",
 					"\"${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/lib\"",
-					"\"$(SRCROOT)/../build/macos/Debug\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/lib\"",
+					"\"$(SRCROOT)/../../build/macos/Debug\"",
 					/usr/lib/swift,
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
@@ -464,7 +464,7 @@
 				OTHER_LIBTOOLFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = xyz.huable.kepler;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../gravity/macos";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../gravity/macos";
 				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -492,8 +492,8 @@
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"$(SRCROOT)\"",
-					"\"$(SRCROOT)/..\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/include\"",
+					"\"$(SRCROOT)/../..\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/include\"",
 				);
 				INFOPLIST_FILE = Kepler/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -501,14 +501,14 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
-					"\"$(SRCROOT)/../build/macos/$(CONFIGURATION)\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/lib\"",
+					"\"$(SRCROOT)/../../build/macos/$(CONFIGURATION)\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/lib\"",
 				);
 				LIBRARY_SEARCH_PATHS = (
 					"\"$(inherited)\"",
 					"\"${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}\"",
-					"\"$(SRCROOT)/../build/macos/vcpkg_installed/arm64-osx/lib\"",
-					"\"$(SRCROOT)/../build/macos/Debug\"",
+					"\"$(SRCROOT)/../../build/macos/vcpkg_installed/arm64-osx/lib\"",
+					"\"$(SRCROOT)/../../build/macos/$(CONFIGURATION)\"",
 					/usr/lib/swift,
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
@@ -516,7 +516,7 @@
 				OTHER_LIBTOOLFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = xyz.huable.kepler;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../gravity/macos";
+				SWIFT_INCLUDE_PATHS = "$(SRCROOT)/../../gravity/macos";
 				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				SWIFT_VERSION = 6.0;

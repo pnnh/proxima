@@ -28,13 +28,6 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 include_directories(${PROJECT_BINARY_DIR})
 link_directories(${PROJECT_BINARY_DIR})
 
-# 隐藏默认符号
-set_target_properties(${LIB_GRAVITY_NAME} PROPERTIES
-        CXX_VISIBILITY_PRESET hidden
-        VISIBILITY_INLINES_HIDDEN ON
-        C_VISIBILITY_PRESET hidden
-)
-
 if (APPLE)
     set(CMAKE_MACOSX_RPATH 1)
     link_directories(${SWIFT_LIBRARY_SEARCH_PATHS})
@@ -76,6 +69,13 @@ endif ()
 
 #=====================跨平台共享库======================#
 add_library(${LIB_GRAVITY_NAME} SHARED ${GRAVITY_SOURCES})
+
+# 隐藏默认符号
+set_target_properties(${LIB_GRAVITY_NAME} PROPERTIES
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+        C_VISIBILITY_PRESET hidden
+)
 
 generate_export_header(${LIB_GRAVITY_NAME}
         BASE_NAME MTGravity           # 决定生成的宏前缀
