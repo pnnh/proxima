@@ -1,0 +1,37 @@
+{
+  "branch": "main",
+  "checkpoint_id": "e717eef9fdaf",
+  "checkpoints_count": 18,
+  "cli_version": "0.10.3",
+  "files_touched": [
+    ".specify/bugs/address-bar-toolbar-layout/assessment.md",
+    ".specify/bugs/address-bar-toolbar-layout/fix.md",
+    ".specify/bugs/address-bar-toolbar-layout/test.md",
+    "macos/kepler/Kepler/Pages/MainPage.swift",
+    "specs/008-no-sandbox-address-bar/checklists/requirements.md",
+    "specs/008-no-sandbox-address-bar/contracts/address-bar-input-contract.md",
+    "specs/008-no-sandbox-address-bar/data-model.md",
+    "specs/008-no-sandbox-address-bar/plan.md",
+    "specs/008-no-sandbox-address-bar/quickstart.md",
+    "specs/008-no-sandbox-address-bar/research.md",
+    "specs/008-no-sandbox-address-bar/spec.md",
+    "specs/008-no-sandbox-address-bar/tasks.md"
+  ],
+  "sessions": [
+    {
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 372,
+    "cache_creation_tokens": 2020427,
+    "cache_read_tokens": 170521218,
+    "input_tokens": 736,
+    "output_tokens": 404211
+  }
+}
