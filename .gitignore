@@ -67,12 +67,6 @@ docker/assets
 # Qt
 .qtcreator/
 
-# Graphify
-graphify-out/
-
-.codebase-memory/
-.codebase/
-
 # CppWinRTProjection generated packaging output
 windows/CppWinRTProjection/nuget/
 

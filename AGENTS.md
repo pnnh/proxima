@@ -59,18 +59,3 @@
 - 输出密集、技术性强、可直接执行
 
 所有规则在所有工具中普遍适用。
-
-## Codebase Memory MCP
-
-**强制要求：在读取文件或进行代码修改之前，必须先使用 Codebase Memory MCP 图工具。**
-
-此规则适用于涉及本代码库的每一个请求。
-
-当你尚不知道项目名称时，始终先调用 `list_projects`，然后使用该工具返回的 `display_name` 或精确 `name`。
-
-```json
-// 步骤 0 — 发现项目名称
-mcp_codebase-memo_list_projects()
-
-// 步骤 1 — 使用上面返回的项目标识符
-mcp_codebase-memo_get_architecture({ "project": "<display_name>" })
