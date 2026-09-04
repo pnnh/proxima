@@ -1,0 +1,45 @@
+{
+  "branch": "main",
+  "checkpoint_id": "678c1375601e",
+  "checkpoints_count": 4,
+  "cli_version": "0.5.5",
+  "combined_attribution": {
+    "agent_lines": 12,
+    "agent_percentage": 100,
+    "agent_removed": 8,
+    "calculated_at": "2026-04-29T10:26:47.695805Z",
+    "human_added": 0,
+    "human_modified": 0,
+    "human_removed": 0,
+    "metric_version": 2,
+    "total_committed": 12,
+    "total_lines_changed": 20
+  },
+  "files_touched": [
+    ".claude/.gitignore",
+    "AGENTS.md",
+    "Kepler/Pages/MainPage.swift"
+  ],
+  "sessions": [
+    {
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    },
+    {
+      "content_hash": "/1/content_hash.txt",
+      "metadata": "/1/metadata.json",
+      "prompt": "/1/prompt.txt",
+      "transcript": "/1/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 31,
+    "cache_creation_tokens": 137672,
+    "cache_read_tokens": 1496792,
+    "input_tokens": 47,
+    "output_tokens": 116316
+  }
+}

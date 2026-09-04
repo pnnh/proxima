@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.5.5",
+  "checkpoint_id": "678c1375601e",
+  "session_id": "b938ff72-5c21-44ae-b94c-07036d9bcec5",
+  "strategy": "manual-commit",
+  "created_at": "2026-04-29T10:26:47.410255Z",
+  "branch": "main",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".claude/.gitignore",
+    "AGENTS.md",
+    "Kepler/Pages/MainPage.swift"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "turn_id": "30e19133f7d4",
+  "token_usage": {
+    "input_tokens": 35,
+    "cache_creation_tokens": 109768,
+    "cache_read_tokens": 1334555,
+    "output_tokens": 112807,
+    "api_call_count": 23
+  },
+  "session_metrics": {
+    "turn_count": 2
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-04-29T10:26:47.373962Z",
+    "agent_lines": 1,
+    "agent_removed": 3,
+    "human_added": 0,
+    "human_modified": 2,
+    "human_removed": 4,
+    "total_committed": 3,
+    "total_lines_changed": 10,
+    "agent_percentage": 40,
+    "metric_version": 2
+  },
+  "prompt_attributions": [
+    {
+      "checkpoint_number": 1,
+      "user_lines_added": 16,
+      "user_lines_removed": 6,
+      "agent_lines_added": 0,
+      "agent_lines_removed": 0,
+      "user_added_per_file": {
+        ".claude/settings.local.json": 11,
+        "AGENTS.md": 5
+      },
+      "user_removed_per_file": {
+        ".claude/.gitignore": 1,
+        "AGENTS.md": 5
+      }
+    },
+    {
+      "checkpoint_number": 2,
+      "user_lines_added": 0,
+      "user_lines_removed": 0,
+      "agent_lines_added": 18,
+      "agent_lines_removed": 7
+    }
+  ]
+}

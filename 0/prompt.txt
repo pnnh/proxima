@@ -1,0 +1,6 @@
+<ide_opened_file>The user opened the file /Users/Larry/Projects/PROXIMA/proxima/.claude/.gitignore in the IDE. This may or may not be related to the current task.</ide_opened_file>
+当前CLAUDE.md文件内容是否过长？验证相关指引和工具引用等是否正确。
+
+---
+
+修复以上问题并再次验证合并后的文件，确认是否能正确使用相关的工具
