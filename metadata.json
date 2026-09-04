@@ -1,0 +1,34 @@
+{
+  "branch": "main",
+  "checkpoint_id": "2d556c7b1715",
+  "checkpoints_count": 4,
+  "cli_version": "0.10.3",
+  "files_touched": [
+    ".specify/init-options.json",
+    ".specify/integration.json",
+    ".specify/integrations/speckit.manifest.json",
+    "macos/kepler/Kepler/Pages/MainPage.swift",
+    "specs/007-vulcan-index-search/plan.md",
+    "specs/007-vulcan-index-search/quickstart.md",
+    "specs/007-vulcan-index-search/research.md",
+    "specs/007-vulcan-index-search/spec.md",
+    "specs/007-vulcan-index-search/tasks.md"
+  ],
+  "sessions": [
+    {
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 65,
+    "cache_creation_tokens": 94536,
+    "cache_read_tokens": 47829714,
+    "input_tokens": 126,
+    "output_tokens": 45894
+  }
+}
