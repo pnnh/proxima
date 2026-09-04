@@ -40,9 +40,13 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-*Language (宪章原则 I)：本 plan 及同特性 research/data-model/quickstart/contracts 的说明性文字 MUST 使用简体中文；API/路径/库名等标识符可保留英文。*
+*Language (宪章《语言与文档规范》)：本 plan 及同特性 research/data-model/quickstart/contracts 的说明性文字 MUST 使用简体中文；API/路径/库名等标识符可保留英文。*
 
-[Gates determined based on constitution file — 对照 `.specify/memory/constitution.md` 原则 I–V]
+[Gates determined based on constitution file — 对照 `.specify/memory/constitution.md` 原则 I–VI]
+
+**判定程序门禁**：对本 plan 中每一项用户未显式指定的事项，逐条执行宪章《判定程序》(a)–(e)。任一为"是"的事项 MUST 标记 `[NEEDS CLARIFICATION]` 并留待 `/speckit-clarify`，MUST NOT 用 research 或最佳实践消除；全部为"否"的事项属内部细节，单行记录即可。
+
+**阶段报告**：本命令结束时 MUST 按宪章《阶段报告》输出五项（新增 Assumption 及其客观依据、所设默认值、超出显式需求的事项、触碰文件及必要性、用户委派及 Agent 实际选择）。
 
 ## Project Structure
 

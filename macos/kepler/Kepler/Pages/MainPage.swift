@@ -218,6 +218,11 @@ struct PSMainPage: View {
     @State private var searchErrorCode: Int32? = nil
     @State private var locationsReadonly: Set<PersistentIdentifier> = []
 
+    // Address bar (FR-004–FR-020)
+    @State private var isAddressBarEditing: Bool = false
+    @State private var addressBarDraft: String = ""
+    @State private var addressBarErrorMessage: String? = nil
+
     private var canGoBack: Bool    { historyIndex > 0 }
     private var canGoForward: Bool { historyIndex < history.count - 1 }
     private var canGoUp: Bool {
@@ -251,6 +256,77 @@ struct PSMainPage: View {
 
     private var displayedFileItems: [FileItem] {
         isSearchActive ? searchResults : fileItems
+    }
+
+    /// Virtual path shown in the address bar: "<位置>/子目录1/子目录2" (FR-005/FR-007).
+    /// Directories only — never includes a file name (FR-006; `statusPath`/preview states
+    /// still derive from `currentDirectory`, not the previewed file, so this stays correct
+    /// across `.textPreview`/`.imagePreview`/`.textEdit`).
+    ///
+    /// Prefers the sidebar-selected location when it contains the current directory;
+    /// otherwise scans all saved locations for one that does, so a jump landing inside a
+    /// *different* known location still renders with that location's name (FR-018) rather
+    /// than the stale `selectedFolderID`. Falls back to the raw path when the current
+    /// directory isn't inside any saved location, and to "" when there is no current
+    /// directory at all.
+    private var virtualPathText: String {
+        guard let dir = currentDirectory else { return "" }
+        let currentPath = dir.path
+
+        let matchingFolder: SavedFolder?
+        if let id = selectedFolderID,
+           let selected = savedFolders.first(where: { $0.id == id }),
+           currentPath.hasPrefix(selected.path) {
+            matchingFolder = selected
+        } else {
+            matchingFolder = savedFolders.first { currentPath.hasPrefix($0.path) }
+        }
+
+        guard let folder = matchingFolder else { return currentPath }
+        var remainder = String(currentPath.dropFirst(folder.path.count))
+        if remainder.hasPrefix("/") { remainder.removeFirst() }
+        return remainder.isEmpty ? folder.displayName : "\(folder.displayName)/\(remainder)"
+    }
+
+    /// Toolbar address bar (FR-004–FR-020): read-only virtual path, or an editable
+    /// `TextField` when `isAddressBarEditing`. ESC handling mirrors `searchFieldView`'s
+    /// dual-path pattern (research.md §5 / §10 of the 007 research doc it reuses).
+    @ViewBuilder
+    private var addressBarView: some View {
+        if isAddressBarEditing {
+            HStack(spacing: 0) {
+                TextField("", text: $addressBarDraft)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+                    .frame(minWidth: 160, idealWidth: 240)
+                    .onSubmit(submitAddressBar)
+                // Invisible Esc handler — SwiftUI's keyboard-shortcut registration is more
+                // reliable than .onExitCommand for a TextField hosted inside a toolbar item.
+                Button(action: cancelAddressBarEditing) {
+                    EmptyView()
+                }
+                .keyboardShortcut(.escape, modifiers: [])
+                .frame(width: 0, height: 0)
+                .opacity(0)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(Color.clear)
+            .onExitCommand(perform: cancelAddressBarEditing)
+        } else {
+            Text(virtualPathText)
+                .font(.system(size: 12))
+                .lineLimit(1)
+                .truncationMode(.head)
+                .foregroundStyle(virtualPathText.isEmpty ? Color.secondary : Color.primary)
+                .help(currentDirectory?.path ?? "")
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    addressBarDraft = virtualPathText
+                    addressBarErrorMessage = nil
+                    isAddressBarEditing = true
+                }
+        }
     }
 
     @ViewBuilder
@@ -372,6 +448,9 @@ struct PSMainPage: View {
                             if isSearchActive {
                                 searchResultBanner
                             }
+                            if let message = addressBarErrorMessage {
+                                searchHintBar(message)
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -450,30 +529,12 @@ struct PSMainPage: View {
                 }
             }
 
-            // ── Current location title (centre) ──────────────────
-            ToolbarItem(placement: .principal) {
-                Group {
-                    if let dir = currentDirectory {
-                        Text(principalTitle)
-                            .font(.headline)
-                            .background(Color.clear)
-                            .help(dir.path)
-                    } else {
-                        Text("Kepler")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                            .background(Color.clear)
-                    }
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    // Clicking the (otherwise blank-looking) title area exits search,
-                    // but only when the keyword is empty — a non-empty keyword must
-                    // never be discarded by an incidental click (FR-024).
-                    if isSearchFieldExpanded && searchKeyword.trimmingCharacters(in: .whitespaces).isEmpty {
-                        exitSearch()
-                    }
-                }
+            // ── Address bar (leading, next to the navigation buttons) ──
+            // Replaces the old centred static title (FR-003/FR-004). Directories
+            // only, never a file name (FR-006) — `virtualPathText` derives purely
+            // from `currentDirectory`, which preview/edit states never clear.
+            ToolbarItem(placement: .navigation) {
+                addressBarView
             }.sharedBackgroundVisibility(.hidden)
 
             // ── Actions (trailing) ───────────────────────────────
@@ -861,7 +922,19 @@ struct PSMainPage: View {
         }
     }
 
+    /// Discards any in-progress address bar edit and clears its error banner.
+    /// Called by every path that changes `currentDirectory` — this covers both a
+    /// successful address bar submit (FR-016) and any external navigation while the
+    /// address bar is mid-edit (FR-020, `goUp`/`navigateToSavedFolder` included since
+    /// they funnel through `navigateInto`).
+    private func discardAddressBarEditing() {
+        isAddressBarEditing = false
+        addressBarDraft = ""
+        addressBarErrorMessage = nil
+    }
+
     private func navigateInto(_ url: URL) {
+        discardAddressBarEditing()
         if historyIndex < history.count - 1 {
             history = Array(history.prefix(historyIndex + 1))
         }
@@ -874,6 +947,7 @@ struct PSMainPage: View {
 
     private func goBack() {
         guard canGoBack else { return }
+        discardAddressBarEditing()
         historyIndex -= 1
         let url = history[historyIndex]
         currentDirectory = url
@@ -883,6 +957,7 @@ struct PSMainPage: View {
 
     private func goForward() {
         guard canGoForward else { return }
+        discardAddressBarEditing()
         historyIndex += 1
         let url = history[historyIndex]
         currentDirectory = url
@@ -893,6 +968,96 @@ struct PSMainPage: View {
     private func goUp() {
         guard let cur = currentDirectory, canGoUp else { return }
         navigateInto(cur.deletingLastPathComponent())
+    }
+
+    private func cancelAddressBarEditing() {
+        discardAddressBarEditing()
+    }
+
+    /// Parses the address bar's submitted text per contracts/address-bar-input-contract.md.
+    private enum AddressBarParseResult {
+        case navigate(URL)
+        case rejectWithError(String)
+        case rejectWithSystemPrompt
+        case noOp
+    }
+
+    private func parseAddressBarInput(_ raw: String) -> AddressBarParseResult {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return .noOp }
+
+        func containsIllegalControlCharacter(_ s: String) -> Bool {
+            s.unicodeScalars.contains { $0.value < 0x20 || $0.value == 0x7F }
+        }
+
+        let segments = trimmed.components(separatedBy: "/")
+
+        // Virtual-path branch: first segment matches a saved location's displayName
+        // exactly (case-sensitive; first match in savedFolders order — FR-010).
+        if let first = segments.first, !first.isEmpty,
+           let folder = savedFolders.first(where: { $0.displayName == first }) {
+            let subSegments = segments.dropFirst()
+            for seg in subSegments {
+                if seg == "." || seg == ".." {
+                    return .rejectWithError("路径中不能包含 . 或 ..，请填写完整目录名称")
+                }
+                if containsIllegalControlCharacter(seg) {
+                    return .rejectWithError("路径中包含非法字符")
+                }
+            }
+            var target = URL(fileURLWithPath: folder.path)
+            for seg in subSegments where !seg.isEmpty {
+                target.appendPathComponent(seg)
+            }
+            var isDirectory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: target.path, isDirectory: &isDirectory),
+                  isDirectory.boolValue else {
+                return .rejectWithError("目录不存在或不是有效目录")
+            }
+            return .navigate(target)
+        }
+
+        // Absolute path branch: "/" or "file:///" prefix required (FR-011).
+        let absolutePath: String
+        if trimmed.hasPrefix("file:///"), let url = URL(string: trimmed) {
+            absolutePath = url.path
+        } else if trimmed.hasPrefix("/") {
+            absolutePath = trimmed
+        } else {
+            return .rejectWithError("格式错误：需输入已收藏位置下的虚拟路径，或以 / 或 file:/// 开头的绝对路径")
+        }
+
+        if containsIllegalControlCharacter(absolutePath) {
+            return .rejectWithError("路径中包含非法字符")
+        }
+
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: absolutePath, isDirectory: &isDirectory),
+              isDirectory.boolValue else {
+            return .rejectWithError("目录不存在或不是有效目录")
+        }
+
+        // Actually attempt to read the directory (not just check permission bits) so
+        // macOS TCC has a chance to surface its consent prompt on first access (FR-013,
+        // research.md §7).
+        guard (try? FileManager.default.contentsOfDirectory(atPath: absolutePath)) != nil else {
+            return .rejectWithSystemPrompt
+        }
+
+        return .navigate(URL(fileURLWithPath: absolutePath))
+    }
+
+    private func submitAddressBar() {
+        switch parseAddressBarInput(addressBarDraft) {
+        case .noOp:
+            break
+        case .navigate(let url):
+            navigateInto(url)
+        case .rejectWithError(let message):
+            addressBarErrorMessage = message
+        case .rejectWithSystemPrompt:
+            addressBarErrorMessage = "无法访问该目录。如果系统刚弹出了权限请求，请点击「允许」；否则请在「系统设置 > 隐私与安全性」中为 Kepler 授予访问权限。"
+        }
     }
 
     private func openFile(_ url: URL) {
