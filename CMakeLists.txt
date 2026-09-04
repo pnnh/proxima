@@ -134,7 +134,7 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
 # 添加proxima桌面应用，基于Qt开发，支持三大桌面平台
 add_subdirectory(linux/proxima)
 if (LINUX)
-    add_subdirectory(linux/pulsar)
+    add_subdirectory(backend/pulsar)
 endif ()
 
 # 添加llama.cpp集成服务

@@ -284,8 +284,9 @@ struct PSMainPage: View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.controlBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3), lineWidth: 0.5))
+        //.background(RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.controlBackgroundColor)))
+        .background(Color.clear)
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.clear.opacity(0.3), lineWidth: 0.5))
         .onExitCommand(perform: exitSearch)
     }
 
@@ -484,6 +485,7 @@ struct PSMainPage: View {
                         Button(action: { isSearchFieldExpanded = true }) {
                             Image(systemName: "magnifyingglass")
                         }
+                        .background(Color.clear)
                         .disabled(currentDirectory == nil || isCurrentLocationReadonly)
                         .help(isCurrentLocationReadonly
                               ? "This location doesn't support search (read-only)."

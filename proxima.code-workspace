@@ -49,6 +49,18 @@
 			"**/Generated/**": true,
 			"**/gen/**": true,
 			"**/Generated Files/**": true,
+			".entire/**": true,
+			".agents/**": true,
+			".claude/**": true,
+			".qoder/**": true,
+			".github/**": true,
+			".kilo/**": true,
+			".vscode/**": true,
+			".qtcreator/**": true,
+			".specify/**": true,
+			"**/.idea/**": true,
+			"**/packages/**": true,
+			"specs/**": true
 		}
 	}
 }
