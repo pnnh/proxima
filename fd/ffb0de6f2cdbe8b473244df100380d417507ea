@@ -1,0 +1,35 @@
+CMakeLists.txt
+  h_6465a203f88bd5 137
+Cargo.toml
+  h_6465a203f88bd5 2
+  s_7bb4f896579f77::t_e416e9e9ab0b78 1
+backend/shine/Cargo.lock
+  h_6465a203f88bd5 1-2090
+backend/shine/Cargo.toml
+  h_6465a203f88bd5 1-32
+macos/kepler/Kepler/Pages/MainPage.swift
+  h_6465a203f88bd5 287-289,488
+proxima.code-workspace
+  h_6465a203f88bd5 52-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "fdffb0de6f2cdbe8b473244df100380d417507ea",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_7bb4f896579f77": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1788486902131",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
