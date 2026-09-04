@@ -1,0 +1,9 @@
+在CMakeLists.txt文件中设置了MTGravity目标，它是一个包含C++和Apple Swift、Objective-C++源代码的动态库。设置了相应的编译开关和generate_export_header导出。
+
+在macos/kepler/Kepler.xcodeproj项目中引用MTGravity动态库，但是当编译时。macos/kepler/Kepler/KeplerApp.swift文件import MTGravity语句提示：“No such module 'MTGravity'”错误。
+
+可能是头文件包含或链接地址错误，分析原因并给出解决方案，先不要直接执行修复。
+
+---
+
+执行以上修复方案

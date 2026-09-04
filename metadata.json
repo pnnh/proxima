@@ -1,0 +1,27 @@
+{
+  "branch": "main",
+  "checkpoint_id": "9a30b274864d",
+  "checkpoints_count": 2,
+  "cli_version": "0.10.3",
+  "files_touched": [
+    "CMakeLists.txt",
+    "macos/kepler/Kepler.xcodeproj/project.pbxproj"
+  ],
+  "sessions": [
+    {
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 24,
+    "cache_creation_tokens": 79937,
+    "cache_read_tokens": 1928893,
+    "input_tokens": 48,
+    "output_tokens": 27737
+  }
+}
