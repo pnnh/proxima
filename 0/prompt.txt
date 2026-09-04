@@ -1,0 +1,19 @@
+/speckit-specify
+
+---
+
+/speckit-specify 修改macos/kepler应用的主页面（Kepler/Pages/MainPage.swift），当列表视图时，在列表最上方展示文件的名称、大小（KB/MB等友好格式）、修改时间和文件类型字段。
+行为上类似macOS自带的Finder应用，表头列名之间以竖行的短划线分隔，鼠标按住可以拖动调整宽度（和Finder一样有最小和最大宽度限制）。
+点击表头列可以正序或逆序排列（排序列字体加粗显示，同时右侧显示小箭头）。
+
+---
+
+/speckit-plan
+
+---
+
+/speckit-tasks
+
+---
+
+/speckit-implement

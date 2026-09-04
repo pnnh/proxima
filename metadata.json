@@ -1,0 +1,35 @@
+{
+  "branch": "main",
+  "checkpoint_id": "4a80d318066a",
+  "checkpoints_count": 4,
+  "cli_version": "0.10.3",
+  "files_touched": [
+    ".github/copilot-instructions.md",
+    ".specify/feature.json",
+    "macos/kepler/Kepler/Pages/MainPage.swift",
+    "specs/006-list-header-columns/checklists/requirements.md",
+    "specs/006-list-header-columns/data-model.md",
+    "specs/006-list-header-columns/plan.md",
+    "specs/006-list-header-columns/quickstart.md",
+    "specs/006-list-header-columns/research.md",
+    "specs/006-list-header-columns/spec.md",
+    "specs/006-list-header-columns/tasks.md"
+  ],
+  "sessions": [
+    {
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 78,
+    "cache_creation_tokens": 274562,
+    "cache_read_tokens": 18181406,
+    "input_tokens": 152,
+    "output_tokens": 96456
+  }
+}
