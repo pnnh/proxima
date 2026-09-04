@@ -1,0 +1,48 @@
+{
+  "branch": "main",
+  "checkpoint_id": "191b1637fe22",
+  "checkpoints_count": 5,
+  "cli_version": "0.10.3",
+  "files_touched": [
+    ".github/copilot-instructions.md",
+    ".specify/feature.json",
+    "macos/kepler/Kepler.xcodeproj/project.pbxproj",
+    "macos/kepler/Kepler/Generated/vulcan.grpc.swift",
+    "macos/kepler/Kepler/Generated/vulcan.pb.swift",
+    "macos/kepler/Kepler/Pages/MainPage.swift",
+    "macos/kepler/Kepler/Services/VulcanGRPCClient.swift",
+    "services/vulcan/CMakeLists.txt",
+    "services/vulcan/indexer/index_service.cpp",
+    "services/vulcan/indexer/index_service.h",
+    "services/vulcan/indexer/search_service.cpp",
+    "services/vulcan/indexer/search_service.h",
+    "services/vulcan/protocol/vulcan.proto",
+    "services/vulcan/server/service_impl.cpp",
+    "services/vulcan/server/service_impl.h",
+    "specs/007-vulcan-index-search/checklists/requirements.md",
+    "specs/007-vulcan-index-search/contracts/vulcan.proto",
+    "specs/007-vulcan-index-search/data-model.md",
+    "specs/007-vulcan-index-search/plan.md",
+    "specs/007-vulcan-index-search/quickstart.md",
+    "specs/007-vulcan-index-search/research.md",
+    "specs/007-vulcan-index-search/spec.md",
+    "specs/007-vulcan-index-search/tasks.md"
+  ],
+  "sessions": [
+    {
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 223,
+    "cache_creation_tokens": 722022,
+    "cache_read_tokens": 124288397,
+    "input_tokens": 441,
+    "output_tokens": 211917
+  }
+}
