@@ -1,6 +1,6 @@
 # Data Model: 取消沙盒模式并新增地址栏导航
 
-**输入**：[spec.md](./spec.md) Key Entities、[research.md](./research.md) §6
+**输入**：[spec.md](./spec.md) Key Entities、[research.md](./research.md) §6、§11–§13（2026-09-04 第二轮追加）
 
 本特性 **不引入任何新的持久化实体**，也不修改现有 SwiftData schema（原则 V：仅改动完成需求所必需的范围）。以下记录涉及的既有持久化实体（只读引用）与本特性新增的瞬态（内存态、不持久化）状态。
 
@@ -47,3 +47,21 @@
 ```
 
 **验证规则**：提交时的输入校验规则见 [research.md §6](./research.md#6-虚拟路径解析算法)（对应 FR-009–FR-012、FR-019）。
+
+### 侧边栏高亮（复用既有 `selectedFolderID`，2026-09-04 第二轮追加）
+
+不新增字段——`selectedFolderID`（既有 `@State`）本身即侧边栏高亮的唯一数据来源（`SidebarView` 按 `folder.id == selectedFolderID` 渲染每行高亮）。地址栏解析结果（虚拟路径分支携带的命中"位置"、绝对路径分支恒为空）据此写回 `selectedFolderID`：
+
+```text
+虚拟路径跳转命中"位置" X → selectedFolderID = X.id（FR-026）
+绝对路径跳转成功       → selectedFolderID = nil（FR-027，不论落点是否在某位置范围内）
+```
+
+### 收藏星标状态（派生值，2026-09-04 第二轮追加）
+
+| 派生属性（建议） | 类型 | 说明 |
+|---|---|---|
+| 星标可用性 | `Bool` | `currentDirectory != nil`（FR-023） |
+| 星标填充状态 | `Bool` | `savedFolders.contains { $0.path == currentDirectory?.path }`（按路径精确匹配，FR-024） |
+
+不引入独立状态字段；点击后的添加/移除直接调用既有 `openFolder()` 书签创建模式（[research.md §13](./research.md#13-收藏添加移除位置实现方式fr-025)）与 `removeSavedFolder(_:)`，触发源为 `currentDirectory` 而非 `NSOpenPanel` 选中的 URL。

@@ -288,17 +288,28 @@ struct PSMainPage: View {
         return remainder.isEmpty ? folder.displayName : "\(folder.displayName)/\(remainder)"
     }
 
-    /// Toolbar address bar (FR-004–FR-020): read-only virtual path, or an editable
-    /// `TextField` when `isAddressBarEditing`. ESC handling mirrors `searchFieldView`'s
-    /// dual-path pattern (research.md §5 / §10 of the 007 research doc it reuses).
+    /// True when the current browsed directory's path is already a saved "位置"
+    /// (exact path match, FR-024).
+    private var isCurrentDirectoryFavorited: Bool {
+        guard let dir = currentDirectory else { return false }
+        return savedFolders.contains { $0.path == dir.path }
+    }
+
+    /// Toolbar address bar (FR-004–FR-027): read-only virtual path + favorite star, or an
+    /// editable `TextField` when `isAddressBarEditing`. ESC handling mirrors `searchFieldView`'s
+    /// dual-path pattern (research.md §5 / §10 of the 007 research doc it reuses). Placed at
+    /// `.principal` (research.md §9), which only centers content at its intrinsic size — it does
+    /// NOT grow to fill leading/trailing space on its own (that assumption was wrong, see the
+    /// address-bar-toolbar-layout bug fix). `FlexibleToolbarItemBridge` below is what actually
+    /// makes the underlying `NSToolbarItem` resizable; `.frame(maxWidth: .infinity, ...)` alone
+    /// is inert without it.
     @ViewBuilder
     private var addressBarView: some View {
-        if isAddressBarEditing {
-            HStack(spacing: 0) {
+        HStack(spacing: 4) {
+            if isAddressBarEditing {
                 TextField("", text: $addressBarDraft)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12))
-                    .frame(minWidth: 160, idealWidth: 240)
                     .onSubmit(submitAddressBar)
                 // Invisible Esc handler — SwiftUI's keyboard-shortcut registration is more
                 // reliable than .onExitCommand for a TextField hosted inside a toolbar item.
@@ -308,25 +319,35 @@ struct PSMainPage: View {
                 .keyboardShortcut(.escape, modifiers: [])
                 .frame(width: 0, height: 0)
                 .opacity(0)
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .background(Color.clear)
-            .onExitCommand(perform: cancelAddressBarEditing)
-        } else {
-            Text(virtualPathText)
-                .font(.system(size: 12))
-                .lineLimit(1)
-                .truncationMode(.head)
-                .foregroundStyle(virtualPathText.isEmpty ? Color.secondary : Color.primary)
-                .help(currentDirectory?.path ?? "")
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    addressBarDraft = virtualPathText
-                    addressBarErrorMessage = nil
-                    isAddressBarEditing = true
+            } else {
+                Text(virtualPathText)
+                    .font(.system(size: 12))
+                    .lineLimit(1)
+                    .truncationMode(.head)
+                    .foregroundStyle(virtualPathText.isEmpty ? Color.secondary : Color.primary)
+                    .help(currentDirectory?.path ?? "")
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        addressBarDraft = virtualPathText
+                        addressBarErrorMessage = nil
+                        isAddressBarEditing = true
+                    }
+                Spacer(minLength: 4)
+                Button(action: toggleFavoriteCurrentDirectory) {
+                    Image(systemName: isCurrentDirectoryFavorited ? "star.fill" : "star")
+                        .foregroundStyle(isCurrentDirectoryFavorited ? Color.yellow : Color.secondary)
                 }
+                .buttonStyle(.plain)
+                .disabled(currentDirectory == nil)
+                .help(isCurrentDirectoryFavorited ? "取消收藏" : "收藏此目录")
+            }
         }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.textBackgroundColor)))
+        .background(FlexibleToolbarItemBridge().frame(width: 0, height: 0))
+        .frame(minWidth: 160, maxWidth: .infinity, alignment: .leading)
+        .onExitCommand(perform: cancelAddressBarEditing)
     }
 
     @ViewBuilder
@@ -529,13 +550,17 @@ struct PSMainPage: View {
                 }
             }
 
-            // ── Address bar (leading, next to the navigation buttons) ──
+            // ── Address bar (fills the space between .navigation and .primaryAction) ──
             // Replaces the old centred static title (FR-003/FR-004). Directories
             // only, never a file name (FR-006) — `virtualPathText` derives purely
-            // from `currentDirectory`, which preview/edit states never clear.
-            ToolbarItem(placement: .navigation) {
+            // from `currentDirectory`, which preview/edit states never clear. Uses
+            // `.principal` (not `.navigation`) so NSToolbar gives it the flexible middle
+            // space while `.navigation`/`.primaryAction` stay fixed at their edges
+            // (research.md §9 — putting it in `.navigation` broke the search/settings
+            // group's fixed right-side layout).
+            ToolbarItem(placement: .principal) {
                 addressBarView
-            }.sharedBackgroundVisibility(.hidden)
+            }.sharedBackgroundVisibility(.visible)
 
             // ── Actions (trailing) ───────────────────────────────
             ToolbarItemGroup(placement: .primaryAction) {
@@ -974,9 +999,37 @@ struct PSMainPage: View {
         discardAddressBarEditing()
     }
 
+    /// Toggles `currentDirectory` in/out of the saved "位置" list (FR-025) — the address
+    /// bar's favorite star. Reuses `openFolder()`'s bookmark-creation pattern for adding and
+    /// `removeSavedFolder(_:)` for removing (research.md §13); does not touch
+    /// `currentDirectory`/`isAddressBarEditing`/`addressBarDraft`.
+    private func toggleFavoriteCurrentDirectory() {
+        guard let dir = currentDirectory else { return }
+        if let existing = savedFolders.first(where: { $0.path == dir.path }) {
+            removeSavedFolder(existing)
+        } else {
+            guard let bookmarkData = try? dir.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            ) else { return }
+            let folder = SavedFolder(
+                displayName: dir.lastPathComponent,
+                path: dir.path,
+                bookmarkData: bookmarkData
+            )
+            modelContext.insert(folder)
+        }
+    }
+
     /// Parses the address bar's submitted text per contracts/address-bar-input-contract.md.
     private enum AddressBarParseResult {
-        case navigate(URL)
+        /// `matchedLocation` is the saved location the virtual-path branch resolved
+        /// against, or `nil` for the absolute-path branch — drives sidebar highlight
+        /// sync/clear (FR-026/FR-027), independent of whether the resolved URL happens
+        /// to fall inside some other saved location's root (that only affects display,
+        /// FR-018, not this).
+        case navigate(URL, matchedLocation: SavedFolder?)
         case rejectWithError(String)
         case rejectWithSystemPrompt
         case noOp
@@ -1014,7 +1067,7 @@ struct PSMainPage: View {
                   isDirectory.boolValue else {
                 return .rejectWithError("目录不存在或不是有效目录")
             }
-            return .navigate(target)
+            return .navigate(target, matchedLocation: folder)
         }
 
         // Absolute path branch: "/" or "file:///" prefix required (FR-011).
@@ -1044,15 +1097,19 @@ struct PSMainPage: View {
             return .rejectWithSystemPrompt
         }
 
-        return .navigate(URL(fileURLWithPath: absolutePath))
+        return .navigate(URL(fileURLWithPath: absolutePath), matchedLocation: nil)
     }
 
     private func submitAddressBar() {
         switch parseAddressBarInput(addressBarDraft) {
         case .noOp:
             break
-        case .navigate(let url):
+        case .navigate(let url, let matchedLocation):
             navigateInto(url)
+            // FR-026: virtual-path jump syncs sidebar highlight to the matched location.
+            // FR-027: absolute-path jump (matchedLocation == nil) clears it, regardless of
+            // whether the destination happens to fall inside some other saved location.
+            selectedFolderID = matchedLocation?.id
         case .rejectWithError(let message):
             addressBarErrorMessage = message
         case .rejectWithSystemPrompt:
@@ -1311,6 +1368,114 @@ private struct ToolbarBorderFix: NSViewRepresentable {
     }
     func updateNSView(_ nsView: NSView, context: Context) {
         nsView.window?.toolbar?.items.forEach { $0.isBordered = false }
+    }
+}
+
+// MARK: - Address Bar Flexible Width (AppKit bridge)
+
+/// SwiftUI's `.toolbar` API gives every `ToolbarItem` an `NSToolbarItem` under the hood, but
+/// exposes no way to mark one as resizable — `.principal` only centers content at its intrinsic
+/// size (see the `addressBarView` doc comment). This zero-size marker view walks up from its own
+/// AppKit view to `window.toolbar.items`, finds the one `NSToolbarItem` whose `.view` subtree
+/// contains it (i.e. the address bar's own item — every other item is left untouched), and — on
+/// every window resize — recomputes and forces its exact width so it fills the space the fixed
+/// `.navigation`/`.primaryAction` groups don't use (see `applyFlexibleSizing` for why this
+/// recompute-and-force strategy replaced a simpler min/max-range attempt). This is the same
+/// "reach into `window.toolbar` from an embedded `NSViewRepresentable`" technique
+/// `ToolbarBorderFix` above already established for this toolbar.
+private struct FlexibleToolbarItemBridge: NSViewRepresentable {
+    final class Coordinator {
+        var resizeObserver: NSObjectProtocol?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        DispatchQueue.main.async { [coordinator = context.coordinator, weak view] in
+            guard let view else { return }
+            applyFlexibleSizing(from: view)
+            guard coordinator.resizeObserver == nil, let win = view.window else { return }
+            coordinator.resizeObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.didResizeNotification, object: win, queue: .main
+            ) { [weak view] _ in
+                guard let view else { return }
+                applyFlexibleSizing(from: view)
+                // Re-apply once more shortly after: an abrupt resize (zoom button, window
+                // restore, programmatic jump) can still be mid-layout when this notification
+                // fires; a second pass once things settle catches what the first one missed.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak view] in
+                    guard let view else { return }
+                    applyFlexibleSizing(from: view)
+                }
+            }
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        applyFlexibleSizing(from: nsView)
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        if let observer = coordinator.resizeObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
+
+    /// A prior attempt (see address-bar-toolbar-layout fix.md, first round) set a
+    /// `minSize`/`maxSize` *range* and hoped AppKit's toolbar layout would interpolate within
+    /// it. Real-machine measurement (`screencapture` + pixel analysis at 900pt and 1400pt
+    /// window widths) proved that wrong: AppKit treated `minSize` as a *fixed* size — the
+    /// address bar rendered at ~150pt in both cases, matching `minSize.width` almost exactly,
+    /// never approaching `maxSize`. This version leans into that observed behavior instead of
+    /// fighting it: on every window resize, it computes the exact width the address bar should
+    /// have right now (window width minus every other toolbar item's measured width minus an
+    /// inter-item-spacing allowance) and sets `minSize == maxSize == that value`, forcing a
+    /// fresh exact size each time rather than declaring a range.
+    private func applyFlexibleSizing(from markerView: NSView) {
+        guard let win = markerView.window, let toolbar = win.toolbar else { return }
+        guard let myItem = toolbar.items.first(where: { item in
+            guard let v = item.view else { return false }
+            return contains(ancestor: v, descendant: markerView)
+        }) else { return }
+
+        let otherItemsWidth = toolbar.items
+            .filter { $0 !== myItem }
+            .reduce(CGFloat(0)) { total, item in
+                let fitting = item.view?.fittingSize.width ?? 0
+                let width = fitting > 0 ? fitting : max(item.view?.frame.width ?? 0, 28)
+                return total + width
+            }
+        // NSToolbar doesn't expose its own leading/trailing insets or inter-item spacing via
+        // public API; this allowance was tuned against real measurements (see fix.md) rather
+        // than derived from documentation.
+        let spacingAllowance: CGFloat = CGFloat(max(toolbar.items.count - 1, 0)) * 8 + 24
+        let rawDesired = win.frame.width - otherItemsWidth - spacingAllowance
+        // Safety cap: `otherItemsWidth` can be underestimated (an item not yet laid out
+        // reports a 0/tiny fittingSize), which previously produced a wildly oversized
+        // `desiredWidth` and made AppKit give up and collapse the *entire* toolbar —
+        // including the fixed `.navigation` group — into the overflow chevron. Never ask
+        // for more than 55% of the window's width, regardless of the raw computation.
+        let desiredWidth = max(160, min(rawDesired, win.frame.width * 0.55))
+        let height = myItem.minSize.height > 0 ? myItem.minSize.height : 28
+
+        myItem.minSize = NSSize(width: desiredWidth, height: height)
+        myItem.maxSize = NSSize(width: desiredWidth, height: height)
+        // Abrupt, non-incremental resizes (the green zoom button, window restore, or a
+        // programmatic jump) can leave the toolbar's own layout pass mid-flight when this
+        // notification fires, unlike a live drag's many small steps — nudge it to redo layout
+        // now that the sizes are set, rather than leaving it on a stale computation.
+        toolbar.validateVisibleItems()
+    }
+
+    private func contains(ancestor: NSView, descendant: NSView) -> Bool {
+        var current: NSView? = descendant
+        while let c = current {
+            if c === ancestor { return true }
+            current = c.superview
+        }
+        return false
     }
 }
 

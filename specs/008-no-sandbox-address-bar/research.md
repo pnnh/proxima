@@ -65,3 +65,41 @@
 - **Decision**：`macos/kepler` 当前无 XCTest target，本特性不新增测试基础设施；`/speckit-tasks` 阶段的验证任务以 [quickstart.md](./quickstart.md) 描述的手动验证场景为准。
 - **Rationale**：与宪章原则 V「不得修改与本需求无必要关系的既有模块」一致——引入全新测试 target/框架超出 FR-001–FR-020 的字面范围，且未见用户显式要求；若后续需要自动化测试基础设施，应作为独立特性单独授权。
 - **Alternatives considered**：N/A（现状确认，非技术选型）。
+
+---
+
+以下 §9–§13 为 2026-09-04 第二轮追加需求（工具栏布局修复 + 收藏星标，FR-004 修订、FR-021–FR-027、User Story 6）的 Phase 0 研究。
+
+## 9. 地址栏"铺满剩余空间"的实现机制（FR-004 修订）
+
+- **Decision**：将地址栏从第一轮实现使用的 `ToolbarItem(placement: .navigation)` 改为 `ToolbarItem(placement: .principal)`；视图内部用 `.frame(maxWidth: .infinity, alignment: .leading)` 使文本/输入框在分配到的空间内左对齐，而不是居中。
+- **Rationale**：**根因确认**——第一轮实现将地址栏放进 `.navigation` 分组后，`.primaryAction`（搜索/设置等）分组的固定右置行为出现异常，这正是用户本轮反馈的问题。核实原因：`.principal` 是 macOS `NSToolbar` 中专门用于承载"介于 leading 与 trailing 之间、随窗口宽度自适应"内容的语义分组（该应用移除前的旧标题 `Text(principalTitle)` 正是用这个 placement 且视觉居中/自适应，来源：git 历史与本特性 spec.md 原始 Input 描述"地址栏...挨着现有工具栏最左侧的返回按钮区域"）；`.navigation` 与 `.primaryAction` 是内容自撑开（intrinsic-sized）、锚定各自一端的分组，把一个会动态变宽的可编辑控件塞进 `.navigation` 会打乱 NSToolbar 对 leading/trailing 分组宽度的既定假设，导致 trailing 分组（搜索/设置）的固定右置观感被破坏。改回 `.principal` 后，NSToolbar 原生负责"leading 固定、trailing 固定、principal 自适应填充剩余空间"，不需要手写弹性宽度逻辑，直接满足 FR-004 的全部三条效果（导航组固定左、工具组固定右、地址栏自适应中间）。
+- **Alternatives considered**：
+  - 保留 `.navigation` 分组，改用 `GeometryReader`/`.layoutPriority` 手动计算地址栏宽度——绕开平台原生机制自行实现弹性布局，复杂度高且容易在不同窗口尺寸/系统外观下出现取整误差，与既有代码"复用平台原生 NSToolbar 语义"的风格（见 [007 research.md §9](../007-vulcan-index-search/research.md)"零成本获得溢出机制"的同一思路）不符，予以否决。
+
+## 10. 地址栏白色背景样式（FR-021）
+
+- **Decision**：使用 `RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.textBackgroundColor))` 作为地址栏（含编辑态与非编辑态）的背景。
+- **Rationale**：`NSColor.textBackgroundColor` 是 macOS 系统文本输入控件的标准背景色，在浅色外观下渲染为白色，在深色外观下自动适配为系统深色文本框背景，是"白色背景"在跨明暗模式场景下最贴切的系统色 token；搜索框（`searchFieldView`）当前实际背景是 `Color.clear`（原本设计的 `RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.controlBackgroundColor))` 处于注释状态，未启用，来源：[MainPage.swift](../../macos/kepler/Kepler/Pages/MainPage.swift) 内 `//.background(RoundedRectangle...)` 注释行）——因此"效果和展开后的搜索框一致"按用户描述的视觉意图（白色圆角背景）实现，而不追溯激活搜索框那行被注释掉的代码（那不在 FR-021 的字面授权范围内，属于另一处既有代码的既有状态，不因本特性顺带改动）。
+- **Alternatives considered**：
+  - 复用 `Color(NSColor.controlBackgroundColor)`（即搜索框注释代码中原计划使用的色值）——`controlBackgroundColor` 在浅色模式下也接近白色，但语义上是"控件背景"而非"文本输入背景"，`textBackgroundColor` 更精确对应"地址栏是一个文本输入框"的定位，予以保留 `textBackgroundColor` 为首选。
+
+## 11. 侧边栏高亮同步/清除机制（FR-026/FR-027）
+
+- **Decision**：`SidebarView` 每行的高亮完全由 `folder.id == selectedFolderID` 派生（来源：[MainPage.swift:1403](../../macos/kepler/Kepler/Pages/MainPage.swift)），且既有 `navigateInto(_:)` 从不修改 `selectedFolderID`。因此只需在地址栏解析结果为"虚拟路径跳转命中某位置"时，把该位置的 `id` 写入 `selectedFolderID`；解析结果为"绝对路径跳转"时，把 `selectedFolderID` 置为 `nil`。为此扩展 `AddressBarParseResult.navigate` 携带跳转命中的位置（虚拟路径分支为该位置，绝对路径分支恒为 `nil`），`submitAddressBar()` 在调用 `navigateInto(_:)` 前后据此赋值 `selectedFolderID`。
+- **Rationale**：无需新增状态字段或修改 `SidebarView`/`navigateInto` 本身，最小化改动（原则 V）；`AddressBarParseResult` 已经是本特性引入的类型，扩展其关联值比新增一个独立的"最近匹配位置"状态更符合单一数据来源原则。
+- **Alternatives considered**：
+  - 在 `virtualPathText` 之外新增一个独立函数,在每次 `currentDirectory` 变化后反向扫描 `savedFolders` 来决定是否更新 `selectedFolderID`——这会让"是否更新高亮"同时依赖两条独立触发路径（地址栏解析结果 + 目录变化监听），且需要区分"来自地址栏的绝对路径跳转"与"其他方式的目录变化"（后者不应触发 FR-026/FR-027，例如普通双击子目录浏览不应清除高亮），逻辑更复杂，予以否决。
+
+## 12. 收藏星标图标与可用性判定（FR-022/FR-023）
+
+- **Decision**：星标使用 SF Symbol `"star"`（空心）/`"star.fill"`（实心黄色，`.foregroundStyle(Color.yellow)`），内嵌在地址栏非编辑态视图的尾部，尺寸与既有搜索框头部的 `Image(systemName: "magnifyingglass")` 一致；可用性判定为 `currentDirectory != nil`。
+- **Rationale**：`currentDirectory` 只有在 `loadFiles(from:)` 成功枚举目录内容后才会被赋值（来源：[MainPage.swift](../../macos/kepler/Kepler/Pages/MainPage.swift) `navigateInto`/`goBack`/`goForward` 均在设置 `currentDirectory` 前后紧接 `loadFiles`），故 `currentDirectory != nil` 已经隐含"真实存在且当前可读"，无需额外的 `FileManager` 探测调用，直接满足用户"任意可浏览目录即可点击"的决策。
+- **Alternatives considered**：N/A（用户已在本轮 `/speckit-clarify` 明确决策"有效"的定义，此处仅是该决策的代码层面等价判定，非独立技术选型）。
+
+## 13. 收藏"添加/移除位置"实现方式（FR-025）
+
+- **Decision**：点击空心星标时，复用 `openFolder()`（[MainPage.swift:openFolder](../../macos/kepler/Kepler/Pages/MainPage.swift)）中"生成 `.withSecurityScope` 书签数据 → 若 `savedFolders` 中已存在相同 `path` 则更新书签、否则插入新 `SavedFolder`"的既有模式，仅将其触发源从 `NSOpenPanel` 选中的 `url` 换成 `currentDirectory`；点击实心星标时直接调用既有 `removeSavedFolder(_:)`。
+- **Rationale**：应用已无沙盒（FR-001），但 `.withSecurityScope` 书签创建对非沙盒应用同样能正常生成（该机制本身不要求应用处于沙盒中，只是沙盒应用"必须"依赖它——继续沿用不会引入新的失败模式，且与仓库既有的唯一一处书签创建逻辑保持完全一致，符合宪章原则 II「已存在的同类实现取值可以沿用」，不新增第二套书签创建代码路径。
+- **Alternatives considered**：
+  - 借无沙盒之机，为"从地址栏收藏"单独实现一套不含 `.withSecurityScope` 的简化书签创建逻辑——会在同一 `SavedFolder.bookmarkData` 字段上并存两种生成方式，增加后续维护心智负担，且不改变任何外部可观察行为，予以否决（原则 V：不引入非必要的实现分叉）。

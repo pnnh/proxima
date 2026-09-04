@@ -4,12 +4,19 @@
 
 **输入**：用户在地址栏编辑态提交（回车）时的原始字符串 `raw`。
 
-**输出**：以下三选一结果：
+**输出**：以下四选一结果：
 
-- `NavigateTo(targetURL)` —— 触发目录跳转（FR-009），随后按 FR-016 展示新虚拟路径。
+- `NavigateTo(targetURL, matchedLocation)` —— 触发目录跳转（FR-009），随后按 FR-016 展示新虚拟路径。`matchedLocation` 为虚拟路径分支命中的"位置"（绝对路径分支恒为 `nil`），驱动侧边栏高亮同步/清除（FR-026/FR-027，见下）。
 - `RejectWithContentAreaError(message)` —— 不改变当前浏览目录，内容区域显示 `message`（FR-011/FR-012/FR-014/FR-019）。
 - `RejectWithSystemPrompt` —— 不改变当前浏览目录，尝试触发 macOS 系统级授权提示；若无法触发则等价于 `RejectWithContentAreaError`（FR-013）。
 - `NoOp` —— 不改变任何状态（`raw` 去除首尾空白后为空，内部细节默认）。
+
+## 侧边栏高亮联动（FR-026/FR-027，2026-09-04 第二轮追加）
+
+调用方收到 `NavigateTo(targetURL, matchedLocation)` 后，除执行跳转外 MUST 同步 `selectedFolderID`：
+
+- 虚拟路径分支（`matchedLocation != nil`）→ `selectedFolderID = matchedLocation.id`（FR-026）。
+- 绝对路径分支（`matchedLocation == nil`）→ `selectedFolderID = nil`（FR-027），**不论** `targetURL` 是否恰好落在某已收藏"位置"根目录范围内——该判定只影响步骤 12 的展示层虚拟路径格式化（FR-018），不影响本条高亮规则。
 
 ## 解析规则（顺序执行，命中即返回）
 
@@ -52,3 +59,19 @@
 | `"/主目录"`（磁盘根下恰有一个名为"主目录"的真实目录，且存在同名已收藏"位置"） | 输入以 `/` 开头 | 绝对路径分支——按 `"/"` 切分后 `segments[0]` 为空字符串 `""`（因输入以 `/` 开头），不会与任何"位置" `displayName` 相等，天然落入步骤3绝对路径分支，不会误判为虚拟路径 | US4 场景4 |
 | `"既不是位置名也不是绝对路径"` | — | `RejectWithContentAreaError`（步骤3） | US4 场景5 |
 | `""` / `"   "` | — | `NoOp` | Assumptions（内部细节默认） |
+
+## 收藏星标交互契约（FR-022–FR-025，2026-09-04 第二轮追加）
+
+**输入**：用户点击地址栏非编辑态右侧的收藏星标。
+
+**前置状态**（渲染时持续计算，非提交触发）：
+
+- `enabled = (currentDirectory != nil)`（FR-023）。
+- `isFavorited = savedFolders.contains { $0.path == currentDirectory?.path }`（精确路径匹配，FR-024）。
+
+**点击行为**（仅当 `enabled == true` 时可触发）：
+
+- `isFavorited == false` → 以 `currentDirectory` 为目标新增一条 `SavedFolder`（复用 `openFolder()` 的书签创建与去重逻辑，[research.md §13](./research.md#13-收藏添加移除位置实现方式fr-025)），随后 `isFavorited` 变为 `true`。
+- `isFavorited == true` → 对匹配到的 `SavedFolder` 调用既有 `removeSavedFolder(_:)`，随后 `isFavorited` 变为 `false`。
+
+**MUST NOT**：改变 `currentDirectory`、`isAddressBarEditing`、`addressBarDraft`（FR-025 最后一句）。

@@ -146,6 +146,53 @@ description: "Task list template for feature implementation"
 
 ---
 
+## Phase 9: 第二轮追加 - 工具栏布局修复与地址栏背景 (FR-004 修订、FR-021)
+
+**Purpose**：修复第一轮实现导致的搜索/设置工具组布局异常，补齐地址栏白色背景
+
+- [X] T026 [US2] 在 `macos/kepler/Kepler/Pages/MainPage.swift` 中将地址栏从 `ToolbarItem(placement: .navigation)` 迁移到 `ToolbarItem(placement: .principal)`；视图内使用 `.frame(maxWidth: .infinity, alignment: .leading)` 使其左对齐并铺满 NSToolbar 分配的弹性空间（FR-004 修订；[research.md §9](./research.md#9-地址栏铺满剩余空间的实现机制fr-004-修订)）
+- [X] T027 [US2] 在 `macos/kepler/Kepler/Pages/MainPage.swift` 的地址栏视图（编辑态与非编辑态）上添加 `RoundedRectangle(cornerRadius: 6).fill(Color(NSColor.textBackgroundColor))` 背景（FR-021；[research.md §10](./research.md#10-地址栏白色背景样式fr-021)）
+
+**Checkpoint**：工具栏恢复"导航组固定左、工具组固定右、地址栏自适应中间"的正确布局
+
+---
+
+## Phase 10: 第二轮追加 - 侧边栏高亮联动 (FR-026/FR-027)
+
+**Purpose**：地址栏跳转后同步/清除侧边栏"位置"高亮
+
+- [X] T028 [US3] 在 `macos/kepler/Kepler/Pages/MainPage.swift` 中扩展 `AddressBarParseResult.navigate` 携带 `matchedLocation: SavedFolder?`：虚拟路径分支返回命中的位置，绝对路径分支恒为 `nil`（[contracts/address-bar-input-contract.md](./contracts/address-bar-input-contract.md) "侧边栏高亮联动"节；依赖 T013）
+- [X] T029 [US3] 在 `submitAddressBar()` 中，导航成功且 `matchedLocation != nil` 时设置 `selectedFolderID = matchedLocation.id`（FR-026；依赖 T028）—— 与 T030 合并实现为 `selectedFolderID = matchedLocation?.id`
+- [X] T030 [US4] 在 `submitAddressBar()` 中，导航成功且 `matchedLocation == nil`（绝对路径分支）时设置 `selectedFolderID = nil`（FR-027；依赖 T028）—— 见 T029 说明，同一行代码覆盖两条规则
+
+**Checkpoint**：地址栏跳转与侧边栏高亮状态保持一致
+
+---
+
+## Phase 11: User Story 6 - 从地址栏快速收藏当前浏览目录 (Priority: P3)
+
+**Goal**：地址栏非编辑态右侧内嵌收藏星标，支持从地址栏直接收藏/取消收藏当前浏览目录
+
+**Independent Test**：跳转到未收藏目录、点击星标验证加入侧边栏且星标变实心；再次点击验证移除且星标变空心
+
+### Implementation for User Story 6
+
+- [X] T031 [US6] 在 `macos/kepler/Kepler/Pages/MainPage.swift` 的地址栏非编辑态视图右侧新增收藏星标（SF Symbol `"star"`/`"star.fill"`）：可用性为 `currentDirectory != nil`；填充状态为 `savedFolders` 中存在 `path == currentDirectory?.path` 的项则实心黄色（`Color.yellow`），否则空心（FR-022/FR-023/FR-024；[research.md §12](./research.md#12-收藏星标图标与可用性判定fr-022fr-023)）
+- [X] T032 [US6] 实现星标点击处理：空心且可用时复用 `openFolder()` 的书签创建/去重模式以 `currentDirectory` 新增 `SavedFolder`；实心时对匹配项调用既有 `removeSavedFolder(_:)`；两种情况均不得改变 `currentDirectory`/`isAddressBarEditing`/`addressBarDraft`（FR-025；[research.md §13](./research.md#13-收藏添加移除位置实现方式fr-025)；依赖 T031）
+- [ ] T033 [US6] 按 [quickstart.md 场景9](./quickstart.md#场景-9地址栏收藏星标对应-us6fr-022fr-0252026-09-04-第二轮澄清)手动验证（依赖 T031-T032）—— **待用户交互验证**（代码走查已确认可用性/填充/切换逻辑与 contracts 一致；实机点击需人工完成）
+
+**Checkpoint**：User Story 6 可独立验证通过
+
+---
+
+## Phase 12: 第二轮 Polish
+
+- [ ] T034 按 [quickstart.md 场景7](./quickstart.md#场景-7工具栏布局与地址栏背景对应-fr-004-修订fr-0212026-09-04-第二轮澄清)手动验证（依赖 T026-T027）—— **待用户交互验证**（需要实际拖拽调整窗口宽度观察布局，无法由 Claude 自动化）
+- [ ] T035 按 [quickstart.md 场景8](./quickstart.md#场景-8地址栏跳转联动侧边栏高亮对应-fr-026fr-0272026-09-04-第二轮澄清)手动验证（依赖 T028-T030）—— **待用户交互验证**
+- [ ] T036 按 [quickstart.md](./quickstart.md) 场景1–9 完整回归一遍，确认第二轮改动未破坏第一轮已验证的行为（依赖全部前序任务）—— 已完成可自动化部分：整体 Debug 构建成功（BUILD SUCCEEDED），应用冒烟测试通过（启动无崩溃）；**场景1–9 的交互式验证待用户在 Xcode 中手动完成**
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
