@@ -1,0 +1,8 @@
+<task-notification>
+<task-id>buyzr97h5</task-id>
+<tool-use-id>REDACTED</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-Larry-Projects-PROXIMA-proxima/2c3522dc-4c83-47ae-955c-fe2de84ee951/tasks/buyzr97h5.output</output-file>
+<status>completed</status>
+<summary>Background command "Run gstack setup" completed (exit code 0)</summary>
+</task-notification>
+Read the output file to retrieve the result: /private/tmp/claude-501/-Users-Larry-Projects-PROXIMA-proxima/2c3522dc-4c83-47ae-955c-fe2de84ee951/tasks/buyzr97h5.output

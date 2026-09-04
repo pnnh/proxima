@@ -1,0 +1,29 @@
+{
+  "branch": "main",
+  "checkpoint_id": "b17a8892b7e5",
+  "checkpoints_count": 2,
+  "cli_version": "0.5.5",
+  "files_touched": [
+    ".claude/.gitignore",
+    ".claude/agents/entire-search.md",
+    ".claude/settings.json",
+    "CLAUDE.md",
+    "Kepler/Pages/MainPage.swift"
+  ],
+  "sessions": [
+    {
+      "content_hash": "/0/content_hash.txt",
+      "metadata": "/0/metadata.json",
+      "prompt": "/0/prompt.txt",
+      "transcript": "/0/full.jsonl"
+    }
+  ],
+  "strategy": "manual-commit",
+  "token_usage": {
+    "api_call_count": 21,
+    "cache_creation_tokens": 30223,
+    "cache_read_tokens": 628003,
+    "input_tokens": 27,
+    "output_tokens": 3432
+  }
+}
