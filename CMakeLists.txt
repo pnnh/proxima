@@ -67,6 +67,11 @@ if (WIN32)
             gravity/windows/*.cpp)
 endif ()
 
+if (LINUX)
+    file(GLOB_RECURSE GRAVITY_SOURCES
+            gravity/desktop/*.cpp)
+endif ()
+
 #=====================跨平台共享库======================#
 add_library(${LIB_GRAVITY_NAME} SHARED ${GRAVITY_SOURCES})
 

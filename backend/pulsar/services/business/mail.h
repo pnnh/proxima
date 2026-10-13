@@ -1,5 +1,5 @@
 #pragma once
-#include "pulsar/business/models/channel/mail.hpp"
+#include "business/models/channel/mail.hpp"
 #include <optional>
 #include <pqxx/pqxx>
 #include <vector>

@@ -2,7 +2,7 @@
 
 #include <optional>
 #include <pqxx/pqxx>
-#include <pulsar/business/articles/article.h>
+#include <business/articles/article.h>
 #include <vector>
 
 namespace pulsar {

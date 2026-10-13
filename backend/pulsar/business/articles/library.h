@@ -1,5 +1,5 @@
 #pragma once
-#include <pulsar/business/models/articles/location.h>
+#include <business/models/articles/location.h>
 #include <vector>
 
 namespace pulsar {

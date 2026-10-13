@@ -1,6 +1,6 @@
 #include "notebook.h"
 
-#include "pulsar/business/models/articles/Notebook.h"
+#include "business/models/articles/Notebook.h"
 #include "quark/core/string/string.h"
 #include "quark/infra/utils/md5.h"
 #include "quark/services/filesystem/filesystem.h"

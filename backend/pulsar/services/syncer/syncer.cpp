@@ -2,9 +2,9 @@
 
 #include <chrono>
 #include <iostream>
-#include <pulsar/business/articles/article.h>
-#include <pulsar/business/articles/channel.h>
-#include <pulsar/services/config/appconfig.h>
+#include <business/articles/article.h>
+#include <business/articles/channel.h>
+#include <services/config/appconfig.h>
 #include <quark/services/database/sqlite_service.h>
 #include <quark/services/filesystem/filesystem.h>
 #include <quark/services/logger/logger.h>

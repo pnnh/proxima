@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 
-#include "pulsar/business/models/articles/Channel.h"
+#include "business/models/articles/Channel.h"
 
 namespace pulsar {
 bool isChannelDirectory(const std::string &directoryName);

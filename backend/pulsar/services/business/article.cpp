@@ -1,7 +1,7 @@
 #include "article.hpp"
-#include "pulsar/services/config/appconfig.h"
+#include "services/config/appconfig.h"
 #include <date/date.h>
-#include <pulsar/business/models/articles/article.h>
+#include <business/models/articles/article.h>
 #include <quark/core/uuid/uuid.h>
 
 #include <iostream>
