@@ -1,9 +1,8 @@
 {
-  "version": "0.15.2",
+  "version": "1.2.0",
   "integration_state_schema": 1,
   "installed_integrations": [
     "claude",
-    "qodercli",
     "codex",
     "kilocode"
   ],
@@ -11,10 +10,6 @@
     "claude": {
       "script": "ps",
       "invoke_separator": "-"
-    },
-    "qodercli": {
-      "script": "py",
-      "invoke_separator": "."
     },
     "codex": {
       "script": "py",
