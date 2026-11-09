@@ -1,0 +1,47 @@
+specs/010-qt-multi-tabs/checklists/requirements.md
+  s_7e0aafea9b8d04::t_4f2825ac1fb444 1-38
+specs/010-qt-multi-tabs/quickstart.md
+  s_7e0aafea9b8d04::t_e9b3e7e9aaaba6 1-41
+linux/proxima/content/pages/files/FilesPage.qml
+  s_7e0aafea9b8d04::t_583e0062960132 17,22-62,64-67,70-86,88-90,92-144,148-150,158,162-164,167-168,181-202,204-209,214,222,240-271,278,311,313,325-326,333,335,347-348,357,368-369,390,396,417,428,470-472,494,496,502-503
+  s_7e0aafea9b8d04::t_9d9418fe1082e4 68-69,87,91
+  s_7e0aafea9b8d04::t_8444005930049c 63
+  s_7e0aafea9b8d04::t_749c97479015b6 203,210-213,215-221,223-239
+  s_7e0aafea9b8d04::t_8c799497f85a51 506
+specs/010-qt-multi-tabs/spec.md
+  s_7e0aafea9b8d04::t_358fd8dc575b1b 1-131
+.specify/feature.json
+  s_7e0aafea9b8d04::t_9ad93439d1d7b9 2
+specs/010-qt-multi-tabs/data-model.md
+  s_7e0aafea9b8d04::t_de7e8c54d948a4 1-40
+specs/010-qt-multi-tabs/contracts/tab-session-contract.md
+  s_7e0aafea9b8d04::t_651f9ffa5daa2c 1-31
+.github/copilot-instructions.md
+  s_7e0aafea9b8d04::t_91025490877a4f 48
+specs/010-qt-multi-tabs/tasks.md
+  s_7e0aafea9b8d04::t_6abef49496d535 1-16,18-20,24-28,32-34,38-40,44-46,49-51,54-61
+  s_7e0aafea9b8d04::t_456b134af734d4 17,21-23,29-31,35-37,41-43,47-48,52-53
+specs/010-qt-multi-tabs/plan.md
+  s_7e0aafea9b8d04::t_4d699c22bb72bd 1,3,5,7,9-10,13,15,17,19,21,23,25,27,29,31,33,35,39-46,48,50,52,54,58,61-67,70,73-76,79,83
+  s_7e0aafea9b8d04::t_e1d13cecfb1f42 2,4,6,8,11-12,14,16,18,20,22,24,26,28,30,32,34,36-38,47,49,51,53,55-57,59-60,68-69,71-72,77-78,80-82
+linux/proxima/content/pages/files/FilesDetail.qml
+  s_7e0aafea9b8d04::t_0cabd59a2e629f 21
+specs/010-qt-multi-tabs/research.md
+  s_7e0aafea9b8d04::t_33f359e79c67a7 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "704613c1ce1f26fbc904b22775c5789b81c7318b",
+  "prompts": {},
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
