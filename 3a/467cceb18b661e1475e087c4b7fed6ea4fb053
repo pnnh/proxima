@@ -1,0 +1,57 @@
+.specify/feature.json
+  s_7e0aafea9b8d04::t_7cf082b6b5f6b8 2
+specs/011-qt-webengine-browse/checklists/requirements.md
+  s_7e0aafea9b8d04::t_2c6e46ae23a2cc 1-34
+linux/proxima/content/sources/navigation_session.cpp
+  s_7e0aafea9b8d04::t_3ff4fab27fc196 18-31,54-59,69-70,131-149,151,170-171,175-189,197,203-206,208,213-222,231-237,241-242,250-258,262-271,282-289,293-302,310-319,331-344,354-357
+specs/011-qt-webengine-browse/plan.md
+  s_7e0aafea9b8d04::t_4caa6998b1c485 1-51
+specs/011-qt-webengine-browse/data-model.md
+  s_7e0aafea9b8d04::t_1fac6049adf202 1-38
+specs/011-qt-webengine-browse/contracts/web-navigation-contract.md
+  s_7e0aafea9b8d04::t_3756948a93f80b 1-33
+specs/011-qt-webengine-browse/spec.md
+  s_7e0aafea9b8d04::t_6aaac38825b7a0 1-144
+.github/copilot-instructions.md
+  s_7e0aafea9b8d04::t_8724eebf52d348 48
+specs/011-qt-webengine-browse/tasks.md
+  s_7e0aafea9b8d04::t_40c36d41aed287 11,15-17,21-23,27-28,32-33,37-38,42-44
+  s_7e0aafea9b8d04::t_da2260fad63bf3 1-10,12-14,18-20,24-26,29-31,34-36,39-41,45-48
+linux/proxima/CMakeLists.txt
+  s_7e0aafea9b8d04::t_bd8c0abcb83383 77-80,94-97
+  s_7e0aafea9b8d04::t_72570fe424b971 3-4,18-29
+  s_7e0aafea9b8d04::t_b3e701bb5c6c1b 30
+  s_7e0aafea9b8d04::t_e84034452486a9 98
+linux/proxima/content/pages/files/WebPane.qml
+  s_7e0aafea9b8d04::t_ce2aa9abce7196 1-55
+linux/proxima/content/pages/files/FilesPage.qml
+  s_7e0aafea9b8d04::t_812c2419923b7a 518-525
+  s_7e0aafea9b8d04::t_248a089d586e91 161,163,167-168
+  s_7e0aafea9b8d04::t_4bcf6966bd3718 162,164-166
+  s_7e0aafea9b8d04::t_84425f2be96c61 25-26,32,42-52
+  s_7e0aafea9b8d04::t_75c8bf29e50a89 99,102-105
+specs/011-qt-webengine-browse/quickstart.md
+  s_7e0aafea9b8d04::t_e76a43054ea32a 1-47
+linux/proxima/content/sources/navigation_session.h
+  s_7e0aafea9b8d04::t_af624c6274dd23 3,5,9-10,17-19,28-30,36,42-43,49-50,54,57,61,65-69,72-76,80-82,85
+specs/011-qt-webengine-browse/research.md
+  s_7e0aafea9b8d04::t_fae8b0eafa2605 1-31
+linux/proxima/main.cpp
+  s_7e0aafea9b8d04::t_6cd4e6779c92bf 9-10,12,15-18,36,39,55-58,61,64-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a467cceb18b661e1475e087c4b7fed6ea4fb053",
+  "prompts": {},
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
