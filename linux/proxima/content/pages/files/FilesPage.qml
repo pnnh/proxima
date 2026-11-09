@@ -22,11 +22,14 @@ Rectangle {
     property int nextTabId: 1
     property var tabs: []
     property int activeIndex: 0
+    property bool webEnabled: (typeof proximaWebEngineEnabled !== "undefined")
+                              ? proximaWebEngineEnabled : false
 
     readonly property var activeTab: (tabs.length > 0 && activeIndex >= 0 && activeIndex < tabs.length)
                                      ? tabs[activeIndex] : null
     readonly property var activeSession: activeTab ? activeTab.session : null
     readonly property bool canCloseTab: tabs.length > 1
+    readonly property bool showingWeb: !!(activeSession && activeSession.contentKind === "web" && webEnabled)
 
     Component {
         id: sessionComponent
@@ -36,7 +39,17 @@ Rectangle {
     function titleFromPath(path) {
         if (!path || path.length === 0)
             return qsTr("新标签");
-        // 去掉末尾斜杠再取末段
+        const lower = path.toLowerCase();
+        if (lower.startsWith("http://") || lower.startsWith("https://")) {
+            // 网页标题：主机名或截断 URL
+            try {
+                const withoutScheme = path.replace(/^https?:\/\//i, "");
+                const host = withoutScheme.split("/")[0];
+                return host.length > 0 ? host : path.substring(0, 24);
+            } catch (e) {
+                return path.substring(0, 24);
+            }
+        }
         let p = path;
         while (p.length > 1 && (p.endsWith("/") || p.endsWith("\\")))
             p = p.substring(0, p.length - 1);
@@ -83,8 +96,13 @@ Rectangle {
 
     function createTab(activate) {
         const session = sessionComponent.createObject(filesPage);
+        session.webBrowsingEnabled = webEnabled;
         const id = nextTabId++;
         bindSessionTitle(session);
+        session.contentKindChanged.connect(function () {
+            if (activeSession === session)
+                syncActiveToUi();
+        });
         const tab = {
             id: id,
             title: titleFromPath(session.currentPath),
@@ -140,8 +158,14 @@ Rectangle {
         if (!activeSession)
             return;
         addressDraft = activeSession.currentPath;
-        if (myLoader.item)
-            myLoader.item.navigationSession = activeSession;
+        if (showingWeb) {
+            myLoader.setSource("WebPane.qml", { "navigationSession": activeSession });
+        } else {
+            myLoader.source = "";
+            myLoader.sourceComponent = detailComponent;
+            if (myLoader.status === Loader.Ready && myLoader.item)
+                myLoader.item.navigationSession = activeSession;
+        }
     }
 
     function beginAddressEdit() {
@@ -491,7 +515,14 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width - leftNavView.width
         sourceComponent: detailComponent
-        onLoaded: syncActiveToUi()
+        onLoaded: {
+            if (item && item.navigationSession === undefined && activeSession
+                    && !showingWeb) {
+                item.navigationSession = activeSession;
+            } else if (item && activeSession && !showingWeb) {
+                item.navigationSession = activeSession;
+            }
+        }
     }
 
     Component {

@@ -15,6 +15,20 @@ NavigationSession::NavigationSession(QObject *parent) : QObject(parent) {
 
 QString NavigationSession::currentPath() const { return m_currentPath; }
 
+QString NavigationSession::contentKind() const { return m_contentKind; }
+
+bool NavigationSession::webBrowsingEnabled() const {
+  return m_webBrowsingEnabled;
+}
+
+void NavigationSession::setWebBrowsingEnabled(bool enabled) {
+  if (m_webBrowsingEnabled == enabled) {
+    return;
+  }
+  m_webBrowsingEnabled = enabled;
+  emit webBrowsingEnabledChanged();
+}
+
 bool NavigationSession::canGoBack() const { return m_currentIndex > 0; }
 
 bool NavigationSession::canGoForward() const {
@@ -37,6 +51,12 @@ void NavigationSession::setLastError(const QString &message) {
   emit lastErrorChanged();
 }
 
+bool NavigationSession::isHttpUrl(const QString &trimmed) {
+  const auto lower = trimmed.toLower();
+  return lower.startsWith(QStringLiteral("http://")) ||
+         lower.startsWith(QStringLiteral("https://"));
+}
+
 QString NavigationSession::normalizeLocalPath(const QString &input) {
   QString candidate = input.trimmed();
   if (candidate.isEmpty()) {
@@ -46,8 +66,8 @@ QString NavigationSession::normalizeLocalPath(const QString &input) {
   const QUrl url(candidate);
   if (url.isLocalFile()) {
     candidate = url.toLocalFile();
-  } else if (candidate.startsWith(QStringLiteral("file:"))) {
-    // 非正规 file: 前缀时仍尽量剥离
+  } else if (candidate.startsWith(QStringLiteral("file:"),
+                                   Qt::CaseInsensitive)) {
     candidate = QUrl::fromUserInput(candidate).toLocalFile();
     if (candidate.isEmpty()) {
       return input.trimmed();
@@ -84,7 +104,6 @@ bool NavigationSession::isAccessibleDirectory(const QString &path,
     return false;
   }
 
-  // 尝试列举以确认可访问
   auto options = quark::filesystem::MTFileServerBusiness::SelectFilesOptions();
   options.directories = true;
   options.files = true;
@@ -109,11 +128,27 @@ NavigationSession::parseAddressInput(const QString &raw) const {
     return result;
   }
 
-  const QString lower = trimmed.toLower();
-  if (lower.startsWith(QStringLiteral("http://")) ||
-      lower.startsWith(QStringLiteral("https://"))) {
+  if (isHttpUrl(trimmed)) {
+    if (!m_webBrowsingEnabled) {
+      result.kind = ParseKind::Reject;
+      result.message = QStringLiteral("当前构建未启用网页浏览");
+      return result;
+    }
+    const QUrl url = QUrl::fromUserInput(trimmed);
+    if (!url.isValid() || url.scheme().isEmpty()) {
+      result.kind = ParseKind::Reject;
+      result.message = QStringLiteral("无效的网址");
+      return result;
+    }
+    result.kind = ParseKind::NavigateWeb;
+    result.uri = url.toString();
+    return result;
+  }
+
+  const auto lower = trimmed.toLower();
+  if (lower.contains(QStringLiteral("://"))) {
     result.kind = ParseKind::Reject;
-    result.message = QStringLiteral("请输入本地路径（本版本不支持网页浏览）");
+    result.message = QStringLiteral("不支持的地址格式");
     return result;
   }
 
@@ -132,47 +167,59 @@ NavigationSession::parseAddressInput(const QString &raw) const {
     return result;
   }
 
-  result.kind = ParseKind::Navigate;
-  result.path = candidate;
+  result.kind = ParseKind::NavigateFile;
+  result.uri = candidate;
   return result;
 }
 
-bool NavigationSession::setCurrentPathInternal(const QString &path,
-                                               bool recordHistory,
-                                               bool resetHistory) {
-  QString error;
-  if (!isAccessibleDirectory(path, &error)) {
-    setLastError(error);
+bool NavigationSession::applyEntry(const HistoryEntry &entry, bool recordHistory,
+                                   bool resetHistory) {
+  if (entry.kind == QStringLiteral("file")) {
+    QString error;
+    if (!isAccessibleDirectory(entry.uri, &error)) {
+      setLastError(error);
+      return false;
+    }
+  } else if (entry.kind == QStringLiteral("web")) {
+    if (!m_webBrowsingEnabled) {
+      setLastError(QStringLiteral("当前构建未启用网页浏览"));
+      return false;
+    }
+  } else {
+    setLastError(QStringLiteral("未知内容类型"));
     return false;
   }
 
-  const QString normalized = QDir::cleanPath(path);
   clearError();
 
   if (resetHistory) {
     m_entries.clear();
-    m_entries.append(normalized);
+    m_entries.append(entry);
     m_currentIndex = 0;
   } else if (recordHistory) {
     if (m_currentIndex >= 0 && m_currentIndex < m_entries.size() - 1) {
       m_entries = m_entries.mid(0, m_currentIndex + 1);
     }
-    if (m_entries.isEmpty() || m_entries.last() != normalized) {
-      // 若当前已在该路径且无截断需求，仍保持指针；新路径则追加
-      if (!m_entries.isEmpty() && m_currentIndex >= 0 &&
-          m_entries.at(m_currentIndex) == normalized) {
-        // no-op history
-      } else {
-        m_entries.append(normalized);
-        m_currentIndex = m_entries.size() - 1;
-      }
+    if (!m_entries.isEmpty() && m_currentIndex >= 0 &&
+        m_entries.at(m_currentIndex).kind == entry.kind &&
+        m_entries.at(m_currentIndex).uri == entry.uri) {
+      // 同项，不重复追加
     } else {
+      m_entries.append(entry);
       m_currentIndex = m_entries.size() - 1;
     }
   }
 
-  const bool pathChanged = (m_currentPath != normalized);
-  m_currentPath = normalized;
+  const bool pathChanged = (m_currentPath != entry.uri);
+  const bool kindChanged = (m_contentKind != entry.kind);
+  m_suppressWebNote = true;
+  m_currentPath = entry.uri;
+  m_contentKind = entry.kind;
+  m_suppressWebNote = false;
+
+  if (kindChanged) {
+    emit contentKindChanged();
+  }
   if (pathChanged) {
     emit currentPathChanged();
   }
@@ -181,13 +228,18 @@ bool NavigationSession::setCurrentPathInternal(const QString &path,
 }
 
 bool NavigationSession::navigateTo(const QString &path) {
-  const QString normalized = normalizeLocalPath(path);
-  return setCurrentPathInternal(normalized, true, false);
+  HistoryEntry entry{QStringLiteral("file"), normalizeLocalPath(path)};
+  return applyEntry(entry, true, false);
+}
+
+bool NavigationSession::navigateWeb(const QString &url) {
+  HistoryEntry entry{QStringLiteral("web"), url.trimmed()};
+  return applyEntry(entry, true, false);
 }
 
 bool NavigationSession::resetTo(const QString &path) {
-  const QString normalized = normalizeLocalPath(path);
-  return setCurrentPathInternal(normalized, false, true);
+  HistoryEntry entry{QStringLiteral("file"), normalizeLocalPath(path)};
+  return applyEntry(entry, false, true);
 }
 
 void NavigationSession::goBack() {
@@ -195,16 +247,28 @@ void NavigationSession::goBack() {
     return;
   }
   --m_currentIndex;
-  const QString path = m_entries.at(m_currentIndex);
-  QString error;
-  if (!isAccessibleDirectory(path, &error)) {
-    setLastError(error);
-    // 仍更新展示路径，与「停留在历史项但提示失败」一致
+  const auto entry = m_entries.at(m_currentIndex);
+  // 恢复展示；若失效则报错但仍切换指针
+  if (entry.kind == QStringLiteral("file")) {
+    QString error;
+    if (!isAccessibleDirectory(entry.uri, &error)) {
+      setLastError(error);
+    } else {
+      clearError();
+    }
   } else {
     clearError();
   }
-  if (m_currentPath != path) {
-    m_currentPath = path;
+  const bool pathChanged = (m_currentPath != entry.uri);
+  const bool kindChanged = (m_contentKind != entry.kind);
+  m_suppressWebNote = true;
+  m_currentPath = entry.uri;
+  m_contentKind = entry.kind;
+  m_suppressWebNote = false;
+  if (kindChanged) {
+    emit contentKindChanged();
+  }
+  if (pathChanged) {
     emit currentPathChanged();
   }
   emit historyChanged();
@@ -215,15 +279,27 @@ void NavigationSession::goForward() {
     return;
   }
   ++m_currentIndex;
-  const QString path = m_entries.at(m_currentIndex);
-  QString error;
-  if (!isAccessibleDirectory(path, &error)) {
-    setLastError(error);
+  const auto entry = m_entries.at(m_currentIndex);
+  if (entry.kind == QStringLiteral("file")) {
+    QString error;
+    if (!isAccessibleDirectory(entry.uri, &error)) {
+      setLastError(error);
+    } else {
+      clearError();
+    }
   } else {
     clearError();
   }
-  if (m_currentPath != path) {
-    m_currentPath = path;
+  const bool pathChanged = (m_currentPath != entry.uri);
+  const bool kindChanged = (m_contentKind != entry.kind);
+  m_suppressWebNote = true;
+  m_currentPath = entry.uri;
+  m_contentKind = entry.kind;
+  m_suppressWebNote = false;
+  if (kindChanged) {
+    emit contentKindChanged();
+  }
+  if (pathChanged) {
     emit currentPathChanged();
   }
   emit historyChanged();
@@ -231,7 +307,16 @@ void NavigationSession::goForward() {
 
 void NavigationSession::reload() {
   if (m_currentPath.isEmpty()) {
-    setLastError(QStringLiteral("当前无有效目录"));
+    setLastError(QStringLiteral("当前无有效地址"));
+    return;
+  }
+  if (m_contentKind == QStringLiteral("web")) {
+    if (!m_webBrowsingEnabled) {
+      setLastError(QStringLiteral("当前构建未启用网页浏览"));
+      return;
+    }
+    clearError();
+    emit webReloadRequested();
     return;
   }
   QString error;
@@ -243,6 +328,20 @@ void NavigationSession::reload() {
   emit reloadRequested();
 }
 
+void NavigationSession::noteWebUrl(const QString &url) {
+  if (m_suppressWebNote || !m_webBrowsingEnabled) {
+    return;
+  }
+  const QString trimmed = url.trimmed();
+  if (!isHttpUrl(trimmed)) {
+    return;
+  }
+  if (m_contentKind == QStringLiteral("web") && m_currentPath == trimmed) {
+    return;
+  }
+  navigateWeb(trimmed);
+}
+
 bool NavigationSession::submitAddress(const QString &raw) {
   const ParseResult parsed = parseAddressInput(raw);
   switch (parsed.kind) {
@@ -252,8 +351,10 @@ bool NavigationSession::submitAddress(const QString &raw) {
   case ParseKind::Reject:
     setLastError(parsed.message);
     return false;
-  case ParseKind::Navigate:
-    return navigateTo(parsed.path);
+  case ParseKind::NavigateFile:
+    return navigateTo(parsed.uri);
+  case ParseKind::NavigateWeb:
+    return navigateWeb(parsed.uri);
   }
   return false;
 }

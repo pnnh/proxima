@@ -1,5 +1,7 @@
 set(PROXIMA_APP_NAME MTProxima)
 
+option(PROXIMA_ENABLE_WEBENGINE "Enable Qt WebEngine embedded browsing" ON)
+
 # 查找并引用Qt库
 find_package(
         Qt6
@@ -12,6 +14,19 @@ find_package(
         ShaderTools
         QuickDialogs2
         REQUIRED)
+
+set(PROXIMA_WEBENGINE_ENABLED OFF)
+if (PROXIMA_ENABLE_WEBENGINE)
+    find_package(Qt6 COMPONENTS WebEngineQuick QUIET)
+    if (Qt6WebEngineQuick_FOUND)
+        set(PROXIMA_WEBENGINE_ENABLED ON)
+        message(STATUS "PROXIMA: Qt WebEngine browsing ENABLED")
+    else ()
+        message(WARNING "PROXIMA_ENABLE_WEBENGINE=ON but Qt6 WebEngineQuick not found; disabling web browsing")
+    endif ()
+else ()
+    message(STATUS "PROXIMA: Qt WebEngine browsing DISABLED by option")
+endif ()
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -59,6 +74,10 @@ file(GLOB_RECURSE QUICK_SOURCES
         RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
         content/*.qml)
 
+if (NOT PROXIMA_WEBENGINE_ENABLED)
+    list(FILTER QUICK_SOURCES EXCLUDE REGEX ".*/WebPane\\.qml$")
+endif ()
+
 qt_add_qml_module(
         ${PROXIMA_APP_NAME}
         URI
@@ -71,6 +90,11 @@ qt_add_qml_module(
         ${MODEL_SOURCES}
         QML_FILES
         ${QUICK_SOURCES})
+
+if (PROXIMA_WEBENGINE_ENABLED)
+    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE Qt6::WebEngineQuick)
+    target_compile_definitions(${PROXIMA_APP_NAME} PRIVATE PROXIMA_ENABLE_WEBENGINE=1)
+endif ()
 
 qt_add_shaders(
         ${PROXIMA_APP_NAME}

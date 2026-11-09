@@ -45,5 +45,5 @@ mcp_codebase-memo_get_architecture({ "project": "<display_name>" })
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan at
-specs/010-qt-multi-tabs/plan.md
+specs/011-qt-webengine-browse/plan.md
 <!-- SPECKIT END -->

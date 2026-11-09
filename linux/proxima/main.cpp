@@ -1,4 +1,3 @@
-
 #include "tests/cases.h"
 #include <QDebug>
 #include <QQmlDebuggingEnabler>
@@ -7,9 +6,15 @@
 #include <spdlog/spdlog.h>
 
 #include <QApplication>
-#include <QTimer>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
 
+#include <filesystem>
 #include <thread>
+
+#ifdef PROXIMA_ENABLE_WEBENGINE
+#include <QtWebEngineQuick/qtwebenginequickglobal.h>
+#endif
 
 int showQtWindow(QQmlApplicationEngine &engine) {
   engine.loadFromModule("quick", "Main");
@@ -20,17 +25,6 @@ int showQtWindow(QQmlApplicationEngine &engine) {
     return -1;
   }
 
-  // QObject *root = rootObjects.first();
-  // QQuickWindow *window = qobject_cast<QQuickWindow *>(root);
-  //
-  // if (!window) {
-  //   qWarning() << "Root object is not a QQuickWindow!";
-  //   // 如果你的 Main 是 Item 或其他，尝试找 Window
-  //   window = root->findChild<QQuickWindow *>();
-  // }
-  //
-
-  // QMetaObject::invokeMethod(root, "sayHello");
   return 0;
 }
 
@@ -38,11 +32,11 @@ int main(int argc, char *argv[]) {
   std::cout << "Hello, World!" << std::endl;
 
   std::cout << "current path: " << std::filesystem::current_path() << std::endl;
-  printf("arguments: %d,%s\n", argc, argv[1]);
   if (argc > 1) {
+    printf("arguments: %d,%s\n", argc, argv[1]);
     std::string caseName = argv[1];
 
-    std::cout << "selected case: " << caseName << " " << caseName << std::endl;
+    std::cout << "selected case: " << caseName << std::endl;
 
     auto caseResult = quark::tests::runCase(caseName);
     if (caseResult >= 0) {
@@ -58,14 +52,23 @@ int main(int argc, char *argv[]) {
   spdlog::error("i love c++3");
   qInfo() << "test info";
   qWarning() << "test warning";
-  std::cerr << "Hello, World333333!" << std::endl;
-  qDebug() << "Hello, World444444!";
+
+#ifdef PROXIMA_ENABLE_WEBENGINE
+  QtWebEngineQuick::initialize();
+#endif
 
   QApplication app(argc, argv);
-  app.setApplicationDisplayName(
-    QStringLiteral("This example is powered by qmltc!"));
+  app.setApplicationDisplayName(QStringLiteral("希波万象"));
 
   QQmlApplicationEngine engine;
+#ifdef PROXIMA_ENABLE_WEBENGINE
+  engine.rootContext()->setContextProperty(QStringLiteral("proximaWebEngineEnabled"),
+                                           true);
+#else
+  engine.rootContext()->setContextProperty(QStringLiteral("proximaWebEngineEnabled"),
+                                           false);
+#endif
+
   showQtWindow(engine);
 
   return app.exec();
