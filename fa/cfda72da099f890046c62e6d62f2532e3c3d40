@@ -1,0 +1,81 @@
+linux/proxima/content/components/AppNav.qml
+  s_7e0aafea9b8d04::t_f3b3e2487807ea 3-9,11-19,21-26,28-35,37-46
+specs/009-qt-shell-navigation/spec.md
+  s_7e0aafea9b8d04::t_bf80a45df628ee 1-140
+specs/009-qt-shell-navigation/tasks.md
+  s_7e0aafea9b8d04::t_8d3c06525a8524 106
+  s_7e0aafea9b8d04::t_58c34b22ee629d 132-134
+  s_7e0aafea9b8d04::t_286f40fdaf16f3 122
+  s_7e0aafea9b8d04::t_f116d4c5c7c810 88
+  s_7e0aafea9b8d04::t_27262269ca4b5c 71
+  s_7e0aafea9b8d04::t_a6b9a1d0658d89 52-55,69-70,85-87,102-105,120-121
+  s_7e0aafea9b8d04::t_c0a4f4c24592c2 40
+  s_7e0aafea9b8d04::t_d588c7f0e25a2c 1-39,41-51,56-68,72-84,89-101,107-119,123-131,135-208
+specs/009-qt-shell-navigation/contracts/local-path-navigation-contract.md
+  s_7e0aafea9b8d04::t_7f63ba2f4deba4 1-80
+linux/proxima/content/sources/file.cpp
+  s_7e0aafea9b8d04::t_61fefecd80bc89 35-48,70-73,77
+linux/proxima/content/pages/files/FilesPage.qml
+  s_7e0aafea9b8d04::t_3bb86533c65b2f 18-55,80-81,83,88-89,110-112,114,128-220,226-245,250,312,316-320
+linux/proxima/content/sources/navigation_session.cpp
+  s_7e0aafea9b8d04::t_1f2565b89902d9 28-31
+  s_7e0aafea9b8d04::t_18b6920592d365 1-27,32-259
+specs/009-qt-shell-navigation/checklists/requirements.md
+  s_7e0aafea9b8d04::t_422f2fc353d79a 1-38
+linux/proxima/content/sources/navigation_session.h
+  s_7e0aafea9b8d04::t_0d3d36cd05841d 1-39,41-67
+  s_7e0aafea9b8d04::t_f64c0bb9afa676 40
+specs/009-qt-shell-navigation/plan.md
+  s_7e0aafea9b8d04::t_6a0e85d1a155ff 1,3,5,7,9-10,12-13,15,19,21,23,25,27,29,31,33,35,37-39,41-42,46-49,51-58,60,62,64-67,69-76,82-89,92,95-105,108,112
+  s_7e0aafea9b8d04::t_7610b7621c11f6 2,4,6,8,11,14,16-18,20,22,24,26,28,30,32,34,36,40,43-45,50,59,61,63,68,77-81,90-91,93-94,106-107,109-111
+specs/009-qt-shell-navigation/quickstart.md
+  s_7e0aafea9b8d04::t_2ff8cc37d2400e 1-72
+.specify/feature.json
+  s_7e0aafea9b8d04::t_4d5a395b923487 2
+specs/009-qt-shell-navigation/research.md
+  s_7e0aafea9b8d04::t_d070a0e2cc3fc9 1-68
+.github/copilot-instructions.md
+  s_7e0aafea9b8d04::t_3335e930c20005 48
+specs/009-qt-shell-navigation/data-model.md
+  s_7e0aafea9b8d04::t_d4d16fa64cc73f 1-92
+docs/plan/qt-explorer-web-mvp.md
+  s_7e0aafea9b8d04::t_1b888705a75a47 1-178
+linux/proxima/content/sources/file.h
+  s_7e0aafea9b8d04::t_4e2240ee2a97c7 15,32-34,41-43,48,50
+linux/proxima/content/pages/files/FilesDetail.qml
+  s_7e0aafea9b8d04::t_e1244f66370f79 14-15,17-23,27-58,69,99-102,109-111
+  s_7e0aafea9b8d04::t_ef7befcb2ea205 59-62
+docs/README.md
+  s_7e0aafea9b8d04::t_b127f8728c1b1b 1,3,5,7-9
+.specify/integration.json
+  s_7e0aafea9b8d04::t_7fff24f4915f32 7-8,22-25
+.specify/integrations/cursor-agent.manifest.json
+  s_7e0aafea9b8d04::t_6652f52ee37910 2,4,6-15
+AGENTS.md
+  s_7e0aafea9b8d04::t_eac38d6c441059 61-69
+CMakePresets.json
+  s_7e0aafea9b8d04::t_28311428d1d5e4 41-43
+macos/kepler/Kepler.xcodeproj/project.pbxproj
+  s_7e0aafea9b8d04::t_3d068efaec3145 432,497
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "facfda72da099f890046c62e6d62f2532e3c3d40",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
