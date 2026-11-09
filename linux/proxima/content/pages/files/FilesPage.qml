@@ -14,16 +14,140 @@ Rectangle {
 
     signal pathChanged(string name)
 
+    property int tabBarHeight: 32
     property int topNavHeight: 40
     property bool addressEditing: false
     property string addressDraft: ""
 
-    NavigationSession {
-        id: navSession
+    property int nextTabId: 1
+    property var tabs: []
+    property int activeIndex: 0
+
+    readonly property var activeTab: (tabs.length > 0 && activeIndex >= 0 && activeIndex < tabs.length)
+                                     ? tabs[activeIndex] : null
+    readonly property var activeSession: activeTab ? activeTab.session : null
+    readonly property bool canCloseTab: tabs.length > 1
+
+    Component {
+        id: sessionComponent
+        NavigationSession {}
+    }
+
+    function titleFromPath(path) {
+        if (!path || path.length === 0)
+            return qsTr("新标签");
+        // 去掉末尾斜杠再取末段
+        let p = path;
+        while (p.length > 1 && (p.endsWith("/") || p.endsWith("\\")))
+            p = p.substring(0, p.length - 1);
+        const idx = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
+        if (idx < 0)
+            return p;
+        if (idx === 0 && p.length === 1)
+            return "/";
+        const name = p.substring(idx + 1);
+        return name.length > 0 ? name : "/";
+    }
+
+    function refreshTabTitleAt(index) {
+        if (index < 0 || index >= tabs.length)
+            return;
+        const t = tabs[index];
+        const newTitle = titleFromPath(t.session.currentPath);
+        if (t.title === newTitle)
+            return;
+        let copy = tabs.slice();
+        copy[index] = {
+            id: t.id,
+            title: newTitle,
+            session: t.session
+        };
+        tabs = copy;
+    }
+
+    function bindSessionTitle(session) {
+        session.currentPathChanged.connect(function () {
+            for (let i = 0; i < tabs.length; ++i) {
+                if (tabs[i].session === session) {
+                    refreshTabTitleAt(i);
+                    break;
+                }
+            }
+            if (activeSession === session) {
+                if (addressEditing)
+                    addressEditing = false;
+                addressDraft = session.currentPath;
+            }
+        });
+    }
+
+    function createTab(activate) {
+        const session = sessionComponent.createObject(filesPage);
+        const id = nextTabId++;
+        bindSessionTitle(session);
+        const tab = {
+            id: id,
+            title: titleFromPath(session.currentPath),
+            session: session
+        };
+        let copy = tabs.slice();
+        copy.push(tab);
+        tabs = copy;
+        if (activate) {
+            addressEditing = false;
+            activeIndex = tabs.length - 1;
+            syncActiveToUi();
+        }
+        return tab;
+    }
+
+    function activateTab(index) {
+        if (index < 0 || index >= tabs.length || index === activeIndex)
+            return;
+        addressEditing = false;
+        activeIndex = index;
+        syncActiveToUi();
+    }
+
+    function closeTab(index) {
+        if (!canCloseTab)
+            return;
+        if (index < 0 || index >= tabs.length)
+            return;
+
+        const removing = tabs[index];
+        let copy = tabs.slice();
+        copy.splice(index, 1);
+        tabs = copy;
+
+        // 先右后左
+        let newActive = activeIndex;
+        if (index < activeIndex) {
+            newActive = activeIndex - 1;
+        } else if (index === activeIndex) {
+            if (index < tabs.length)
+                newActive = index; // 原右侧顶上
+            else
+                newActive = tabs.length - 1; // 左侧
+        }
+        addressEditing = false;
+        activeIndex = Math.max(0, Math.min(newActive, tabs.length - 1));
+        removing.session.destroy();
+        syncActiveToUi();
+    }
+
+    function syncActiveToUi() {
+        if (!activeSession)
+            return;
+        addressDraft = activeSession.currentPath;
+        if (myLoader.item)
+            myLoader.item.navigationSession = activeSession;
     }
 
     function beginAddressEdit() {
-        addressDraft = navSession.currentPath;
+        if (!activeSession)
+            return;
+        addressDraft = activeSession.currentPath;
         addressEditing = true;
         addressField.forceActiveFocus();
         addressField.selectAll();
@@ -31,26 +155,17 @@ Rectangle {
 
     function cancelAddressEdit() {
         addressEditing = false;
-        addressDraft = navSession.currentPath;
+        addressDraft = activeSession ? activeSession.currentPath : "";
     }
 
     function submitAddressEdit() {
-        const ok = navSession.submitAddress(addressDraft);
+        if (!activeSession)
+            return;
+        const ok = activeSession.submitAddress(addressDraft);
         if (ok) {
             addressEditing = false;
-            addressDraft = navSession.currentPath;
-        }
-        // 失败时保持编辑态，错误条显示 lastError
-    }
-
-    Connections {
-        target: navSession
-        function onCurrentPathChanged() {
-            if (addressEditing) {
-                // 外部导航变化：丢弃草稿（FR-014）
-                addressEditing = false;
-            }
-            addressDraft = navSession.currentPath;
+            addressDraft = activeSession.currentPath;
+            refreshTabTitleAt(activeIndex);
         }
     }
 
@@ -58,21 +173,109 @@ Rectangle {
         id: fileDialog
         title: "选择文件"
         onAccepted: {
-            console.log("你选择的文件: " + selectedFolder);
             let newPathModel = {
                 path: selectedFolder
             };
             locationListModel.appendDirectory(newPathModel);
         }
-        onRejected: {
-            console.log("用户取消了选择");
+    }
+
+    // 标签栏
+    Rectangle {
+        id: tabBar
+        color: "#F3F3F3"
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: tabBarHeight
+
+        Row {
+            id: tabRow
+            anchors.left: parent.left
+            anchors.leftMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Repeater {
+                model: tabs.length
+                delegate: Rectangle {
+                    required property int index
+                    width: 140
+                    height: 26
+                    radius: 4
+                    color: index === filesPage.activeIndex ? "#FFFFFF" : (tabHover.containsMouse ? "#E8E8E8" : "transparent")
+                    border.color: index === filesPage.activeIndex ? "#C0C0C0" : "transparent"
+                    border.width: 1
+
+                    Text {
+                        id: tabTitle
+                        anchors.left: parent.left
+                        anchors.right: closeBtn.left
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: filesPage.tabs[index] ? filesPage.tabs[index].title : ""
+                        color: "#222222"
+                        font.pixelSize: 12
+                    }
+
+                    Text {
+                        id: closeBtn
+                        visible: filesPage.canCloseTab
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "×"
+                        color: closeHover.containsMouse ? "#000000" : "#666666"
+                        font.pixelSize: 14
+                        width: visible ? 14 : 0
+                        MouseArea {
+                            id: closeHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                mouse.accepted = true;
+                                filesPage.closeTab(index);
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        id: tabHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        z: -1
+                        onClicked: filesPage.activateTab(index)
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 26
+                height: 26
+                radius: 4
+                color: addTabHover.containsMouse ? "#E0E0E0" : "transparent"
+                Text {
+                    anchors.centerIn: parent
+                    text: "+"
+                    font.pixelSize: 16
+                    color: "#333333"
+                }
+                MouseArea {
+                    id: addTabHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: filesPage.createTab(true)
+                }
+            }
         }
     }
 
     Rectangle {
         id: topToolbar
         color: "#E0E0E0"
-        anchors.top: parent.top
+        anchors.top: tabBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         height: topNavHeight
@@ -84,19 +287,16 @@ Rectangle {
             spacing: 4
 
             Rectangle {
-                id: topNav
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
                 color: addNavArea.containsMouse ? "#D0D0D0" : "transparent"
                 radius: 4
-
                 Image {
                     anchors.centerIn: parent
                     width: 20
                     height: 20
                     source: "qrc:/qt/qml/quick/content/assets/icons/files/add.svg"
                 }
-
                 MouseArea {
                     id: addNavArea
                     anchors.fill: parent
@@ -106,13 +306,11 @@ Rectangle {
             }
 
             Rectangle {
-                id: backButton
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
-                color: backNavArea.containsMouse && navSession.canGoBack ? "#D0D0D0" : "transparent"
+                color: backNavArea.containsMouse && activeSession && activeSession.canGoBack ? "#D0D0D0" : "transparent"
                 radius: 4
-                opacity: navSession.canGoBack ? 1.0 : 0.3
-
+                opacity: activeSession && activeSession.canGoBack ? 1.0 : 0.3
                 Text {
                     anchors.centerIn: parent
                     text: "\u2039"
@@ -120,24 +318,21 @@ Rectangle {
                     font.bold: true
                     color: "#333333"
                 }
-
                 MouseArea {
                     id: backNavArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: navSession.canGoBack
-                    onClicked: navSession.goBack()
+                    enabled: activeSession && activeSession.canGoBack
+                    onClicked: activeSession.goBack()
                 }
             }
 
             Rectangle {
-                id: forwardButton
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
-                color: forwardNavArea.containsMouse && navSession.canGoForward ? "#D0D0D0" : "transparent"
+                color: forwardNavArea.containsMouse && activeSession && activeSession.canGoForward ? "#D0D0D0" : "transparent"
                 radius: 4
-                opacity: navSession.canGoForward ? 1.0 : 0.3
-
+                opacity: activeSession && activeSession.canGoForward ? 1.0 : 0.3
                 Text {
                     anchors.centerIn: parent
                     text: "\u203A"
@@ -145,41 +340,36 @@ Rectangle {
                     font.bold: true
                     color: "#333333"
                 }
-
                 MouseArea {
                     id: forwardNavArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: navSession.canGoForward
-                    onClicked: navSession.goForward()
+                    enabled: activeSession && activeSession.canGoForward
+                    onClicked: activeSession.goForward()
                 }
             }
 
             Rectangle {
-                id: refreshButton
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
                 color: refreshNavArea.containsMouse ? "#D0D0D0" : "transparent"
                 radius: 4
-                opacity: navSession.currentPath.length > 0 ? 1.0 : 0.3
-
+                opacity: activeSession && activeSession.currentPath.length > 0 ? 1.0 : 0.3
                 Text {
                     anchors.centerIn: parent
                     text: "\u21BB"
                     font.pixelSize: 16
                     color: "#333333"
                 }
-
                 MouseArea {
                     id: refreshNavArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: navSession.currentPath.length > 0
-                    onClicked: navSession.reload()
+                    enabled: activeSession && activeSession.currentPath.length > 0
+                    onClicked: activeSession.reload()
                 }
             }
 
-            // 地址栏：非编辑显示路径；编辑态 TextField
             Rectangle {
                 id: addressBar
                 Layout.fillWidth: true
@@ -191,20 +381,19 @@ Rectangle {
                 radius: 4
 
                 Text {
-                    id: addressLabel
                     anchors.fill: parent
                     anchors.leftMargin: 8
                     anchors.rightMargin: 8
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideMiddle
                     color: "#222222"
-                    text: navSession.currentPath
+                    text: activeSession ? activeSession.currentPath : ""
                     visible: !addressEditing
                 }
 
                 MouseArea {
                     anchors.fill: parent
-                    enabled: !addressEditing
+                    enabled: !addressEditing && !!activeSession
                     onClicked: beginAddressEdit()
                 }
 
@@ -223,22 +412,20 @@ Rectangle {
         }
     }
 
-    // 错误提示条
     Rectangle {
         id: errorBar
-        visible: navSession.lastError.length > 0
+        visible: activeSession && activeSession.lastError.length > 0
         color: "#FFF3CD"
         anchors.top: topToolbar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         height: visible ? 28 : 0
-
         Text {
             anchors.fill: parent
             anchors.leftMargin: 12
             verticalAlignment: Text.AlignVCenter
             color: "#856404"
-            text: navSession.lastError
+            text: activeSession ? activeSession.lastError : ""
             elide: Text.ElideRight
         }
     }
@@ -257,12 +444,10 @@ Rectangle {
         }
 
         ListView {
-            id: filesList
             anchors.top: parent.top
             width: parent.width
             height: parent.height
             model: locationListModel
-            anchors.rightMargin: 1
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             delegate: Item {
@@ -271,10 +456,8 @@ Rectangle {
                 Rectangle {
                     color: "#FFFFFF"
                     anchors.fill: parent
-
                     Text {
                         anchors.left: parent.left
-                        anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.margins: 16
                         width: parent.width
@@ -284,15 +467,9 @@ Rectangle {
                     MouseArea {
                         hoverEnabled: true
                         anchors.fill: parent
-                        onEntered: {
-                            parent.color = "#F0F0F0";
-                        }
-                        onExited: {
-                            parent.color = "#FFFFFF";
-                        }
-                        onClicked: {
-                            filesPage.pathChanged(model.path);
-                        }
+                        onEntered: parent.color = "#F0F0F0"
+                        onExited: parent.color = "#FFFFFF"
+                        onClicked: filesPage.pathChanged(model.path)
                     }
                 }
             }
@@ -314,21 +491,16 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width - leftNavView.width
         sourceComponent: detailComponent
-        onLoaded: {
-            if (item)
-                item.navigationSession = navSession;
-        }
+        onLoaded: syncActiveToUi()
     }
+
     Component {
         id: detailComponent
         FilesDetail {}
     }
-    Component {
-        id: emptyComponent
 
-        Text {
-            anchors.centerIn: parent
-            text: "暂无内容"
-        }
+    Component.onCompleted: {
+        createTab(true);
     }
 }
+

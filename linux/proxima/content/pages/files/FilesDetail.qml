@@ -18,6 +18,7 @@ Rectangle {
     readonly property bool canGoForward: navigationSession ? navigationSession.canGoForward : false
 
     function changePath(path) {
+        // 仅活动标签会话（由 FilesPage 注入）
         if (!navigationSession)
             return;
         navigationSession.resetTo(path);
