@@ -15,6 +15,44 @@ Rectangle {
     signal pathChanged(string name)
 
     property int topNavHeight: 40
+    property bool addressEditing: false
+    property string addressDraft: ""
+
+    NavigationSession {
+        id: navSession
+    }
+
+    function beginAddressEdit() {
+        addressDraft = navSession.currentPath;
+        addressEditing = true;
+        addressField.forceActiveFocus();
+        addressField.selectAll();
+    }
+
+    function cancelAddressEdit() {
+        addressEditing = false;
+        addressDraft = navSession.currentPath;
+    }
+
+    function submitAddressEdit() {
+        const ok = navSession.submitAddress(addressDraft);
+        if (ok) {
+            addressEditing = false;
+            addressDraft = navSession.currentPath;
+        }
+        // 失败时保持编辑态，错误条显示 lastError
+    }
+
+    Connections {
+        target: navSession
+        function onCurrentPathChanged() {
+            if (addressEditing) {
+                // 外部导航变化：丢弃草稿（FR-014）
+                addressEditing = false;
+            }
+            addressDraft = navSession.currentPath;
+        }
+    }
 
     FolderDialog {
         id: fileDialog
@@ -39,16 +77,16 @@ Rectangle {
         anchors.right: parent.right
         height: topNavHeight
 
-        Row {
-            anchors.left: parent.left
+        RowLayout {
+            anchors.fill: parent
             anchors.leftMargin: 8
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.rightMargin: 8
             spacing: 4
 
             Rectangle {
                 id: topNav
-                width: 32
-                height: 32
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
                 color: addNavArea.containsMouse ? "#D0D0D0" : "transparent"
                 radius: 4
 
@@ -69,11 +107,11 @@ Rectangle {
 
             Rectangle {
                 id: backButton
-                width: 32
-                height: 32
-                color: backNavArea.containsMouse && myLoader.item && myLoader.item.canGoBack ? "#D0D0D0" : "transparent"
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
+                color: backNavArea.containsMouse && navSession.canGoBack ? "#D0D0D0" : "transparent"
                 radius: 4
-                opacity: myLoader.item && myLoader.item.canGoBack ? 1.0 : 0.3
+                opacity: navSession.canGoBack ? 1.0 : 0.3
 
                 Text {
                     anchors.centerIn: parent
@@ -87,13 +125,121 @@ Rectangle {
                     id: backNavArea
                     anchors.fill: parent
                     hoverEnabled: true
-                    enabled: myLoader.item && myLoader.item.canGoBack
-                    onClicked: {
-                        if (myLoader.item)
-                            myLoader.item.goBack();
-                    }
+                    enabled: navSession.canGoBack
+                    onClicked: navSession.goBack()
                 }
             }
+
+            Rectangle {
+                id: forwardButton
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
+                color: forwardNavArea.containsMouse && navSession.canGoForward ? "#D0D0D0" : "transparent"
+                radius: 4
+                opacity: navSession.canGoForward ? 1.0 : 0.3
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u203A"
+                    font.pixelSize: 22
+                    font.bold: true
+                    color: "#333333"
+                }
+
+                MouseArea {
+                    id: forwardNavArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: navSession.canGoForward
+                    onClicked: navSession.goForward()
+                }
+            }
+
+            Rectangle {
+                id: refreshButton
+                Layout.preferredWidth: 32
+                Layout.preferredHeight: 32
+                color: refreshNavArea.containsMouse ? "#D0D0D0" : "transparent"
+                radius: 4
+                opacity: navSession.currentPath.length > 0 ? 1.0 : 0.3
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "\u21BB"
+                    font.pixelSize: 16
+                    color: "#333333"
+                }
+
+                MouseArea {
+                    id: refreshNavArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: navSession.currentPath.length > 0
+                    onClicked: navSession.reload()
+                }
+            }
+
+            // 地址栏：非编辑显示路径；编辑态 TextField
+            Rectangle {
+                id: addressBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: 28
+                Layout.alignment: Qt.AlignVCenter
+                color: "#FFFFFF"
+                border.color: "#B0B0B0"
+                border.width: 1
+                radius: 4
+
+                Text {
+                    id: addressLabel
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideMiddle
+                    color: "#222222"
+                    text: navSession.currentPath
+                    visible: !addressEditing
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !addressEditing
+                    onClicked: beginAddressEdit()
+                }
+
+                TextField {
+                    id: addressField
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    visible: addressEditing
+                    text: addressDraft
+                    selectByMouse: true
+                    onTextChanged: addressDraft = text
+                    Keys.onEscapePressed: cancelAddressEdit()
+                    onAccepted: submitAddressEdit()
+                }
+            }
+        }
+    }
+
+    // 错误提示条
+    Rectangle {
+        id: errorBar
+        visible: navSession.lastError.length > 0
+        color: "#FFF3CD"
+        anchors.top: topToolbar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: visible ? 28 : 0
+
+        Text {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            verticalAlignment: Text.AlignVCenter
+            color: "#856404"
+            text: navSession.lastError
+            elide: Text.ElideRight
         }
     }
 
@@ -101,7 +247,7 @@ Rectangle {
         id: leftNavView
         color: "#FFFFFF"
         anchors.left: parent.left
-        anchors.top: topToolbar.bottom
+        anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
         anchors.bottom: parent.bottom
         width: 200
 
@@ -145,7 +291,6 @@ Rectangle {
                             parent.color = "#FFFFFF";
                         }
                         onClicked: {
-                            console.log('click');
                             filesPage.pathChanged(model.path);
                         }
                     }
@@ -153,7 +298,6 @@ Rectangle {
             }
         }
 
-        // Rendered last so it always paints above ListView delegates
         Rectangle {
             color: "#E0E0E0"
             anchors.top: parent.top
@@ -165,10 +309,15 @@ Rectangle {
 
     Loader {
         id: myLoader
-        anchors.top: topToolbar.bottom
+        anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         width: parent.width - leftNavView.width
+        sourceComponent: detailComponent
+        onLoaded: {
+            if (item)
+                item.navigationSession = navSession;
+        }
     }
     Component {
         id: detailComponent
@@ -181,8 +330,5 @@ Rectangle {
             anchors.centerIn: parent
             text: "暂无内容"
         }
-    }
-    Component.onCompleted: () => {
-        myLoader.sourceComponent = detailComponent;
     }
 }

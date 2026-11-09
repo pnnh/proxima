@@ -58,4 +58,13 @@
 - 澄清问题提得很早
 - 输出密集、技术性强、可直接执行
 
+## 5. 项目技术栈与工程约定 
+
+**Spec-Driven Development (Speckit) 流程**：
+   - 规范与任务驱动开发：遵循 Spec-Kit 流程（`/speckit-specify` -> `/speckit-plan` -> `/speckit-tasks` -> `/speckit-implement`）。
+   - 规范存储：`.specify/` 与 `specs/` 目录。
+
+**源代码管理**
+禁止把任何环境变量配置和安全密钥放在Git仓库中，避免安全问题。如果本地需要相关配置，必须添加到Git忽略列表，以免不小心推送到代码库。
+
 所有规则在所有工具中普遍适用。

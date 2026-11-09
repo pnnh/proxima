@@ -45,5 +45,5 @@ mcp_codebase-memo_get_architecture({ "project": "<display_name>" })
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan at
-specs/007-vulcan-index-search/plan.md
+specs/009-qt-shell-navigation/plan.md
 <!-- SPECKIT END -->

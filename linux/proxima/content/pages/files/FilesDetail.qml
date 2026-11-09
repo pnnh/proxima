@@ -11,30 +11,62 @@ Rectangle {
     anchors.bottom: parent.bottom
     height: parent.height
 
-    property var pathHistory: []
-    property bool canGoBack: false
+    // 由 FilesPage 注入统一导航会话
+    property var navigationSession: null
 
-    function changePath(path: string) {
-        // Called from the left nav — reset history and jump to the chosen root
-        console.log('changePath2', path);
-        pathHistory = [];
-        canGoBack = false;
-        filesList.model.parentPath = path;
+    readonly property bool canGoBack: navigationSession ? navigationSession.canGoBack : false
+    readonly property bool canGoForward: navigationSession ? navigationSession.canGoForward : false
+
+    function changePath(path) {
+        if (!navigationSession)
+            return;
+        navigationSession.resetTo(path);
     }
 
     function goBack() {
-        if (pathHistory.length > 0) {
-            let prev = pathHistory[pathHistory.length - 1];
-            pathHistory = pathHistory.slice(0, pathHistory.length - 1);
-            canGoBack = pathHistory.length > 0;
-            filesList.model.parentPath = prev;
+        if (navigationSession)
+            navigationSession.goBack();
+    }
+
+    function goForward() {
+        if (navigationSession)
+            navigationSession.goForward();
+    }
+
+    function reload() {
+        if (navigationSession)
+            navigationSession.reload();
+    }
+
+    FileViewModel {
+        id: fileModel
+    }
+
+    Connections {
+        target: navigationSession
+        function onCurrentPathChanged() {
+            if (navigationSession)
+                fileModel.parentPath = navigationSession.currentPath;
+        }
+        function onReloadRequested() {
+            fileModel.reload();
+        }
+    }
+
+    Connections {
+        target: fileModel
+        function onLastErrorChanged() {
+            if (!navigationSession)
+                return;
+            if (fileModel.lastError.length > 0)
+                navigationSession.reportError(fileModel.lastError);
         }
     }
 
     ListView {
         id: filesList
         anchors.fill: parent
-        model: FileViewModel {}
+        model: fileModel
         anchors.rightMargin: 1
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -64,20 +96,19 @@ Rectangle {
                         parent.color = "#FFFFFF";
                     }
                     onDoubleClicked: {
-                        console.log("double clicked", model.path);
-                        // Push current path to history before navigating deeper
-                        filesDetail.pathHistory.push(filesList.model.parentPath);
-                        filesDetail.pathHistory = filesDetail.pathHistory;
-                        filesDetail.canGoBack = true;
-                        filesList.model.parentPath = model.path;
+                        if (!navigationSession)
+                            return;
+                        // 仅目录进入；FileViewModel 项含目录与文件，用路径探测
+                        navigationSession.navigateTo(model.path);
                     }
                 }
             }
         }
     }
 
-    Component.onCompleted: () => {
-        console.log("xxx");
+    Component.onCompleted: {
+        if (navigationSession && navigationSession.currentPath.length > 0)
+            fileModel.parentPath = navigationSession.currentPath;
         filesPage.pathChanged.connect(filesDetail.changePath);
     }
 }

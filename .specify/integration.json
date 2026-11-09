@@ -3,18 +3,14 @@
   "integration_state_schema": 1,
   "installed_integrations": [
     "claude",
-    "qodercli",
     "codex",
-    "kilocode"
+    "kilocode",
+    "cursor-agent"
   ],
   "integration_settings": {
     "claude": {
       "script": "ps",
       "invoke_separator": "-"
-    },
-    "qodercli": {
-      "script": "py",
-      "invoke_separator": "."
     },
     "codex": {
       "script": "py",
@@ -23,6 +19,10 @@
     "kilocode": {
       "script": "py",
       "invoke_separator": "."
+    },
+    "cursor-agent": {
+      "script": "py",
+      "invoke_separator": "-"
     }
   },
   "integration": "claude",
