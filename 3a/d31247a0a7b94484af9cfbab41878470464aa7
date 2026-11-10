@@ -1,0 +1,37 @@
+.cursor/skills/speckit-analyze/SKILL.md
+  s_7e0aafea9b8d04::t_fb73d069efff56 1-259
+.cursor/skills/speckit-checklist/SKILL.md
+  s_7e0aafea9b8d04::t_47a3d0138a47dc 1-373
+.cursor/skills/speckit-clarify/SKILL.md
+  s_7e0aafea9b8d04::t_d89cc99b2fa41f 1-291
+.cursor/skills/speckit-constitution/SKILL.md
+  s_7e0aafea9b8d04::t_f9d41258f6111d 1-168
+.cursor/skills/speckit-converge/SKILL.md
+  s_7e0aafea9b8d04::t_e3308931dabbf6 1-277
+.cursor/skills/speckit-implement/SKILL.md
+  s_7e0aafea9b8d04::t_6808f950cbb812 1-223
+.cursor/skills/speckit-plan/SKILL.md
+  s_7e0aafea9b8d04::t_9b88c860e468cc 1-166
+.cursor/skills/speckit-specify/SKILL.md
+  s_7e0aafea9b8d04::t_7587ee83ea0dc4 1-345
+.cursor/skills/speckit-tasks/SKILL.md
+  s_7e0aafea9b8d04::t_00d99522e465a5 1-214
+.cursor/skills/speckit-taskstoissues/SKILL.md
+  s_7e0aafea9b8d04::t_f0487a6c2717c1 1-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ad31247a0a7b94484af9cfbab41878470464aa7",
+  "prompts": {},
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "unknown"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
