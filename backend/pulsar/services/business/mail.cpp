@@ -1,9 +1,9 @@
 
 #include "mail.h"
-#include "pulsar/business/models/channel/mail.hpp"
+#include "business/models/channel/mail.hpp"
 #include <date/date.h>
 #include <pqxx/pqxx>
-#include <pulsar/services/config/appconfig.h>
+#include <services/config/appconfig.h>
 #include <quark/core/types/datetime.h>
 #include <spdlog/spdlog.h>
 

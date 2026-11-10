@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pulsar/business/models/articles/article.h"
+#include "business/models/articles/article.h"
 #include <memory>
 #include <vector>
 

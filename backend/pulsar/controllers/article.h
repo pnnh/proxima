@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pulsar/router.h>
+#include <router.h>
 #include <workflow/WFTaskFactory.h>
 
 namespace pulsar {

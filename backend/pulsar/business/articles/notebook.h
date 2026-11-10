@@ -1,6 +1,6 @@
 #pragma once
 
-#include <pulsar/business/models/articles/Notebook.h>
+#include <business/models/articles/Notebook.h>
 #include <vector>
 
 namespace quark {

@@ -15,7 +15,7 @@ QKAPI bool IsFileExist(const char *filePath);
 #ifdef __cplusplus
 }
 
-#include "pulsar/business/models/files/file.h"
+#include "business/models/files/file.h"
 #include <vector>
 
 namespace pulsar {

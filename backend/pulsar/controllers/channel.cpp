@@ -1,5 +1,5 @@
-#include "pulsar/controllers/channel.h"
-#include "pulsar/business/articles/channel.h"
+#include "controllers/channel.h"
+#include "business/articles/channel.h"
 #include "quark/quark.h"
 #include "quark/services/filesystem/filesystem.h"
 #include "quark/services/logger/logger.h"
