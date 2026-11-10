@@ -13,6 +13,15 @@ Rectangle {
 
     // 由 FilesPage 注入统一导航会话
     property var navigationSession: null
+    property string selectedPath: ""
+    property string selectedName: ""
+
+    function clearSelection() {
+        selectedPath = "";
+        selectedName = "";
+        filesList.currentIndex = -1;
+    }
+
 
     readonly property bool canGoBack: navigationSession ? navigationSession.canGoBack : false
     readonly property bool canGoForward: navigationSession ? navigationSession.canGoForward : false
@@ -48,6 +57,7 @@ Rectangle {
         function onCurrentPathChanged() {
             if (navigationSession)
                 fileModel.parentPath = navigationSession.currentPath;
+            filesDetail.clearSelection();
         }
         function onReloadRequested() {
             fileModel.reload();
@@ -75,7 +85,7 @@ Rectangle {
             width: filesList.width
             height: 40
             Rectangle {
-                color: "#FFFFFF"
+                color: filesList.currentIndex === index ? "#E3F2FD" : "#FFFFFF"
                 anchors.fill: parent
 
                 Text {
@@ -94,12 +104,16 @@ Rectangle {
                         parent.color = "#F0F0F0";
                     }
                     onExited: {
-                        parent.color = "#FFFFFF";
+                        parent.color = (filesList.currentIndex === index) ? "#E3F2FD" : "#FFFFFF";
+                    }
+                    onClicked: {
+                        filesList.currentIndex = index;
+                        filesDetail.selectedPath = model.path;
+                        filesDetail.selectedName = model.name;
                     }
                     onDoubleClicked: {
                         if (!navigationSession)
                             return;
-                        // 目录或文件：统一走 submitAddress / 类型分流（012）
                         navigationSession.submitAddress(model.path);
                     }
                 }

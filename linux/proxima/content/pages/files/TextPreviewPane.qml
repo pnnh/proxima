@@ -5,6 +5,12 @@ Rectangle {
     id: root
     color: "#FFFFFF"
     property var navigationSession: null
+    property int fontPixelSize: 14
+
+    function bumpFont(delta) {
+        fontPixelSize = Math.max(10, Math.min(36, fontPixelSize + delta));
+    }
+    function resetFont() { fontPixelSize = 14; }
 
     Text {
         id: truncateHint
@@ -33,6 +39,7 @@ Rectangle {
             wrapMode: TextEdit.Wrap
             selectByMouse: true
             width: parent.width
+            font.pixelSize: root.fontPixelSize
             text: navigationSession ? navigationSession.previewText : ""
             background: Rectangle { color: "transparent" }
         }

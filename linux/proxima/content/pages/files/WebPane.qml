@@ -4,8 +4,13 @@ import QtWebEngine
 Item {
     id: webPane
     property var navigationSession: null
+    property real zoomFactor: 1.0
+    function zoomIn() { zoomFactor = Math.min(3.0, zoomFactor + 0.1); }
+    function zoomOut() { zoomFactor = Math.max(0.3, zoomFactor - 0.1); }
+    function zoomReset() { zoomFactor = 1.0; }
 
     WebEngineView {
+        zoomFactor: webPane.zoomFactor
         id: webView
         anchors.fill: parent
         url: navigationSession && navigationSession.contentKind === "web"

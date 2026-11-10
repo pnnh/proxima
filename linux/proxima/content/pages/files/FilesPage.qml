@@ -34,6 +34,18 @@ Rectangle {
     readonly property bool showingWeb: !!(activeSession && activeSession.contentKind === "web" && webEnabled)
     readonly property string activeLocalMode: (activeSession && activeSession.contentKind === "file")
                                               ? activeSession.localMode : "directory"
+    readonly property string commandBarProfile: {
+        if (!activeSession)
+            return "none";
+        if (showingWeb)
+            return "web";
+        if (activeSession.contentKind !== "file")
+            return "none";
+        const m = activeSession.localMode;
+        if (m === "directory" || m === "textPreview" || m === "imagePreview" || m === "fileInfo")
+            return m;
+        return "none";
+    }
 
     Component {
         id: sessionComponent
@@ -676,11 +688,91 @@ Rectangle {
         }
     }
 
+    FileOps {
+        id: fileOps
+    }
+
+    Dialog {
+        id: nameInputDialog
+        property string mode: "folder" // folder | text | rename
+        property string renamePath: ""
+        title: mode === "rename" ? qsTr("重命名") : (mode === "text" ? qsTr("新建文本文件") : qsTr("新建文件夹"))
+        modal: true
+        focus: true
+        // 根是 Window 而非 ApplicationWindow，勿用 Overlay.overlay
+        anchors.centerIn: parent
+        width: 360
+        padding: 16
+        z: 10000
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        // 显式 contentItem + 固定输入高度：避免内容区高度算错，TextField 只露出上缘
+        contentItem: TextField {
+            id: nameInputField
+            implicitWidth: nameInputDialog.availableWidth
+            implicitHeight: 36
+            placeholderText: qsTr("名称")
+            selectByMouse: true
+            onAccepted: nameInputDialog.accept()
+        }
+
+        onOpened: {
+            Qt.callLater(function () {
+                nameInputField.forceActiveFocus();
+                nameInputField.selectAll();
+            });
+        }
+        onAccepted: {
+            const name = nameInputField.text.trim();
+            if (name.length === 0)
+                return;
+            if (mode === "folder")
+                filesPage.finishNewFolder(name);
+            else if (mode === "text")
+                filesPage.finishNewText(name);
+            else if (mode === "rename")
+                filesPage.finishRename(name);
+        }
+    }
+
+    Dialog {
+        id: trashConfirmDialog
+        property string targetPath: ""
+        property string targetName: ""
+        title: qsTr("移到废纸篓")
+        modal: true
+        focus: true
+        anchors.centerIn: parent
+        width: 400
+        padding: 16
+        z: 10000
+        standardButtons: Dialog.Yes | Dialog.No
+
+        contentItem: Label {
+            wrapMode: Text.Wrap
+            width: trashConfirmDialog.availableWidth
+            text: trashConfirmDialog.targetName.length > 0
+                  ? qsTr("确定将「%1」移到废纸篓吗？").arg(trashConfirmDialog.targetName)
+                  : qsTr("确定将所选项目移到废纸篓吗？")
+        }
+
+        onAccepted: filesPage.finishTrashSelection()
+    }
+
+    ContextualCommandBar {
+        id: commandBar
+        anchors.top: topToolbar.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        profile: filesPage.commandBarProfile
+        host: filesPage
+    }
+
     Rectangle {
         id: errorBar
         visible: activeSession && activeSession.lastError.length > 0
         color: "#FFF3CD"
-        anchors.top: topToolbar.bottom
+        anchors.top: commandBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         height: visible ? 28 : 0
@@ -698,7 +790,7 @@ Rectangle {
         id: leftNavView
         color: "#FFFFFF"
         anchors.left: parent.left
-        anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
+        anchors.top: errorBar.visible ? errorBar.bottom : commandBar.bottom
         anchors.bottom: parent.bottom
         width: filesPage.sidebarVisible ? filesPage.sidebarWidth : 0
         visible: filesPage.sidebarVisible
@@ -880,7 +972,7 @@ Rectangle {
 
     Loader {
         id: myLoader
-        anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
+        anchors.top: errorBar.visible ? errorBar.bottom : commandBar.bottom
         anchors.left: leftNavView.right
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -911,6 +1003,140 @@ Rectangle {
         id: fileInfoComponent
         FileInfoPane {}
     }
+
+
+    function detailItem() {
+        return (!showingWeb && myLoader.item && myLoader.sourceComponent === detailComponent)
+               ? myLoader.item : null;
+    }
+
+    function cmdHasSingleSelection() {
+        const d = detailItem();
+        return !!(d && d.selectedPath && d.selectedPath.length > 0);
+    }
+
+    function cmdNewFolder() {
+        nameInputDialog.mode = "folder";
+        nameInputField.text = qsTr("新建文件夹");
+        nameInputDialog.open();
+    }
+    function cmdNewTextFile() {
+        nameInputDialog.mode = "text";
+        nameInputField.text = qsTr("新建文本.txt");
+        nameInputDialog.open();
+    }
+    function cmdRenameSelection() {
+        const d = detailItem();
+        if (!d || !d.selectedPath)
+            return;
+        nameInputDialog.mode = "rename";
+        nameInputDialog.renamePath = d.selectedPath;
+        nameInputField.text = d.selectedName;
+        nameInputDialog.open();
+    }
+    function cmdTrashSelection() {
+        const d = detailItem();
+        if (!d || !d.selectedPath)
+            return;
+        trashConfirmDialog.targetPath = d.selectedPath;
+        trashConfirmDialog.targetName = d.selectedName || "";
+        trashConfirmDialog.open();
+    }
+    function finishTrashSelection() {
+        const path = trashConfirmDialog.targetPath;
+        if (!path || path.length === 0)
+            return;
+        const r = fileOps.moveToTrashQml(path);
+        if (r.indexOf("ERROR:") === 0) {
+            if (activeSession) activeSession.reportError(r.substring(6));
+            return;
+        }
+        if (activeSession) activeSession.reload();
+        const d = detailItem();
+        if (d && d.clearSelection) d.clearSelection();
+        trashConfirmDialog.targetPath = "";
+        trashConfirmDialog.targetName = "";
+    }
+    function finishNewFolder(name) {
+        if (!activeSession) return;
+        if (fileOps.existsInDir(activeSession.currentPath, name)) {
+            activeSession.reportError(qsTr("同名项目已存在"));
+            return;
+        }
+        const created = fileOps.createFolder(activeSession.currentPath, name);
+        if (!created || created.length === 0) {
+            activeSession.reportError(qsTr("创建文件夹失败"));
+            return;
+        }
+        activeSession.reload();
+        const d1 = detailItem();
+        if (d1) {
+            d1.selectedPath = created;
+            d1.selectedName = name;
+        }
+    }
+    function finishNewText(name) {
+        if (!activeSession) return;
+        let n = name;
+        if (n.indexOf(".") < 0) n = n + ".txt";
+        if (fileOps.existsInDir(activeSession.currentPath, n)) {
+            activeSession.reportError(qsTr("同名项目已存在"));
+            return;
+        }
+        const created = fileOps.createTextFile(activeSession.currentPath, n);
+        if (!created || created.length === 0) {
+            activeSession.reportError(qsTr("创建文件失败"));
+            return;
+        }
+        activeSession.reload();
+        const d2 = detailItem();
+        if (d2) {
+            d2.selectedPath = created;
+            d2.selectedName = n;
+        }
+    }
+    function finishRename(newName) {
+        const oldPath = nameInputDialog.renamePath;
+        if (!oldPath) return;
+        const r = fileOps.renamePathQml(oldPath, newName);
+        if (r.indexOf("ERROR:") === 0) {
+            if (activeSession) activeSession.reportError(r.substring(6));
+            return;
+        }
+        if (activeSession) {
+            // 若重命名的是当前打开文件
+            if (activeSession.currentPath === oldPath) {
+                activeSession.submitAddress(r);
+            } else {
+                activeSession.reload();
+            }
+        }
+        const d = detailItem();
+        if (d) {
+            d.selectedPath = r;
+            d.selectedName = newName;
+        }
+    }
+    function cmdRenameCurrent() {
+        if (!activeSession || activeSession.contentKind !== "file") return;
+        if (activeSession.localMode === "directory") return;
+        nameInputDialog.mode = "rename";
+        nameInputDialog.renamePath = activeSession.currentPath;
+        const p = activeSession.currentPath;
+        const idx = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
+        nameInputField.text = idx >= 0 ? p.substring(idx + 1) : p;
+        nameInputDialog.open();
+    }
+    function cmdWebZoomIn() { if (showingWeb && myLoader.item && myLoader.item.zoomIn) myLoader.item.zoomIn(); }
+    function cmdWebZoomOut() { if (showingWeb && myLoader.item && myLoader.item.zoomOut) myLoader.item.zoomOut(); }
+    function cmdWebZoomReset() { if (showingWeb && myLoader.item && myLoader.item.zoomReset) myLoader.item.zoomReset(); }
+    function cmdTextFontLarger() { if (myLoader.item && myLoader.item.bumpFont) myLoader.item.bumpFont(1); }
+    function cmdTextFontSmaller() { if (myLoader.item && myLoader.item.bumpFont) myLoader.item.bumpFont(-1); }
+    function cmdTextFontReset() { if (myLoader.item && myLoader.item.resetFont) myLoader.item.resetFont(); }
+    function cmdImageZoomIn() { if (myLoader.item && myLoader.item.zoomIn) myLoader.item.zoomIn(); }
+    function cmdImageZoomOut() { if (myLoader.item && myLoader.item.zoomOut) myLoader.item.zoomOut(); }
+    function cmdImageZoomFit() { if (myLoader.item && myLoader.item.zoomFit) myLoader.item.zoomFit(); }
+
 
     Component.onCompleted: {
         createTab(true);
