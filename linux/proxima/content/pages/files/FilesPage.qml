@@ -338,76 +338,78 @@ Rectangle {
         id: openTargetPicker
     }
 
-    // 标签栏
+    // 应用级展开钮：相对窗口左上固定，不随主 chrome 右移
+    Rectangle {
+        id: sidebarToggle
+        z: 1000
+        anchors.left: parent.left
+        anchors.leftMargin: 4
+        anchors.top: parent.top
+        anchors.topMargin: Math.round((tabBarHeight - 26) / 2)
+        width: 26
+        height: 26
+        radius: 4
+        color: sidebarToggleArea.containsMouse || filesPage.sidebarVisible
+               ? "#E0E0E0" : "transparent"
+
+        Item {
+            anchors.centerIn: parent
+            width: 14
+            height: 12
+            Rectangle {
+                width: 2
+                height: parent.height
+                color: "#333333"
+                radius: 1
+            }
+            Rectangle {
+                x: 4
+                y: 1
+                width: 10
+                height: 2
+                color: "#333333"
+                radius: 1
+            }
+            Rectangle {
+                x: 4
+                y: 5
+                width: 10
+                height: 2
+                color: "#333333"
+                radius: 1
+            }
+            Rectangle {
+                x: 4
+                y: 9
+                width: 10
+                height: 2
+                color: "#333333"
+                radius: 1
+            }
+        }
+
+        MouseArea {
+            id: sidebarToggleArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: filesPage.sidebarVisible = !filesPage.sidebarVisible
+        }
+    }
+
+    // 标签栏（左缘贴主侧栏右缘）
     Rectangle {
         id: tabBar
         color: "#F3F3F3"
         anchors.top: parent.top
-        anchors.left: parent.left
+        anchors.left: leftNavView.right
         anchors.right: parent.right
         height: tabBarHeight
 
-        // 最左侧：侧边栏显示/隐藏
-        Rectangle {
-            id: sidebarToggle
-            anchors.left: parent.left
-            anchors.leftMargin: 4
-            anchors.verticalCenter: parent.verticalCenter
-            width: 26
-            height: 26
-            radius: 4
-            color: sidebarToggleArea.containsMouse || filesPage.sidebarVisible
-                   ? "#E0E0E0" : "transparent"
-
-            // 简易「侧边栏」图标：左竖条 + 两横线
-            Item {
-                anchors.centerIn: parent
-                width: 14
-                height: 12
-                Rectangle {
-                    width: 2
-                    height: parent.height
-                    color: "#333333"
-                    radius: 1
-                }
-                Rectangle {
-                    x: 4
-                    y: 1
-                    width: 10
-                    height: 2
-                    color: "#333333"
-                    radius: 1
-                }
-                Rectangle {
-                    x: 4
-                    y: 5
-                    width: 10
-                    height: 2
-                    color: "#333333"
-                    radius: 1
-                }
-                Rectangle {
-                    x: 4
-                    y: 9
-                    width: 10
-                    height: 2
-                    color: "#333333"
-                    radius: 1
-                }
-            }
-
-            MouseArea {
-                id: sidebarToggleArea
-                anchors.fill: parent
-                hoverEnabled: true
-                onClicked: filesPage.sidebarVisible = !filesPage.sidebarVisible
-            }
-        }
-
         Row {
             id: tabRow
-            anchors.left: sidebarToggle.right
-            anchors.leftMargin: 4
+            // 侧栏收起时避让固定展开钮；展开后钮在侧栏内，标签行可靠左
+            anchors.left: parent.left
+            anchors.leftMargin: filesPage.sidebarVisible ? 4 : 34
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
 
@@ -491,7 +493,7 @@ Rectangle {
         id: topToolbar
         color: "#E0E0E0"
         anchors.top: tabBar.bottom
-        anchors.left: parent.left
+        anchors.left: leftNavView.right
         anchors.right: parent.right
         height: topNavHeight
 
@@ -762,7 +764,7 @@ Rectangle {
     ContextualCommandBar {
         id: commandBar
         anchors.top: topToolbar.bottom
-        anchors.left: parent.left
+        anchors.left: leftNavView.right
         anchors.right: parent.right
         profile: filesPage.commandBarProfile
         host: filesPage
@@ -773,7 +775,7 @@ Rectangle {
         visible: activeSession && activeSession.lastError.length > 0
         color: "#FFF3CD"
         anchors.top: commandBar.bottom
-        anchors.left: parent.left
+        anchors.left: leftNavView.right
         anchors.right: parent.right
         height: visible ? 28 : 0
         Text {
@@ -786,27 +788,38 @@ Rectangle {
         }
     }
 
+    // 应用级主侧栏：全高；顶区留给固定展开钮
     Rectangle {
         id: leftNavView
         color: "#FFFFFF"
         anchors.left: parent.left
-        anchors.top: errorBar.visible ? errorBar.bottom : commandBar.bottom
+        anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: filesPage.sidebarVisible ? filesPage.sidebarWidth : 0
-        visible: filesPage.sidebarVisible
         clip: true
+        z: 1
 
         BookmarkViewModel {
             id: bookmarkListModel
             onBookmarksChanged: filesPage.refreshStarState()
         }
 
-        TextField {
-            id: bookmarkSearch
+        Item {
+            id: sidebarHeader
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 8
+            height: filesPage.tabBarHeight
+        }
+
+        TextField {
+            id: bookmarkSearch
+            anchors.top: sidebarHeader.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            anchors.topMargin: 8
             height: 28
             placeholderText: qsTr("搜索收藏…")
             selectByMouse: true
