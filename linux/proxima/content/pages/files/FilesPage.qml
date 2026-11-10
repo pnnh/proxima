@@ -242,6 +242,19 @@ Rectangle {
             sidebarVisible = true;
     }
 
+    function faviconForBookmark(url, kind) {
+        if (kind !== "web")
+            return "";
+        try {
+            const m = String(url).match(/^https?:\/\/([^\/?#]+)/i);
+            if (!m || !m[1])
+                return "";
+            return "https://www.google.com/s2/favicons?domain=" + m[1] + "&sz=32";
+        } catch (e) {
+            return "";
+        }
+    }
+
     function beginAddressEdit() {
         if (!activeSession)
             return;
@@ -655,36 +668,155 @@ Rectangle {
             onBookmarksChanged: filesPage.refreshStarState()
         }
 
-        ListView {
+        TextField {
+            id: bookmarkSearch
             anchors.top: parent.top
-            width: parent.width
-            height: parent.height
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: 8
+            height: 28
+            placeholderText: qsTr("搜索收藏…")
+            selectByMouse: true
+            onTextChanged: bookmarkListModel.filterQuery = text
+        }
+
+        ListView {
+            id: bookmarkList
+            anchors.top: bookmarkSearch.bottom
+            anchors.topMargin: 4
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
             model: bookmarkListModel
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             delegate: Item {
-                width: ListView.view.width
+                width: ListView.view ? ListView.view.width : 200
                 height: 40
+
                 Rectangle {
+                    id: rowBg
                     color: "#FFFFFF"
                     anchors.fill: parent
-                    Text {
+
+                    // 类型图标
+                    Item {
+                        id: kindIcon
                         anchors.left: parent.left
+                        anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: 12
-                        width: parent.width - 24
+                        width: 18
+                        height: 18
+
+                        // 目录
+                        Canvas {
+                            anchors.fill: parent
+                            visible: model.kind === "directory"
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.fillStyle = "#333333";
+                                ctx.fillRect(1, 5, 16, 11);
+                                ctx.fillRect(1, 3, 7, 3);
+                            }
+                            Component.onCompleted: requestPaint()
+                        }
+                        // 文件
+                        Canvas {
+                            anchors.fill: parent
+                            visible: model.kind === "file"
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = "#333333";
+                                ctx.lineWidth = 1.5;
+                                ctx.strokeRect(3, 1, 12, 16);
+                                ctx.beginPath();
+                                ctx.moveTo(5, 6); ctx.lineTo(13, 6);
+                                ctx.moveTo(5, 9); ctx.lineTo(13, 9);
+                                ctx.moveTo(5, 12); ctx.lineTo(11, 12);
+                                ctx.stroke();
+                            }
+                            Component.onCompleted: requestPaint()
+                        }
+                        // 网页：favicon 或通用图标
+                        Image {
+                            id: faviconImg
+                            anchors.fill: parent
+                            visible: model.kind === "web"
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            source: filesPage.faviconForBookmark(model.url, model.kind)
+                            opacity: status === Image.Ready ? 1 : 0
+                        }
+                        Canvas {
+                            anchors.fill: parent
+                            visible: model.kind === "web" && faviconImg.status !== Image.Ready
+                            onPaint: {
+                                var ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = "#333333";
+                                ctx.lineWidth = 1.5;
+                                ctx.beginPath();
+                                ctx.arc(9, 9, 7, 0, Math.PI * 2);
+                                ctx.stroke();
+                                ctx.beginPath();
+                                ctx.moveTo(2, 9); ctx.lineTo(16, 9);
+                                ctx.moveTo(9, 2); ctx.lineTo(9, 16);
+                                ctx.stroke();
+                            }
+                            Component.onCompleted: requestPaint()
+                        }
+                    }
+
+                    Text {
+                        id: urlLabel
+                        anchors.left: kindIcon.right
+                        anchors.right: removeBtn.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 4
                         elide: Text.ElideMiddle
                         color: "#222222"
                         text: model.url
+                        ToolTip.visible: urlHover.containsMouse
+                        ToolTip.text: model.url
+                        ToolTip.delay: 400
                     }
+
                     MouseArea {
+                        id: urlHover
+                        anchors.left: kindIcon.right
+                        anchors.right: removeBtn.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
                         hoverEnabled: true
-                        anchors.fill: parent
-                        onEntered: parent.color = "#F0F0F0"
-                        onExited: parent.color = "#FFFFFF"
+                        onEntered: rowBg.color = "#F0F0F0"
+                        onExited: rowBg.color = "#FFFFFF"
                         onClicked: {
                             if (filesPage.activeSession)
                                 filesPage.activeSession.submitAddress(model.url);
+                        }
+                    }
+
+                    Text {
+                        id: removeBtn
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 16
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "×"
+                        color: removeHover.containsMouse ? "#000000" : "#888888"
+                        font.pixelSize: 16
+                        MouseArea {
+                            id: removeHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                bookmarkListModel.removeBookmark(model.url);
+                                filesPage.refreshStarState();
+                            }
                         }
                     }
                 }

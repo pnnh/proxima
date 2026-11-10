@@ -177,5 +177,6 @@ Proxima Qt 客户端首先是**文件资源管理器**，同时承认：
 
 1. ~~用户确认第 7 节~~ → **已完成**。  
 2. ~~012 specify/plan/tasks/implement~~ → **已完成**（[`specs/012-qt-open-target-preview/`](../../specs/012-qt-open-target-preview/)）。  
-3. ~~013 书签模型~~ → **已完成**（[`specs/013-qt-bookmark-model/`](../../specs/013-qt-bookmark-model/)：星标 + bookmarks 表 + 侧栏列表打开）。  
-4. 下一动作：specify **014** 侧栏收藏夹增强（图标三态/favicon/搜索）；再 **015** 新标签打开。
+3. ~~013 书签模型~~ → **已完成**（[`specs/013-qt-bookmark-model/`](../../specs/013-qt-bookmark-model/)）。  
+4. ~~014 侧栏增强~~ → **已完成**（[`specs/014-qt-bookmark-sidebar/`](../../specs/014-qt-bookmark-sidebar/)：图标三态/favicon/搜索/侧栏取消）。  
+5. 下一动作：specify/implement **015** 新标签打开。
