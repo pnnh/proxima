@@ -1,0 +1,40 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.5
+
+Rectangle {
+    id: root
+    color: "#FFFFFF"
+    property var navigationSession: null
+
+    Text {
+        id: truncateHint
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: 12
+        visible: navigationSession && navigationSession.previewTruncated
+        height: visible ? implicitHeight : 0
+        color: "#856404"
+        text: qsTr("文件较大，仅显示前 512 KB")
+        wrapMode: Text.WordWrap
+    }
+
+    ScrollView {
+        anchors.top: truncateHint.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 12
+        anchors.topMargin: truncateHint.visible ? 8 : 12
+        clip: true
+
+        TextArea {
+            readOnly: true
+            wrapMode: TextEdit.Wrap
+            selectByMouse: true
+            width: parent.width
+            text: navigationSession ? navigationSession.previewText : ""
+            background: Rectangle { color: "transparent" }
+        }
+    }
+}

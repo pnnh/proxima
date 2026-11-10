@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Controls 2.5
 import QtQuick.Layouts 1.3
 import quick 1.0
-import QtQuick.Dialogs
 
 Rectangle {
     id: filesPage
@@ -16,6 +15,8 @@ Rectangle {
 
     property int tabBarHeight: 32
     property int topNavHeight: 40
+    property int sidebarWidth: 200
+    property bool sidebarVisible: false
     property bool addressEditing: false
     property string addressDraft: ""
 
@@ -30,6 +31,8 @@ Rectangle {
     readonly property var activeSession: activeTab ? activeTab.session : null
     readonly property bool canCloseTab: tabs.length > 1
     readonly property bool showingWeb: !!(activeSession && activeSession.contentKind === "web" && webEnabled)
+    readonly property string activeLocalMode: (activeSession && activeSession.contentKind === "file")
+                                              ? activeSession.localMode : "directory"
 
     Component {
         id: sessionComponent
@@ -90,6 +93,8 @@ Rectangle {
                 if (addressEditing)
                     addressEditing = false;
                 addressDraft = session.currentPath;
+                // 路径变化时也要切换目录/预览内容区（不仅依赖 localModeChanged）
+                syncActiveToUi();
             }
         });
     }
@@ -100,6 +105,10 @@ Rectangle {
         const id = nextTabId++;
         bindSessionTitle(session);
         session.contentKindChanged.connect(function () {
+            if (activeSession === session)
+                syncActiveToUi();
+        });
+        session.localModeChanged.connect(function () {
             if (activeSession === session)
                 syncActiveToUi();
         });
@@ -154,18 +163,52 @@ Rectangle {
         syncActiveToUi();
     }
 
+    function applyLoaderComponent(comp) {
+        myLoader.source = "";
+        myLoader.sourceComponent = comp;
+        if (myLoader.status === Loader.Ready && myLoader.item
+                && myLoader.item.navigationSession !== undefined) {
+            myLoader.item.navigationSession = activeSession;
+        }
+    }
+
     function syncActiveToUi() {
         if (!activeSession)
             return;
         addressDraft = activeSession.currentPath;
         if (showingWeb) {
             myLoader.setSource("WebPane.qml", { "navigationSession": activeSession });
-        } else {
-            myLoader.source = "";
-            myLoader.sourceComponent = detailComponent;
-            if (myLoader.status === Loader.Ready && myLoader.item)
-                myLoader.item.navigationSession = activeSession;
+            return;
         }
+        const mode = activeSession.localMode;
+        if (mode === "textPreview") {
+            applyLoaderComponent(textPreviewComponent);
+        } else if (mode === "imagePreview") {
+            applyLoaderComponent(imagePreviewComponent);
+        } else if (mode === "fileInfo") {
+            applyLoaderComponent(fileInfoComponent);
+        } else {
+            applyLoaderComponent(detailComponent);
+        }
+    }
+
+    function openLocalTarget(urlOrPath) {
+        if (!activeSession || !urlOrPath)
+            return;
+        const path = urlOrPath.toString();
+        const ok = activeSession.submitAddress(path);
+        if (ok) {
+            addressEditing = false;
+            addressDraft = activeSession.currentPath;
+            refreshTabTitleAt(activeIndex);
+            syncActiveToUi();
+        }
+    }
+
+    function pickAndOpenLocalTarget() {
+        const path = openTargetPicker.pick();
+        if (path && path.length > 0)
+            openLocalTarget(path);
     }
 
     function beginAddressEdit() {
@@ -190,18 +233,12 @@ Rectangle {
             addressEditing = false;
             addressDraft = activeSession.currentPath;
             refreshTabTitleAt(activeIndex);
+            syncActiveToUi();
         }
     }
 
-    FolderDialog {
-        id: fileDialog
-        title: "选择文件"
-        onAccepted: {
-            let newPathModel = {
-                path: selectedFolder
-            };
-            locationListModel.appendDirectory(newPathModel);
-        }
+    OpenTargetPicker {
+        id: openTargetPicker
     }
 
     // 标签栏
@@ -213,9 +250,66 @@ Rectangle {
         anchors.right: parent.right
         height: tabBarHeight
 
+        // 最左侧：侧边栏显示/隐藏
+        Rectangle {
+            id: sidebarToggle
+            anchors.left: parent.left
+            anchors.leftMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 26
+            height: 26
+            radius: 4
+            color: sidebarToggleArea.containsMouse || filesPage.sidebarVisible
+                   ? "#E0E0E0" : "transparent"
+
+            // 简易「侧边栏」图标：左竖条 + 两横线
+            Item {
+                anchors.centerIn: parent
+                width: 14
+                height: 12
+                Rectangle {
+                    width: 2
+                    height: parent.height
+                    color: "#333333"
+                    radius: 1
+                }
+                Rectangle {
+                    x: 4
+                    y: 1
+                    width: 10
+                    height: 2
+                    color: "#333333"
+                    radius: 1
+                }
+                Rectangle {
+                    x: 4
+                    y: 5
+                    width: 10
+                    height: 2
+                    color: "#333333"
+                    radius: 1
+                }
+                Rectangle {
+                    x: 4
+                    y: 9
+                    width: 10
+                    height: 2
+                    color: "#333333"
+                    radius: 1
+                }
+            }
+
+            MouseArea {
+                id: sidebarToggleArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: filesPage.sidebarVisible = !filesPage.sidebarVisible
+            }
+        }
+
         Row {
             id: tabRow
-            anchors.left: parent.left
+            anchors.left: sidebarToggle.right
             anchors.leftMargin: 4
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
@@ -313,25 +407,6 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
-                color: addNavArea.containsMouse ? "#D0D0D0" : "transparent"
-                radius: 4
-                Image {
-                    anchors.centerIn: parent
-                    width: 20
-                    height: 20
-                    source: "qrc:/qt/qml/quick/content/assets/icons/files/add.svg"
-                }
-                MouseArea {
-                    id: addNavArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: fileDialog.open()
-                }
-            }
-
-            Rectangle {
-                Layout.preferredWidth: 32
-                Layout.preferredHeight: 32
                 color: backNavArea.containsMouse && activeSession && activeSession.canGoBack ? "#D0D0D0" : "transparent"
                 radius: 4
                 opacity: activeSession && activeSession.canGoBack ? 1.0 : 0.3
@@ -404,9 +479,56 @@ Rectangle {
                 border.width: 1
                 radius: 4
 
+                // 地址栏最左侧：打开本地目标（系统单选文件或目录）
+                Rectangle {
+                    id: openTargetBtn
+                    anchors.left: parent.left
+                    anchors.leftMargin: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    height: 24
+                    radius: 3
+                    color: openTargetHover.containsMouse ? "#E8E8E8" : "transparent"
+                    // 矢量文件夹图标（不依赖 qrc，避免资源未入包时灰块）
+                    Canvas {
+                        id: folderIcon
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 14
+                        onPaint: {
+                            var ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.fillStyle = "#333333";
+                            ctx.beginPath();
+                            ctx.moveTo(1, 3);
+                            ctx.lineTo(1, 2);
+                            ctx.lineTo(6, 2);
+                            ctx.lineTo(7.5, 3.5);
+                            ctx.lineTo(15, 3.5);
+                            ctx.lineTo(15, 13);
+                            ctx.lineTo(1, 13);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.fillStyle = "#555555";
+                            ctx.fillRect(1, 5.5, 14, 7.5);
+                        }
+                        Component.onCompleted: requestPaint()
+                    }
+                    MouseArea {
+                        id: openTargetHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !!activeSession
+                        onClicked: pickAndOpenLocalTarget()
+                    }
+                }
+
                 Text {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
+                    anchors.left: openTargetBtn.right
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 4
                     anchors.rightMargin: 8
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideMiddle
@@ -416,14 +538,20 @@ Rectangle {
                 }
 
                 MouseArea {
-                    anchors.fill: parent
+                    anchors.left: openTargetBtn.right
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
                     enabled: !addressEditing && !!activeSession
                     onClicked: beginAddressEdit()
                 }
 
                 TextField {
                     id: addressField
-                    anchors.fill: parent
+                    anchors.left: openTargetBtn.right
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
                     anchors.margins: 1
                     visible: addressEditing
                     text: addressDraft
@@ -460,7 +588,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
         anchors.bottom: parent.bottom
-        width: 200
+        width: filesPage.sidebarVisible ? filesPage.sidebarWidth : 0
+        visible: filesPage.sidebarVisible
+        clip: true
 
         LocationViewModel {
             id: locationListModel
@@ -511,9 +641,9 @@ Rectangle {
     Loader {
         id: myLoader
         anchors.top: errorBar.visible ? errorBar.bottom : topToolbar.bottom
+        anchors.left: leftNavView.right
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        width: parent.width - leftNavView.width
         sourceComponent: detailComponent
         onLoaded: {
             if (item && item.navigationSession === undefined && activeSession
@@ -528,6 +658,18 @@ Rectangle {
     Component {
         id: detailComponent
         FilesDetail {}
+    }
+    Component {
+        id: textPreviewComponent
+        TextPreviewPane {}
+    }
+    Component {
+        id: imagePreviewComponent
+        ImagePreviewPane {}
+    }
+    Component {
+        id: fileInfoComponent
+        FileInfoPane {}
     }
 
     Component.onCompleted: {

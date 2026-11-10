@@ -45,7 +45,8 @@
         "VCPKG_TARGET_TRIPLET": "arm64-osx",
         "CMAKE_CXX_COMPILER_LAUNCHER": "/opt/homebrew/bin/ccache",
         "CMAKE_C_COMPILER_LAUNCHER": "/opt/homebrew/bin/ccache",
-        "CMAKE_OSX_SYSROOT": "macosx"
+        "CMAKE_OSX_SYSROOT": "macosx",
+        "PROXIMA_ENABLE_WEBENGINE": "ON"
       },
       "environment": {}
     },

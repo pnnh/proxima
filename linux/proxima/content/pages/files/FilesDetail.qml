@@ -99,8 +99,8 @@ Rectangle {
                     onDoubleClicked: {
                         if (!navigationSession)
                             return;
-                        // 仅目录进入；FileViewModel 项含目录与文件，用路径探测
-                        navigationSession.navigateTo(model.path);
+                        // 目录或文件：统一走 submitAddress / 类型分流（012）
+                        navigationSession.submitAddress(model.path);
                     }
                 }
             }

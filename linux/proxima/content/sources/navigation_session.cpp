@@ -1,10 +1,40 @@
 #include "navigation_session.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
+#include <QSet>
 #include <QUrl>
 
 #include <quark/services/filesystem/filesystem.h>
+
+namespace {
+constexpr qint64 kMaxTextPreviewBytes = 512 * 1024;
+
+const QSet<QString> &imageExtensions() {
+  static const QSet<QString> kExts = {
+    QStringLiteral("png"),  QStringLiteral("jpg"), QStringLiteral("jpeg"),
+    QStringLiteral("gif"),  QStringLiteral("webp"), QStringLiteral("bmp")};
+  return kExts;
+}
+
+const QSet<QString> &textExtensions() {
+  static const QSet<QString> kExts = {
+    QStringLiteral("txt"),  QStringLiteral("md"),   QStringLiteral("json"),
+    QStringLiteral("xml"),  QStringLiteral("csv"),  QStringLiteral("log"),
+    QStringLiteral("cmake"), QStringLiteral("toml"), QStringLiteral("yml"),
+    QStringLiteral("yaml"), QStringLiteral("ini"),  QStringLiteral("html"),
+    QStringLiteral("htm"),  QStringLiteral("css"),  QStringLiteral("js"),
+    QStringLiteral("ts"),   QStringLiteral("py"),   QStringLiteral("cpp"),
+    QStringLiteral("h"),    QStringLiteral("hpp"),  QStringLiteral("c"),
+    QStringLiteral("cc"),   QStringLiteral("rs"),   QStringLiteral("go"),
+    QStringLiteral("java"), QStringLiteral("sh"),   QStringLiteral("bat"),
+    QStringLiteral("ps1"),  QStringLiteral("qml")};
+  return kExts;
+}
+} // namespace
 
 NavigationSession::NavigationSession(QObject *parent) : QObject(parent) {
   const auto home = QString::fromStdString(quark::UserHomeDirectory());
@@ -16,6 +46,8 @@ NavigationSession::NavigationSession(QObject *parent) : QObject(parent) {
 QString NavigationSession::currentPath() const { return m_currentPath; }
 
 QString NavigationSession::contentKind() const { return m_contentKind; }
+
+QString NavigationSession::localMode() const { return m_localMode; }
 
 bool NavigationSession::webBrowsingEnabled() const {
   return m_webBrowsingEnabled;
@@ -37,6 +69,22 @@ bool NavigationSession::canGoForward() const {
 
 QString NavigationSession::lastError() const { return m_lastError; }
 
+QString NavigationSession::previewText() const { return m_previewText; }
+
+bool NavigationSession::previewTruncated() const { return m_previewTruncated; }
+
+QUrl NavigationSession::imageUrl() const { return m_imageUrl; }
+
+QString NavigationSession::fileInfoName() const { return m_fileInfoName; }
+
+QString NavigationSession::fileInfoSizeText() const {
+  return m_fileInfoSizeText;
+}
+
+QString NavigationSession::fileInfoModified() const {
+  return m_fileInfoModified;
+}
+
 void NavigationSession::clearError() { setLastError({}); }
 
 void NavigationSession::reportError(const QString &message) {
@@ -57,10 +105,52 @@ bool NavigationSession::isHttpUrl(const QString &trimmed) {
          lower.startsWith(QStringLiteral("https://"));
 }
 
+QString NavigationSession::extensionLower(const QString &path) {
+  const QFileInfo info(path);
+  return info.suffix().toLower();
+}
+
+QString NavigationSession::formatFileSize(qint64 bytes) {
+  if (bytes < 1024) {
+    return QStringLiteral("%1 B").arg(bytes);
+  }
+  if (bytes < 1024 * 1024) {
+    return QStringLiteral("%1 KB").arg(bytes / 1024.0, 0, 'f', 1);
+  }
+  if (bytes < 1024LL * 1024 * 1024) {
+    return QStringLiteral("%1 MB").arg(bytes / (1024.0 * 1024.0), 0, 'f', 1);
+  }
+  return QStringLiteral("%1 GB").arg(bytes / (1024.0 * 1024.0 * 1024.0), 0, 'f',
+                                     2);
+}
+
+QString NavigationSession::classifyLocalMode(const QString &path) {
+  const QFileInfo info(path);
+  if (info.isDir()) {
+    return QStringLiteral("directory");
+  }
+  const auto ext = extensionLower(path);
+  if (imageExtensions().contains(ext)) {
+    return QStringLiteral("imagePreview");
+  }
+  if (textExtensions().contains(ext)) {
+    return QStringLiteral("textPreview");
+  }
+  return QStringLiteral("fileInfo");
+}
+
 QString NavigationSession::normalizeLocalPath(const QString &input) {
   QString candidate = input.trimmed();
   if (candidate.isEmpty()) {
     return candidate;
+  }
+
+  // Windows 盘符路径：C:\... 或 C:/...
+  static const QRegularExpression driveRe(
+    QStringLiteral(R"(^[A-Za-z]:[/\\])"));
+  if (driveRe.match(candidate).hasMatch()) {
+    candidate = QDir::fromNativeSeparators(candidate);
+    return QDir::cleanPath(candidate);
   }
 
   const QUrl url(candidate);
@@ -70,7 +160,9 @@ QString NavigationSession::normalizeLocalPath(const QString &input) {
                                    Qt::CaseInsensitive)) {
     candidate = QUrl::fromUserInput(candidate).toLocalFile();
     if (candidate.isEmpty()) {
-      return input.trimmed();
+      // 回退：quark ResolvePath（已修复剥离 file://）
+      candidate = QString::fromStdString(
+        quark::ResolvePath(input.trimmed().toStdString()));
     }
   }
 
@@ -119,6 +211,104 @@ bool NavigationSession::isAccessibleDirectory(const QString &path,
   return true;
 }
 
+bool NavigationSession::isAccessibleFile(const QString &path,
+                                         QString *errorOut) {
+  const QFileInfo info(path);
+  if (!info.exists()) {
+    if (errorOut) {
+      *errorOut = QStringLiteral("文件不存在");
+    }
+    return false;
+  }
+  if (!info.isFile()) {
+    if (errorOut) {
+      *errorOut = QStringLiteral("不是有效文件");
+    }
+    return false;
+  }
+  if (!info.isReadable()) {
+    if (errorOut) {
+      *errorOut = QStringLiteral("无法读取该文件");
+    }
+    return false;
+  }
+  return true;
+}
+
+bool NavigationSession::isAccessibleLocalTarget(const QString &path,
+                                                QString *errorOut) {
+  const QFileInfo info(path);
+  if (!info.exists()) {
+    if (errorOut) {
+      *errorOut = QStringLiteral("路径不存在");
+    }
+    return false;
+  }
+  if (info.isDir()) {
+    return isAccessibleDirectory(path, errorOut);
+  }
+  return isAccessibleFile(path, errorOut);
+}
+
+void NavigationSession::clearPreviewPayload() {
+  m_previewText.clear();
+  m_previewTruncated = false;
+  m_imageUrl = QUrl();
+  m_fileInfoName.clear();
+  m_fileInfoSizeText.clear();
+  m_fileInfoModified.clear();
+}
+
+void NavigationSession::loadPreviewPayload(const QString &path,
+                                           const QString &mode) {
+  clearPreviewPayload();
+  const QFileInfo info(path);
+
+  if (mode == QStringLiteral("textPreview")) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+      setLastError(QStringLiteral("无法读取文本文件"));
+      return;
+    }
+    const QByteArray data = file.read(kMaxTextPreviewBytes + 1);
+    m_previewTruncated = data.size() > kMaxTextPreviewBytes;
+    const QByteArray slice =
+      m_previewTruncated ? data.left(kMaxTextPreviewBytes) : data;
+    m_previewText = QString::fromUtf8(slice);
+    if (m_previewText.contains(QChar::ReplacementCharacter)) {
+      m_previewText = QString::fromLatin1(slice);
+    }
+    return;
+  }
+
+  if (mode == QStringLiteral("imagePreview")) {
+    m_imageUrl = QUrl::fromLocalFile(info.absoluteFilePath());
+    return;
+  }
+
+  if (mode == QStringLiteral("fileInfo")) {
+    m_fileInfoName = info.fileName();
+    m_fileInfoSizeText = formatFileSize(info.size());
+    m_fileInfoModified =
+      info.lastModified().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+  }
+}
+
+void NavigationSession::updateLocalPresentation(const QString &path) {
+  const QString mode = classifyLocalMode(path);
+  const bool modeChanged = (m_localMode != mode);
+  m_localMode = mode;
+  if (mode == QStringLiteral("directory")) {
+    clearPreviewPayload();
+  } else {
+    loadPreviewPayload(path, mode);
+  }
+  if (modeChanged) {
+    emit localModeChanged();
+  }
+  emit previewPayloadChanged();
+}
+
 NavigationSession::ParseResult
 NavigationSession::parseAddressInput(const QString &raw) const {
   ParseResult result;
@@ -146,7 +336,8 @@ NavigationSession::parseAddressInput(const QString &raw) const {
   }
 
   const auto lower = trimmed.toLower();
-  if (lower.contains(QStringLiteral("://"))) {
+  if (lower.contains(QStringLiteral("://")) &&
+      !lower.startsWith(QStringLiteral("file:"))) {
     result.kind = ParseKind::Reject;
     result.message = QStringLiteral("不支持的地址格式");
     return result;
@@ -161,7 +352,7 @@ NavigationSession::parseAddressInput(const QString &raw) const {
   }
 
   QString error;
-  if (!isAccessibleDirectory(candidate, &error)) {
+  if (!isAccessibleLocalTarget(candidate, &error)) {
     result.kind = ParseKind::Reject;
     result.message = error;
     return result;
@@ -176,7 +367,7 @@ bool NavigationSession::applyEntry(const HistoryEntry &entry, bool recordHistory
                                    bool resetHistory) {
   if (entry.kind == QStringLiteral("file")) {
     QString error;
-    if (!isAccessibleDirectory(entry.uri, &error)) {
+    if (!isAccessibleLocalTarget(entry.uri, &error)) {
       setLastError(error);
       return false;
     }
@@ -217,6 +408,17 @@ bool NavigationSession::applyEntry(const HistoryEntry &entry, bool recordHistory
   m_contentKind = entry.kind;
   m_suppressWebNote = false;
 
+  if (entry.kind == QStringLiteral("file")) {
+    updateLocalPresentation(entry.uri);
+  } else {
+    if (m_localMode != QStringLiteral("directory")) {
+      m_localMode = QStringLiteral("directory");
+      emit localModeChanged();
+    }
+    clearPreviewPayload();
+    emit previewPayloadChanged();
+  }
+
   if (kindChanged) {
     emit contentKindChanged();
   }
@@ -227,9 +429,55 @@ bool NavigationSession::applyEntry(const HistoryEntry &entry, bool recordHistory
   return true;
 }
 
+bool NavigationSession::applyLocalTarget(const QString &path, bool recordHistory,
+                                         bool resetHistory) {
+  HistoryEntry entry{QStringLiteral("file"), path};
+  return applyEntry(entry, recordHistory, resetHistory);
+}
+
+void NavigationSession::presentHistoryEntry(const HistoryEntry &entry) {
+  const bool pathChanged = (m_currentPath != entry.uri);
+  const bool kindChanged = (m_contentKind != entry.kind);
+  m_suppressWebNote = true;
+  m_currentPath = entry.uri;
+  m_contentKind = entry.kind;
+  m_suppressWebNote = false;
+
+  if (entry.kind == QStringLiteral("file")) {
+    QString error;
+    if (!isAccessibleLocalTarget(entry.uri, &error)) {
+      setLastError(error);
+    } else {
+      clearError();
+      updateLocalPresentation(entry.uri);
+    }
+  } else {
+    clearError();
+    if (m_localMode != QStringLiteral("directory")) {
+      m_localMode = QStringLiteral("directory");
+      emit localModeChanged();
+    }
+    clearPreviewPayload();
+    emit previewPayloadChanged();
+  }
+
+  if (kindChanged) {
+    emit contentKindChanged();
+  }
+  if (pathChanged) {
+    emit currentPathChanged();
+  }
+  emit historyChanged();
+}
+
 bool NavigationSession::navigateTo(const QString &path) {
-  HistoryEntry entry{QStringLiteral("file"), normalizeLocalPath(path)};
-  return applyEntry(entry, true, false);
+  const QString normalized = normalizeLocalPath(path);
+  QString error;
+  if (!isAccessibleLocalTarget(normalized, &error)) {
+    setLastError(error);
+    return false;
+  }
+  return applyLocalTarget(normalized, true, false);
 }
 
 bool NavigationSession::navigateWeb(const QString &url) {
@@ -238,8 +486,13 @@ bool NavigationSession::navigateWeb(const QString &url) {
 }
 
 bool NavigationSession::resetTo(const QString &path) {
-  HistoryEntry entry{QStringLiteral("file"), normalizeLocalPath(path)};
-  return applyEntry(entry, false, true);
+  const QString normalized = normalizeLocalPath(path);
+  QString error;
+  if (!isAccessibleLocalTarget(normalized, &error)) {
+    setLastError(error);
+    return false;
+  }
+  return applyLocalTarget(normalized, false, true);
 }
 
 void NavigationSession::goBack() {
@@ -247,31 +500,7 @@ void NavigationSession::goBack() {
     return;
   }
   --m_currentIndex;
-  const auto entry = m_entries.at(m_currentIndex);
-  // 恢复展示；若失效则报错但仍切换指针
-  if (entry.kind == QStringLiteral("file")) {
-    QString error;
-    if (!isAccessibleDirectory(entry.uri, &error)) {
-      setLastError(error);
-    } else {
-      clearError();
-    }
-  } else {
-    clearError();
-  }
-  const bool pathChanged = (m_currentPath != entry.uri);
-  const bool kindChanged = (m_contentKind != entry.kind);
-  m_suppressWebNote = true;
-  m_currentPath = entry.uri;
-  m_contentKind = entry.kind;
-  m_suppressWebNote = false;
-  if (kindChanged) {
-    emit contentKindChanged();
-  }
-  if (pathChanged) {
-    emit currentPathChanged();
-  }
-  emit historyChanged();
+  presentHistoryEntry(m_entries.at(m_currentIndex));
 }
 
 void NavigationSession::goForward() {
@@ -279,30 +508,7 @@ void NavigationSession::goForward() {
     return;
   }
   ++m_currentIndex;
-  const auto entry = m_entries.at(m_currentIndex);
-  if (entry.kind == QStringLiteral("file")) {
-    QString error;
-    if (!isAccessibleDirectory(entry.uri, &error)) {
-      setLastError(error);
-    } else {
-      clearError();
-    }
-  } else {
-    clearError();
-  }
-  const bool pathChanged = (m_currentPath != entry.uri);
-  const bool kindChanged = (m_contentKind != entry.kind);
-  m_suppressWebNote = true;
-  m_currentPath = entry.uri;
-  m_contentKind = entry.kind;
-  m_suppressWebNote = false;
-  if (kindChanged) {
-    emit contentKindChanged();
-  }
-  if (pathChanged) {
-    emit currentPathChanged();
-  }
-  emit historyChanged();
+  presentHistoryEntry(m_entries.at(m_currentIndex));
 }
 
 void NavigationSession::reload() {
@@ -319,13 +525,17 @@ void NavigationSession::reload() {
     emit webReloadRequested();
     return;
   }
+
   QString error;
-  if (!isAccessibleDirectory(m_currentPath, &error)) {
+  if (!isAccessibleLocalTarget(m_currentPath, &error)) {
     setLastError(error);
     return;
   }
   clearError();
-  emit reloadRequested();
+  updateLocalPresentation(m_currentPath);
+  if (m_localMode == QStringLiteral("directory")) {
+    emit reloadRequested();
+  }
 }
 
 void NavigationSession::noteWebUrl(const QString &url) {

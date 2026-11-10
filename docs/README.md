@@ -7,3 +7,4 @@
 | 文档 | 说明 |
 |------|------|
 | [plan/qt-explorer-web-mvp.md](plan/qt-explorer-web-mvp.md) | Qt 资源管理器 + 最小网页浏览 MVP：缺口、目标/非目标、架构、Speckit 拆分（009→011）与验收 |
+| [plan/qt-unified-url-bookmarks.md](plan/qt-unified-url-bookmarks.md) | 统一 URL 寻址 + 侧栏重定义为收藏夹；地址栏左「打开文件夹」、右「收藏」；修订原 MVP「不做书签」 |

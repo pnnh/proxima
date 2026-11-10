@@ -48,6 +48,14 @@ Pods/
 # Nodejs
 node_modules/
 
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
 # Rust
 /target/
 

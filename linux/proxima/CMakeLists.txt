@@ -59,7 +59,9 @@ target_link_libraries(
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/content/sources)
 
+# CONFIGURE_DEPENDS：新增 qml/svg 后下次构建会重新 GLOB，避免预览页/图标未入包
 file(GLOB_RECURSE ASSETS_SOURCES
+        CONFIGURE_DEPENDS
         RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
         content/*.png
         content/*.svg
@@ -67,10 +69,16 @@ file(GLOB_RECURSE ASSETS_SOURCES
         content/*.webp)
 
 file(GLOB_RECURSE MODEL_SOURCES
+        CONFIGURE_DEPENDS
         RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
         content/sources/*.cpp)
 
+if (APPLE)
+    list(APPEND MODEL_SOURCES content/sources/open_target_picker_mac.mm)
+endif ()
+
 file(GLOB_RECURSE QUICK_SOURCES
+        CONFIGURE_DEPENDS
         RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
         content/*.qml)
 
@@ -94,6 +102,10 @@ qt_add_qml_module(
 if (PROXIMA_WEBENGINE_ENABLED)
     target_link_libraries(${PROXIMA_APP_NAME} PRIVATE Qt6::WebEngineQuick)
     target_compile_definitions(${PROXIMA_APP_NAME} PRIVATE PROXIMA_ENABLE_WEBENGINE=1)
+endif ()
+
+if (APPLE)
+    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE "-framework AppKit")
 endif ()
 
 qt_add_shaders(
