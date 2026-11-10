@@ -1,0 +1,60 @@
+specs/021-qt-directory-tree-list/plan.md
+  s_7e0aafea9b8d04::t_8fb879cd6e5096 2,4-6,8-10,19-21,23,25-28,33-36
+  s_7e0aafea9b8d04::t_13ad1ab346dfc5 1,3,7,11-18,22,24,29-32,37
+linux/proxima/content/pages/files/FilesDetail.qml
+  s_7e0aafea9b8d04::t_254d9f46f278ee 412
+  s_7e0aafea9b8d04::t_17e47deb9e20ea 13,19-33,64-67,94-95,99-101,106-111,113-119,121-122,124-203,205-243,245-257,259-411,413-419,427-437
+  s_7e0aafea9b8d04::t_e2950dbff9731b 97,103-105
+  s_7e0aafea9b8d04::t_bcdfac93cb53cb 420-426
+docs/plan/qt-directory-tree-list.md
+  s_7e0aafea9b8d04::t_2cf2ba235d8e8d 6-7
+  s_7e0aafea9b8d04::t_df09aa1c373559 1-5,8-20,29-30
+  s_7e0aafea9b8d04::t_ce1c7d76e5e5df 21-28,31
+specs/021-qt-directory-tree-list/checklists/requirements.md
+  s_7e0aafea9b8d04::t_86e6639b5142de 16-17,27,34
+  s_7e0aafea9b8d04::t_37f3faa677f9c3 1-15,18-26,28-33
+specs/021-qt-directory-tree-list/data-model.md
+  s_7e0aafea9b8d04::t_cbe5dfde354fda 1-18
+specs/021-qt-directory-tree-list/quickstart.md
+  s_7e0aafea9b8d04::t_8d9f33e31b83b3 1-8
+linux/proxima/content/sources/file.h
+  s_7e0aafea9b8d04::t_af6c3c18e1cb3f 4,6-10,22-33,51,55,61-74,77,79-81,84-92
+specs/021-qt-directory-tree-list/contracts/directory-tree-list-contract.md
+  s_7e0aafea9b8d04::t_28e4949bc81a22 1-6
+linux/proxima/content/sources/file.cpp
+  s_7e0aafea9b8d04::t_9f1bc182678877 3-4,8,15,18,22,25,29,47-49,53-146,151,153-162,165,171-178,180-187,189-208,210-213,215-217,230,240-242,246-249,252-263,266-293
+  s_7e0aafea9b8d04::t_c5b6559b0615e4 218-229,231-239
+specs/021-qt-directory-tree-list/research.md
+  s_7e0aafea9b8d04::t_3c89c0e7e8d299 1-15
+docs/README.md
+  s_7e0aafea9b8d04::t_77604dc7536029 13
+specs/021-qt-directory-tree-list/tasks.md
+  s_7e0aafea9b8d04::t_830e856f1a0e57 7-9
+  s_7e0aafea9b8d04::t_6a72c6a6a347a9 1-6,10-13
+.specify/feature.json
+  s_7e0aafea9b8d04::t_3c5377a39d36bb 2
+specs/021-qt-directory-tree-list/spec.md
+  s_7e0aafea9b8d04::t_5461f95988a7fc 30-33
+  s_7e0aafea9b8d04::t_944a64e75fd763 91-92
+  s_7e0aafea9b8d04::t_0512b5e75c3eb5 135,137,144-146
+  s_7e0aafea9b8d04::t_ad5501edf13f30 1-6,8-29,34-49,51-90,93-107,111-134,136,138-143
+  s_7e0aafea9b8d04::t_9036c154f9a0a0 50
+  s_7e0aafea9b8d04::t_6400f21249de2b 7
+  s_7e0aafea9b8d04::t_0de25faaee03f4 108-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c5171b84925274c866aceeec1732ea829ecf737c",
+  "prompts": {},
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
