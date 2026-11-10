@@ -10,3 +10,4 @@
 | [plan/qt-unified-url-bookmarks.md](plan/qt-unified-url-bookmarks.md) | 统一 URL 寻址 + 侧栏重定义为收藏夹；地址栏左「打开文件夹」、右「收藏」；修订原 MVP「不做书签」 |
 | [plan/qt-contextual-command-bar.md](plan/qt-contextual-command-bar.md) | 地址栏下情境二级工具栏：随目录/网页/文本/图片切换；按复杂度分期的工具集与 Speckit 切片建议 |
 | [plan/qt-app-sidebar-chrome.md](plan/qt-app-sidebar-chrome.md) | 应用级主侧边栏全高布局；与未来「情境侧边栏」分层；首切 Speckit 020 |
+| [plan/qt-directory-tree-list.md](plan/qt-directory-tree-list.md) | 目录树形展开 + 分栏表头（名称/类型/修改时间/大小）+ 列宽与横向滚动；首切 Speckit 021 |
