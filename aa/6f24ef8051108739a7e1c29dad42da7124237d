@@ -1,0 +1,62 @@
+linux/proxima/content/sources/bookmark.h
+  s_7e0aafea9b8d04::t_01d31bf33eae85 1-35
+linux/proxima/services/bookmark_service.cpp
+  s_7e0aafea9b8d04::t_a89caa276760cb 1-110
+specs/013-qt-bookmark-model/plan.md
+  s_7e0aafea9b8d04::t_fba64ebb02b5b9 1,3-6,10,14-20,24-29,31,36-44,49
+  s_7e0aafea9b8d04::t_d9645027e05368 2,7-9,11-13,21-23,30,32-35,45-48
+specs/013-qt-bookmark-model/spec.md
+  s_7e0aafea9b8d04::t_d9645027e05368 2,4,6-8,10-12,14,19,23,25,27,29,31-33,37-39,41,43,45,47-49,52-54,56,58,60,62-64,68-70,72,74,76,78,80,83,85,87,93,95,97,114-118,124-126
+  s_7e0aafea9b8d04::t_6ce9b969132b42 1,3,5,9,13,15-18,20-22,24,26,28,30,34-36,40,42,44,46,50-51,55,57,59,61,65-67,71,73,75,77,79,81-82,84,86,88-92,94,96,98-113,119-123,127-131
+docs/plan/qt-unified-url-bookmarks.md
+  s_7e0aafea9b8d04::t_aa280935b1fdf8 179-181
+specs/013-qt-bookmark-model/contracts/bookmark-contract.md
+  s_7e0aafea9b8d04::t_c09f9f2086769e 1-31
+.specify/feature.json
+  s_7e0aafea9b8d04::t_d9645027e05368 1
+specs/013-qt-bookmark-model/checklists/requirements.md
+  s_7e0aafea9b8d04::t_dcfa223ab04136 1-35
+specs/013-qt-bookmark-model/tasks.md
+  s_7e0aafea9b8d04::t_04e2f4555d381e 32
+  s_7e0aafea9b8d04::t_88a16c5b2b08d6 11,15-17,21-22,26,30-31
+  s_7e0aafea9b8d04::t_cdad5a1f5b9aff 1-10,12-14,18-20,23-25,27-29,33-36
+linux/proxima/content/pages/files/FilesPage.qml
+  s_7e0aafea9b8d04::t_6adb2ecb7090ba 739
+  s_7e0aafea9b8d04::t_7db1f1fe1fe96e 217-244
+  s_7e0aafea9b8d04::t_b1a845381f9174 22
+  s_7e0aafea9b8d04::t_b3950d68ef4bdf 139
+  s_7e0aafea9b8d04::t_cd2dcbe50379f3 99
+  s_7e0aafea9b8d04::t_2d25183416df5e 559,563,573,583,594-619
+  s_7e0aafea9b8d04::t_735b60ce2d90e5 653-655,662,666,674-678,685-688
+  s_7e0aafea9b8d04::t_8d1a2e02c329e1 620
+specs/013-qt-bookmark-model/data-model.md
+  s_7e0aafea9b8d04::t_e2f2991fd0c287 1-33
+linux/proxima/models/bookmark.h
+  s_7e0aafea9b8d04::t_5c0c36de18af31 1-12
+specs/013-qt-bookmark-model/research.md
+  s_7e0aafea9b8d04::t_76a6e09c4dd00d 1-42
+specs/013-qt-bookmark-model/quickstart.md
+  s_7e0aafea9b8d04::t_e95a875285c20d 1-20
+linux/proxima/content/sources/bookmark.cpp
+  s_7e0aafea9b8d04::t_fbb908baf58642 1-75
+linux/proxima/CMakeLists.txt
+  s_7e0aafea9b8d04::t_82c3e13100bbc9 41
+linux/proxima/services/bookmark_service.h
+  s_7e0aafea9b8d04::t_7e536a74958015 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "aa6f24ef8051108739a7e1c29dad42da7124237d",
+  "prompts": {},
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
