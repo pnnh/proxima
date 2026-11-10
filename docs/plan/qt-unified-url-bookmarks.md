@@ -176,5 +176,6 @@ Proxima Qt 客户端首先是**文件资源管理器**，同时承认：
 ## 9. 下一步
 
 1. ~~用户确认第 7 节~~ → **已完成**。  
-2. ~~`/speckit-specify` 自 012 起~~ → **已完成**：[`specs/012-qt-open-target-preview/`](../../specs/012-qt-open-target-preview/)（spec / plan / tasks 已齐）。  
-3. 下一动作：`/speckit-implement` 执行 012；完成后依次 specify **013** 书签模型（及 014/015）。
+2. ~~012 specify/plan/tasks/implement~~ → **已完成**（[`specs/012-qt-open-target-preview/`](../../specs/012-qt-open-target-preview/)）。  
+3. ~~013 书签模型~~ → **已完成**（[`specs/013-qt-bookmark-model/`](../../specs/013-qt-bookmark-model/)：星标 + bookmarks 表 + 侧栏列表打开）。  
+4. 下一动作：specify **014** 侧栏收藏夹增强（图标三态/favicon/搜索）；再 **015** 新标签打开。

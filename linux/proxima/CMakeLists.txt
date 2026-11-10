@@ -38,6 +38,7 @@ qt_policy(SET QTP0004 NEW)
 qt_standard_project_setup()
 
 file(GLOB_RECURSE PROXIMA_SOURCES
+        CONFIGURE_DEPENDS
         main.cpp
         services/*.cpp
         models/*.cpp

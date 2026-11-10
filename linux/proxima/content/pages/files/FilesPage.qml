@@ -19,6 +19,7 @@ Rectangle {
     property bool sidebarVisible: false
     property bool addressEditing: false
     property string addressDraft: ""
+    property bool currentStarred: false
 
     property int nextTabId: 1
     property var tabs: []
@@ -95,6 +96,7 @@ Rectangle {
                 addressDraft = session.currentPath;
                 // 路径变化时也要切换目录/预览内容区（不仅依赖 localModeChanged）
                 syncActiveToUi();
+                refreshStarState();
             }
         });
     }
@@ -134,6 +136,7 @@ Rectangle {
         addressEditing = false;
         activeIndex = index;
         syncActiveToUi();
+        refreshStarState();
     }
 
     function closeTab(index) {
@@ -209,6 +212,34 @@ Rectangle {
         const path = openTargetPicker.pick();
         if (path && path.length > 0)
             openLocalTarget(path);
+    }
+
+    function bookmarkKindForSession(session) {
+        if (!session)
+            return "file";
+        if (session.contentKind === "web")
+            return "web";
+        if (session.localMode === "directory")
+            return "directory";
+        return "file";
+    }
+
+    function refreshStarState() {
+        if (!activeSession || !bookmarkListModel)
+            currentStarred = false;
+        else
+            currentStarred = bookmarkListModel.isStarred(activeSession.currentPath);
+    }
+
+    function toggleCurrentBookmark() {
+        if (!activeSession || !activeSession.currentPath
+                || activeSession.currentPath.length === 0)
+            return;
+        bookmarkListModel.toggleBookmark(activeSession.currentPath,
+                                         bookmarkKindForSession(activeSession));
+        refreshStarState();
+        if (!sidebarVisible)
+            sidebarVisible = true;
     }
 
     function beginAddressEdit() {
@@ -525,11 +556,11 @@ Rectangle {
 
                 Text {
                     anchors.left: openTargetBtn.right
-                    anchors.right: parent.right
+                    anchors.right: starBtn.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.leftMargin: 4
-                    anchors.rightMargin: 8
+                    anchors.rightMargin: 4
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideMiddle
                     color: "#222222"
@@ -539,7 +570,7 @@ Rectangle {
 
                 MouseArea {
                     anchors.left: openTargetBtn.right
-                    anchors.right: parent.right
+                    anchors.right: starBtn.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     enabled: !addressEditing && !!activeSession
@@ -549,7 +580,7 @@ Rectangle {
                 TextField {
                     id: addressField
                     anchors.left: openTargetBtn.right
-                    anchors.right: parent.right
+                    anchors.right: starBtn.left
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.margins: 1
@@ -559,6 +590,33 @@ Rectangle {
                     onTextChanged: addressDraft = text
                     Keys.onEscapePressed: cancelAddressEdit()
                     onAccepted: submitAddressEdit()
+                }
+
+                // 地址栏最右侧：收藏 / 取消收藏
+                Rectangle {
+                    id: starBtn
+                    anchors.right: parent.right
+                    anchors.rightMargin: 2
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    height: 24
+                    radius: 3
+                    color: starHover.containsMouse ? "#E8E8E8" : "transparent"
+                    opacity: activeSession && activeSession.currentPath.length > 0 ? 1.0 : 0.35
+                    Image {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        source: "qrc:/qt/qml/quick/content/assets/icons/files/star.svg"
+                        opacity: filesPage.currentStarred ? 1.0 : 0.35
+                    }
+                    MouseArea {
+                        id: starHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !!activeSession && activeSession.currentPath.length > 0
+                        onClicked: toggleCurrentBookmark()
+                    }
                 }
             }
         }
@@ -592,20 +650,20 @@ Rectangle {
         visible: filesPage.sidebarVisible
         clip: true
 
-        LocationViewModel {
-            id: locationListModel
-            files: false
+        BookmarkViewModel {
+            id: bookmarkListModel
+            onBookmarksChanged: filesPage.refreshStarState()
         }
 
         ListView {
             anchors.top: parent.top
             width: parent.width
             height: parent.height
-            model: locationListModel
+            model: bookmarkListModel
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             delegate: Item {
-                width: parent.width
+                width: ListView.view.width
                 height: 40
                 Rectangle {
                     color: "#FFFFFF"
@@ -613,17 +671,21 @@ Rectangle {
                     Text {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.margins: 16
-                        width: parent.width
-                        clip: true
-                        text: model.name
+                        anchors.margins: 12
+                        width: parent.width - 24
+                        elide: Text.ElideMiddle
+                        color: "#222222"
+                        text: model.url
                     }
                     MouseArea {
                         hoverEnabled: true
                         anchors.fill: parent
                         onEntered: parent.color = "#F0F0F0"
                         onExited: parent.color = "#FFFFFF"
-                        onClicked: filesPage.pathChanged(model.path)
+                        onClicked: {
+                            if (filesPage.activeSession)
+                                filesPage.activeSession.submitAddress(model.url);
+                        }
                     }
                 }
             }
@@ -674,6 +736,7 @@ Rectangle {
 
     Component.onCompleted: {
         createTab(true);
+        refreshStarState();
     }
 }
 
