@@ -255,6 +255,47 @@ Rectangle {
         }
     }
 
+    function openBookmarkInCurrentTab(url) {
+        if (!activeSession || !url)
+            return;
+        activeSession.submitAddress(url);
+        refreshStarState();
+    }
+
+    function openBookmarkInNewTab(url) {
+        if (!url)
+            return;
+        const tab = createTab(true);
+        if (!tab || !tab.session)
+            return;
+        tab.session.submitAddress(url);
+        refreshTabTitleAt(activeIndex);
+        syncActiveToUi();
+        refreshStarState();
+    }
+
+    property string bookmarkMenuUrl: ""
+
+    Menu {
+        id: bookmarkContextMenu
+        MenuItem {
+            text: qsTr("打开")
+            onTriggered: openBookmarkInCurrentTab(filesPage.bookmarkMenuUrl)
+        }
+        MenuItem {
+            text: qsTr("在新标签打开")
+            onTriggered: openBookmarkInNewTab(filesPage.bookmarkMenuUrl)
+        }
+        MenuSeparator {}
+        MenuItem {
+            text: qsTr("取消收藏")
+            onTriggered: {
+                bookmarkListModel.removeBookmark(filesPage.bookmarkMenuUrl);
+                refreshStarState();
+            }
+        }
+    }
+
     function beginAddressEdit() {
         if (!activeSession)
             return;
@@ -791,11 +832,16 @@ Rectangle {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onEntered: rowBg.color = "#F0F0F0"
                         onExited: rowBg.color = "#FFFFFF"
-                        onClicked: {
-                            if (filesPage.activeSession)
-                                filesPage.activeSession.submitAddress(model.url);
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                filesPage.bookmarkMenuUrl = model.url;
+                                bookmarkContextMenu.popup();
+                                return;
+                            }
+                            filesPage.openBookmarkInCurrentTab(model.url);
                         }
                     }
 
