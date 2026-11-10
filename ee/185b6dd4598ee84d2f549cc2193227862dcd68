@@ -1,0 +1,98 @@
+.gitignore
+  s_7e0aafea9b8d04::t_26dac683129765 51-58
+linux/proxima/content/pages/files/FilesPage.qml
+  s_7e0aafea9b8d04::t_8539012c125bf8 34-35
+  s_7e0aafea9b8d04::t_f701cf6e7a30b0 240-241
+  s_7e0aafea9b8d04::t_ecf4ad7370c92e 482,492-494,497-515,522
+  s_7e0aafea9b8d04::t_e0380fec5e61be 212,662-673
+  s_7e0aafea9b8d04::t_0add77c766e186 483-491,495-496,516-521,523-525,527-531,541-544,551-554
+  s_7e0aafea9b8d04::t_7f6ef21babb66f 166-174,185,187,189,191,198,206-211
+  s_7e0aafea9b8d04::t_9848eccd6fd3a4 96-97
+  s_7e0aafea9b8d04::t_ee1a72eec5b944 205,253-309,312
+  s_7e0aafea9b8d04::t_8aa2138317c8fc 644
+  s_7e0aafea9b8d04::t_afb5a1b51b8c7d 591-593
+  s_7e0aafea9b8d04::t_c35c6843ee4549 18-19
+  s_7e0aafea9b8d04::t_949783be8916bd 111-114
+  s_7e0aafea9b8d04::t_206a93b1de87be 181-184,186,188,195-197,199-204
+  s_7e0aafea9b8d04::t_c8648864f52ecc 236
+  s_7e0aafea9b8d04::t_14a29c2d0d1d68 213
+linux/proxima/content/pages/files/TextPreviewPane.qml
+  s_7e0aafea9b8d04::t_08e946b5d9dc06 9-13,15-20,22-29,31-34,36-37
+  s_7e0aafea9b8d04::t_ef36862e8ea7d5 1-8,14,21,30,35,38-40
+linux/proxima/content/pages/files/FileInfoPane.qml
+  s_7e0aafea9b8d04::t_2357222b048574 1-37
+linux/proxima/content/sources/open_target_picker_mac.mm
+  s_7e0aafea9b8d04::t_9eab798a454ab7 1-33
+linux/proxima/content/pages/files/FilesDetail.qml
+  s_7e0aafea9b8d04::t_f9d08c7a5b484a 102-103
+linux/proxima/content/sources/open_target_picker.h
+  s_7e0aafea9b8d04::t_1c3e6cc8e359d8 1-19
+specs/012-qt-open-target-preview/data-model.md
+  s_7e0aafea9b8d04::t_fff8a35da0345e 1-56
+linux/proxima/content/assets/icons/files/open-folder.svg
+  s_7e0aafea9b8d04::t_be1f3d952d1da5 1-3
+linux/proxima/content/sources/open_target_picker.cpp
+  s_7e0aafea9b8d04::t_8eeec11d4e814c 1-21
+specs/012-qt-open-target-preview/research.md
+  s_7e0aafea9b8d04::t_1567777f7b55cf 1-80
+linux/proxima/content/sources/navigation_session.cpp
+  s_7e0aafea9b8d04::t_b4d448e1e4d8b3 3,5,7-8,13-38,50-51,72-87,108-141,148-155,163-165,214-311,339-340,355,370,411-421,432-435,438-444,448,452,456-461,463,473-505,511,528,530,535-538
+specs/012-qt-open-target-preview/checklists/requirements.md
+  s_7e0aafea9b8d04::t_3369cf84f82388 1-36
+.specify/feature.json
+  s_7e0aafea9b8d04::t_0e84b67cc42243 1
+linux/proxima/content/pages/files/ImagePreviewPane.qml
+  s_7e0aafea9b8d04::t_55cfea667eaee9 10-11,21
+  s_7e0aafea9b8d04::t_5e2ed75cdcb13d 1-9,12-20
+linux/proxima/content/sources/navigation_session.h
+  s_7e0aafea9b8d04::t_c4bdbd2e63369f 6,10-11,19,25-34,41,47-52,69,73,95-98,100-102,105-110,115,121-127
+CMakePresets.json
+  h_6465a203f88bd5 49
+  s_7e0aafea9b8d04::t_f2a654c8da640f 48
+docs/plan/qt-unified-url-bookmarks.md
+  s_7e0aafea9b8d04::t_91486af1443eb5 52
+  s_7e0aafea9b8d04::t_471694893fd0e6 1-5,8-14,16-19,22-34,36-42,44,46,48,50,54,56,64,66,75,78-81,85,87,95-96,100-101,103-107,109,112,114-118,151,153,156,158,160,162,167-169,175-177
+  s_7e0aafea9b8d04::t_f493b00b8dccf0 6-7,15,20-21,35,43,45,47,49,51,53,55,57-63,65,67-74,76-77,82-84,86,88-94,97-99,102,108,110-111,113,119-150,152,154-155,157,159,161,163-166,170-174,178
+  s_7e0aafea9b8d04::t_92b0e2fec8ed5b 179-180
+docs/README.md
+  s_7e0aafea9b8d04::t_75ad6b39b7830d 10
+specs/012-qt-open-target-preview/contracts/local-target-preview-contract.md
+  s_7e0aafea9b8d04::t_cb6c8417e5de8a 1-58
+specs/012-qt-open-target-preview/tasks.md
+  s_7e0aafea9b8d04::t_a13d06bd7056c8 13,17-20,24-25,29-30,34-35,39-40,44-45,49-50,54-57,62,67-70
+  s_7e0aafea9b8d04::t_d1e73c851347e3 1-12,14-16,21-23,26-28,31-33,36-38,41-43,46-48,51-53,58-61,63-66
+specs/012-qt-open-target-preview/spec.md
+  s_7e0aafea9b8d04::t_3dfff46c0b993a 1,3,5,9,13-20,22-29,31,33-37,39,41,43,45,49-50,54,56,58,60,64-66,70,72,74,76,80-81,85,87,89,91,93,95-96,98,100,102,104,106,108,110-116,118-151,155-161,165-171
+  s_7e0aafea9b8d04::t_0e84b67cc42243 2,4,6-8,10-12,21,30,32,38,40,42,44,46-48,51-53,55,57,59,61-63,67-69,71,73,75,77-79,82-84,86,88,90,92,94,97,99,101,103,105,107,109,117,152-154,162-164
+linux/proxima/CMakeLists.txt
+  s_7e0aafea9b8d04::t_1a99a6875366a6 62,64,72,76-79,81,107-109
+  s_7e0aafea9b8d04::t_fda7d817192732 110
+specs/012-qt-open-target-preview/quickstart.md
+  s_7e0aafea9b8d04::t_5ce81fd0d83ca6 1-46
+specs/012-qt-open-target-preview/plan.md
+  s_7e0aafea9b8d04::t_531b5a1e40ce4d 1,3-6,10,14-20,24-29,31,36-45,50
+  s_7e0aafea9b8d04::t_dc77e8a77b49d6 2,7-9,11-13,21-23,30,32-35,46-49
+quark
+  s_7e0aafea9b8d04::t_5c75f45216a225 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ee185b6dd4598ee84d2f549cc2193227862dcd68",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_7e0aafea9b8d04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f1fd0c8c-2707-4cfe-9f85-6ee35eccf260",
+        "model": "default"
+      },
+      "human_author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
