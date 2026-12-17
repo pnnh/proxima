@@ -1,0 +1,72 @@
+.specify/feature.json
+  h_6465a203f88bd5 2
+CMakeLists.txt
+  h_6465a203f88bd5 154-156
+services/translator/CMakeLists.txt
+  h_6465a203f88bd5 1-55
+services/translator/core/html_sanitizer.cpp
+  h_6465a203f88bd5 1-158
+services/translator/core/html_sanitizer.h
+  h_6465a203f88bd5 1-14
+services/translator/core/translation_provider.h
+  h_6465a203f88bd5 1-41
+services/translator/core/types.h
+  h_6465a203f88bd5 1-58
+services/translator/core/word_extractor.cpp
+  h_6465a203f88bd5 1-155
+services/translator/core/word_extractor.h
+  h_6465a203f88bd5 1-21
+services/translator/dict/dictionary_backend.h
+  h_6465a203f88bd5 1-24
+services/translator/dict/dictionary_manager.cpp
+  h_6465a203f88bd5 1-111
+services/translator/dict/dictionary_manager.h
+  h_6465a203f88bd5 1-31
+services/translator/dict/mdx/mdx_dictionary.cpp
+  h_6465a203f88bd5 1-619
+services/translator/dict/mdx/mdx_dictionary.h
+  h_6465a203f88bd5 1-66
+services/translator/dict/mdx/ripemd128.cpp
+  h_6465a203f88bd5 1-130
+services/translator/dict/mdx/ripemd128.h
+  h_6465a203f88bd5 1-15
+services/translator/dict/sqlite/sqlite_dictionary.cpp
+  h_6465a203f88bd5 1-151
+services/translator/dict/sqlite/sqlite_dictionary.h
+  h_6465a203f88bd5 1-35
+services/translator/server/http_server.cpp
+  h_6465a203f88bd5 1-270
+services/translator/server/http_server.h
+  h_6465a203f88bd5 1-37
+services/translator/server/main.cpp
+  h_6465a203f88bd5 1-88
+services/translator/tests/translator_tests.cpp
+  h_6465a203f88bd5 1-332
+specs/024-translation-service/checklists/requirements.md
+  h_6465a203f88bd5 1-32
+specs/024-translation-service/contracts/translator-http-contract.md
+  h_6465a203f88bd5 1-131
+specs/024-translation-service/data-model.md
+  h_6465a203f88bd5 1-67
+specs/024-translation-service/plan.md
+  h_6465a203f88bd5 1-96
+specs/024-translation-service/quickstart.md
+  h_6465a203f88bd5 1-71
+specs/024-translation-service/research.md
+  h_6465a203f88bd5 1-61
+specs/024-translation-service/spec.md
+  h_6465a203f88bd5 1-115
+specs/024-translation-service/tasks.md
+  h_6465a203f88bd5 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "396ad2d9b085abcda64fa439e7aec8dbb8e023e5",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
