@@ -152,3 +152,5 @@ endif ()
 add_subdirectory(services/magnetic)
 # 添加图片转换服务
 add_subdirectory(services/vulcan)
+# 添加本地翻译与词典服务
+add_subdirectory(services/translator)
