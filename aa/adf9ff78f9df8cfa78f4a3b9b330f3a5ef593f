@@ -1,0 +1,62 @@
+.specify/feature.json
+  h_6465a203f88bd5 1
+CMakeLists.txt
+  h_6465a203f88bd5 145-147
+common/i18n/translations/proxima_en_US.ts
+  h_6465a203f88bd5 578-660
+specs/025-translate-popup-window/checklists/requirements.md
+  h_6465a203f88bd5 1-30
+specs/025-translate-popup-window/contracts/mttranslate-control-contract.md
+  h_6465a203f88bd5 1-138
+specs/025-translate-popup-window/data-model.md
+  h_6465a203f88bd5 1-100
+specs/025-translate-popup-window/plan.md
+  h_6465a203f88bd5 1-77
+specs/025-translate-popup-window/quickstart.md
+  h_6465a203f88bd5 1-57
+specs/025-translate-popup-window/research.md
+  h_6465a203f88bd5 1-91
+specs/025-translate-popup-window/spec.md
+  h_6465a203f88bd5 1-109
+specs/025-translate-popup-window/tasks.md
+  h_6465a203f88bd5 1-156
+tools/translator/CMakeLists.txt
+  h_6465a203f88bd5 1-94
+tools/translator/app/macos/Info.plist.in
+  h_6465a203f88bd5 1-26
+tools/translator/app/main.cpp
+  h_6465a203f88bd5 1-241
+tools/translator/app/qml/TranslatePopupWindow.qml
+  h_6465a203f88bd5 1-482
+tools/translator/core/control_server.cpp
+  h_6465a203f88bd5 1-453
+tools/translator/core/control_server.h
+  h_6465a203f88bd5 1-79
+tools/translator/core/lookup_controller.cpp
+  h_6465a203f88bd5 1-218
+tools/translator/core/lookup_controller.h
+  h_6465a203f88bd5 1-101
+tools/translator/core/translator_client.cpp
+  h_6465a203f88bd5 1-188
+tools/translator/core/translator_client.h
+  h_6465a203f88bd5 1-54
+tools/translator/core/types.h
+  h_6465a203f88bd5 1-161
+tools/translator/core/window_placement.cpp
+  h_6465a203f88bd5 1-93
+tools/translator/core/window_placement.h
+  h_6465a203f88bd5 1-19
+tools/translator/tests/mttranslate_tests.cpp
+  h_6465a203f88bd5 1-339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "aaadf9ff78f9df8cfa78f4a3b9b330f3a5ef593f",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
