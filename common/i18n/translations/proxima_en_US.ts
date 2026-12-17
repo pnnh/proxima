@@ -575,4 +575,87 @@
         <translation>Failed to load web page</translation>
     </message>
 </context>
+<context>
+    <name>TranslatePopupWindow</name>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="14" />
+        <source>取词翻译 - MTTranslate</source>
+        <translation>Lookup Translator - MTTranslate</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="46" />
+        <source>取词翻译</source>
+        <translation>Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="68" />
+        <source>隐藏窗口</source>
+        <translation>Hide Window</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="94" />
+        <source>置顶</source>
+        <translation>Pin</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="95" />
+        <source>跟随</source>
+        <translation>Follow</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="96" />
+        <source>左吸附</source>
+        <translation>Dock Left</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="97" />
+        <source>右吸附</source>
+        <translation>Dock Right</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="146" />
+        <source>当前会话（Wayland）不支持全局坐标定位，请手动拖动窗口。</source>
+        <translation>Global positioning is not supported on Wayland; please drag the window manually.</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="174" />
+        <source>输入中英文词汇…</source>
+        <translation>Enter English or Chinese word...</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="181" />
+        <source>查询</source>
+        <translation>Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="205" />
+        <source>输入词汇或等待外部取词</source>
+        <translation>Enter a word or wait for hover lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="223" />
+        <source>正在查询…</source>
+        <translation>Looking up...</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="246" />
+        <source>未找到相关释义</source>
+        <translation>No definitions found</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="262" />
+        <source>无法连接到本地翻译服务</source>
+        <translation>Unable to connect to local translation service</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="281" />
+        <source>重试</source>
+        <translation>Retry</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/translator/app/qml/TranslatePopupWindow.qml" line="298" />
+        <source>查询出错</source>
+        <translation>Lookup error</translation>
+    </message>
+</context>
 </TS>

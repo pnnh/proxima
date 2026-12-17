@@ -142,6 +142,9 @@ add_subdirectory(common/i18n)
 # 添加轻量级 PDF 阅读器模块与独立应用
 add_subdirectory(tools/pdf)
 
+# 添加独立取词翻译窗口应用
+add_subdirectory(tools/translator)
+
 # 添加proxima桌面应用，基于Qt开发，支持三大桌面平台
 add_subdirectory(linux/proxima)
 if (LINUX)
