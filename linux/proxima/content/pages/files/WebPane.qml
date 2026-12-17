@@ -16,6 +16,56 @@ Item {
         url: navigationSession && navigationSession.contentKind === "web"
              ? navigationSession.currentPath : ""
 
+        property point lastHoverPos: Qt.point(0, 0)
+
+        Timer {
+            id: webHoverTimer
+            interval: 200
+            repeat: false
+            onTriggered: {
+                if (typeof hoverLookupClient === "undefined" || !hoverLookupClient
+                        || !hoverLookupClient.enabled)
+                    return;
+                const px = Math.round(webView.lastHoverPos.x);
+                const py = Math.round(webView.lastHoverPos.y);
+                const js = "(function(){try{var r=document.caretRangeFromPoint("
+                           + px + "," + py
+                           + ");if(r&&r.startContainer&&r.startContainer.nodeType===3){return{text:r.startContainer.textContent||'',offset:r.startOffset||0};}}catch(e){}return null;})();";
+                webView.runJavaScript(js, function(res) {
+                    if (!res || !res.text || res.text.length === 0) {
+                        hoverLookupClient.cancelHover();
+                        return;
+                    }
+                    const full = res.text;
+                    const off = Math.max(0, Math.min(full.length, res.offset || 0));
+                    const start = Math.max(0, off - 160);
+                    const end = Math.min(full.length, off + 160);
+                    const snippet = full.slice(start, end);
+                    const gp = webView.mapToGlobal(px, py);
+                    hoverLookupClient.reportHover(
+                                snippet, off - start, Math.round(gp.x), Math.round(gp.y), "web");
+                });
+            }
+        }
+
+        HoverHandler {
+            acceptedDevices: PointerDevice.Mouse
+            onPointChanged: {
+                if (typeof hoverLookupClient === "undefined" || !hoverLookupClient
+                        || !hoverLookupClient.enabled)
+                    return;
+                webView.lastHoverPos = point.position;
+                webHoverTimer.restart();
+            }
+            onHoveredChanged: {
+                if (!hovered) {
+                    webHoverTimer.stop();
+                    if (typeof hoverLookupClient !== "undefined" && hoverLookupClient)
+                        hoverLookupClient.cancelHover();
+                }
+            }
+        }
+
         onLoadingChanged: function (loadRequest) {
             if (!navigationSession)
                 return;

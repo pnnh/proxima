@@ -10,6 +10,7 @@
 #include <QQmlContext>
 
 #include "language_manager.h"
+#include "hover_lookup_client.h"
 
 #include <filesystem>
 #include <thread>
@@ -106,6 +107,15 @@ int main(int argc, char *argv[]) {
   engine.rootContext()->setContextProperty(QStringLiteral("proximaPdfEnabled"),
                                            false);
 #endif
+
+#ifdef MTTRANSLATE_BUILD_EXECUTABLE
+  HoverLookupClient hoverLookupClient(
+      QStringLiteral(MTTRANSLATE_BUILD_EXECUTABLE));
+#else
+  HoverLookupClient hoverLookupClient;
+#endif
+  engine.rootContext()->setContextProperty(QStringLiteral("hoverLookupClient"),
+                                           &hoverLookupClient);
 
   showQtWindow(engine);
 

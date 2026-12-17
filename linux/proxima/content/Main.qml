@@ -14,11 +14,28 @@ Window {
     maximumWidth: 4096
     maximumHeight: 4096
 
+    function syncHoverAnchor() {
+        if (typeof hoverLookupClient !== "undefined" && hoverLookupClient)
+            hoverLookupClient.updateAnchor(x, y, width, height);
+    }
+
     Component.onCompleted: {
         setX(Screen.width / 2 - width / 2)
         setY(Screen.height / 2 - height / 2)
         x = Screen.width / 2 - width / 2
         y = Screen.height / 2 - height / 2
+        syncHoverAnchor()
+    }
+
+    onXChanged: syncHoverAnchor()
+    onYChanged: syncHoverAnchor()
+    onWidthChanged: syncHoverAnchor()
+    onHeightChanged: syncHoverAnchor()
+    onVisibilityChanged: {
+        if ((visibility === Window.Minimized || visibility === Window.Hidden)
+                && typeof hoverLookupClient !== "undefined" && hoverLookupClient) {
+            hoverLookupClient.cancelHover();
+        }
     }
 
     App {

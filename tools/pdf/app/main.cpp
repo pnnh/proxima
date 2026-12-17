@@ -1,6 +1,7 @@
 #include "pdf_application.h"
 #include "pdf_window_manager.h"
 #include "language_manager.h"
+#include "hover_lookup_client.h"
 
 #include <QCommandLineParser>
 #include <QQmlContext>
@@ -30,6 +31,14 @@ int main(int argc, char *argv[]) {
   languageManager.attachEngine(windowManager.engine());
   windowManager.engine()->rootContext()->setContextProperty(
     QStringLiteral("languageManager"), &languageManager);
+#ifdef MTTRANSLATE_BUILD_EXECUTABLE
+  HoverLookupClient hoverLookupClient(
+      QStringLiteral(MTTRANSLATE_BUILD_EXECUTABLE));
+#else
+  HoverLookupClient hoverLookupClient;
+#endif
+  windowManager.engine()->rootContext()->setContextProperty(
+    QStringLiteral("hoverLookupClient"), &hoverLookupClient);
   languageManager.startWatching();
 
   QObject::connect(&app, &PdfApplication::fileOpenRequested, &windowManager,

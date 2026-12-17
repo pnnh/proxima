@@ -127,6 +127,20 @@ Rectangle {
         Item { Layout.fillWidth: true }
 
         ToolButton {
+            id: hoverLookupBtn
+            visible: typeof hoverLookupClient !== "undefined" && hoverLookupClient !== null
+                     && (root.profile === "directory" || root.profile === "web"
+                         || root.profile === "textPreview" || root.profile === "pdfPreview")
+            checkable: true
+            checked: hoverLookupClient ? hoverLookupClient.enabled : false
+            text: qsTr("取词")
+            Layout.alignment: Qt.AlignVCenter
+            ToolTip.visible: hovered
+            ToolTip.text: checked ? qsTr("关闭悬停取词") : qsTr("开启悬停取词")
+            onToggled: if (hoverLookupClient) hoverLookupClient.enabled = checked
+        }
+
+        ToolButton {
             visible: root.profile === "pdfPreview"
             text: "\u2197"
             font.pixelSize: 15

@@ -149,6 +149,50 @@ Rectangle {
                     to: textSelectionDrag.centroid.position
                     hold: !textSelectionDrag.active && !mouseClickHandler.pressed
                 }
+
+                // 不可见的只读悬停采样选区，用于无侵入提取 PDF 文本层词汇
+                PdfSelection {
+                    id: hoverSelection
+                    visible: false
+                    document: pageHolder.doc
+                    page: pageHolder.index
+                    renderScale: pageHolder.scaleFactor
+                    hold: false
+                }
+
+                HoverHandler {
+                    acceptedDevices: PointerDevice.Mouse
+                    onPointChanged: {
+                        if (typeof hoverLookupClient === "undefined" || !hoverLookupClient
+                                || !hoverLookupClient.enabled
+                                || textSelectionDrag.active || mouseClickHandler.pressed)
+                            return;
+                        const px = point.position.x;
+                        const py = point.position.y;
+                        hoverSelection.from = Qt.point(Math.max(0, px - 2), Math.max(0, py - 2));
+                        hoverSelection.to = Qt.point(px + 2, py + 2);
+                        let sampled = (hoverSelection.text || "").trim();
+                        if (sampled.length === 0) {
+                            hoverSelection.from = Qt.point(Math.max(0, px - 40), Math.max(0, py - 3));
+                            hoverSelection.to = Qt.point(px + 40, py + 3);
+                            sampled = (hoverSelection.text || "").trim();
+                        }
+                        if (sampled.length === 0) {
+                            hoverLookupClient.cancelHover();
+                            return;
+                        }
+                        const gp = paper.mapToGlobal(px, py);
+                        hoverLookupClient.reportHover(
+                                    sampled, Math.floor(sampled.length / 2),
+                                    Math.round(gp.x), Math.round(gp.y), "pdf");
+                    }
+                    onHoveredChanged: {
+                        if (!hovered && typeof hoverLookupClient !== "undefined"
+                                && hoverLookupClient) {
+                            hoverLookupClient.cancelHover();
+                        }
+                    }
+                }
             }
         }
     }

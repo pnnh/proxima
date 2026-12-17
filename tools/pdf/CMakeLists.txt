@@ -54,6 +54,7 @@ target_link_libraries(
         MTPdfCore
         PUBLIC
         MTI18n
+        MTHoverLookup
         Qt6::Core
         Qt6::Gui
         Qt6::Qml
@@ -93,6 +94,11 @@ target_link_libraries(
         Qt6::Widgets
         Qt6::QuickDialogs2
 )
+
+if (TARGET MTTranslate)
+    target_compile_definitions(MTPdf PRIVATE
+            MTTRANSLATE_BUILD_EXECUTABLE="$<TARGET_FILE:MTTranslate>")
+endif ()
 
 if (APPLE)
     set_target_properties(MTPdf PROPERTIES

@@ -99,6 +99,21 @@
         <source>在独立窗口中打开</source>
         <translation>Open in Standalone Window</translation>
     </message>
+    <message>
+        <location filename="../../../linux/proxima/content/pages/files/ContextualCommandBar.qml" line="136" />
+        <source>取词</source>
+        <translation>Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../linux/proxima/content/pages/files/ContextualCommandBar.qml" line="139" />
+        <source>开启悬停取词</source>
+        <translation>Enable Hover Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../linux/proxima/content/pages/files/ContextualCommandBar.qml" line="139" />
+        <source>关闭悬停取词</source>
+        <translation>Disable Hover Lookup</translation>
+    </message>
 </context>
 <context>
     <name>Editor</name>
@@ -475,6 +490,21 @@
         <location filename="../../../tools/pdf/core/qml/PdfToolBar.qml" line="48" />
         <source>放大</source>
         <translation>Zoom In</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/pdf/core/qml/PdfToolBar.qml" line="63" />
+        <source>取词</source>
+        <translation>Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/pdf/core/qml/PdfToolBar.qml" line="68" />
+        <source>开启悬停取词</source>
+        <translation>Enable Hover Lookup</translation>
+    </message>
+    <message>
+        <location filename="../../../tools/pdf/core/qml/PdfToolBar.qml" line="68" />
+        <source>关闭悬停取词</source>
+        <translation>Disable Hover Lookup</translation>
     </message>
 </context>
 <context>

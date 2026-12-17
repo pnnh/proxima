@@ -35,6 +35,7 @@ Rectangle {
         clip: true
 
         TextArea {
+            id: previewTextArea
             readOnly: true
             wrapMode: TextEdit.Wrap
             selectByMouse: true
@@ -42,6 +43,31 @@ Rectangle {
             font.pixelSize: root.fontPixelSize
             text: navigationSession ? navigationSession.previewText : ""
             background: Rectangle { color: "transparent" }
+
+            HoverHandler {
+                acceptedDevices: PointerDevice.Mouse
+                onPointChanged: {
+                    if (typeof hoverLookupClient === "undefined" || !hoverLookupClient
+                            || !hoverLookupClient.enabled)
+                        return;
+                    const txt = previewTextArea.text;
+                    if (!txt || txt.length === 0) {
+                        hoverLookupClient.cancelHover();
+                        return;
+                    }
+                    const pos = previewTextArea.positionAt(point.position.x, point.position.y);
+                    const start = Math.max(0, pos - 160);
+                    const end = Math.min(txt.length, pos + 160);
+                    const snippet = txt.slice(start, end);
+                    const gp = previewTextArea.mapToGlobal(point.position.x, point.position.y);
+                    hoverLookupClient.reportHover(
+                                snippet, pos - start, Math.round(gp.x), Math.round(gp.y), "text");
+                }
+                onHoveredChanged: {
+                    if (!hovered && typeof hoverLookupClient !== "undefined" && hoverLookupClient)
+                        hoverLookupClient.cancelHover();
+                }
+            }
         }
     }
 }

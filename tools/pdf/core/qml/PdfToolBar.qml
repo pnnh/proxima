@@ -55,5 +55,19 @@ Rectangle {
         }
 
         Item { Layout.fillWidth: true }
+
+        ToolButton {
+            visible: typeof hoverLookupClient !== "undefined" && hoverLookupClient !== null
+            checkable: true
+            checked: hoverLookupClient ? hoverLookupClient.enabled : false
+            text: qsTr("取词")
+            implicitHeight: 28
+            topPadding: 0
+            bottomPadding: 0
+            Layout.alignment: Qt.AlignVCenter
+            ToolTip.visible: hovered
+            ToolTip.text: checked ? qsTr("关闭悬停取词") : qsTr("开启悬停取词")
+            onToggled: if (hoverLookupClient) hoverLookupClient.enabled = checked
+        }
     }
 }

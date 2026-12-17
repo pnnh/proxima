@@ -143,7 +143,11 @@ qt_add_shaders(
         "content/shaders/rounded.vert")
 
 find_package(quark CONFIG REQUIRED)
-target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark MTI18n)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark MTI18n MTHoverLookup)
+if (TARGET MTTranslate)
+    target_compile_definitions(${PROXIMA_APP_NAME} PRIVATE
+            MTTRANSLATE_BUILD_EXECUTABLE="$<TARGET_FILE:MTTranslate>")
+endif ()
 
 # 查找JSON库
 find_package(nlohmann_json CONFIG REQUIRED)

@@ -356,6 +356,7 @@ Rectangle {
                                 }
 
                                 Text {
+                                    id: nameLabel
                                     anchors.left: twistArea.right
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
@@ -365,6 +366,35 @@ Rectangle {
                                     text: rowRoot.name
                                     color: "#222222"
                                     font.pixelSize: 13
+
+                                    HoverHandler {
+                                        acceptedDevices: PointerDevice.Mouse
+                                        onPointChanged: {
+                                            if (typeof hoverLookupClient === "undefined"
+                                                    || !hoverLookupClient || !hoverLookupClient.enabled)
+                                                return;
+                                            const name = rowRoot.name || "";
+                                            const cw = nameLabel.contentWidth;
+                                            if (name.length === 0 || cw <= 0 || point.position.x > cw) {
+                                                hoverLookupClient.cancelHover();
+                                                return;
+                                            }
+                                            const ratio = Math.max(0, Math.min(1, point.position.x / cw));
+                                            const offset = Math.min(
+                                                        name.length - 1, Math.floor(ratio * name.length));
+                                            const gp = nameLabel.mapToGlobal(
+                                                        point.position.x, point.position.y);
+                                            hoverLookupClient.reportHover(
+                                                        name, offset, Math.round(gp.x), Math.round(gp.y),
+                                                        "file_list");
+                                        }
+                                        onHoveredChanged: {
+                                            if (!hovered && typeof hoverLookupClient !== "undefined"
+                                                    && hoverLookupClient) {
+                                                hoverLookupClient.cancelHover();
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
