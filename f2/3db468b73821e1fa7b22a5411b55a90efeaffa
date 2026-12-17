@@ -1,0 +1,66 @@
+.specify/feature.json
+  h_6465a203f88bd5 2
+CMakeLists.txt
+  h_6465a203f88bd5 139-141
+common/i18n/CMakeLists.txt
+  h_6465a203f88bd5 1-26
+common/i18n/language_manager.cpp
+  h_6465a203f88bd5 1-207
+common/i18n/language_manager.h
+  h_6465a203f88bd5 1-60
+common/i18n/translations/proxima_en_US.ts
+  h_6465a203f88bd5 1-578
+linux/proxima/CMakeLists.txt
+  h_6465a203f88bd5 146
+linux/proxima/content/App.qml
+  h_6465a203f88bd5 10,20,43,47-62
+linux/proxima/content/Main.qml
+  h_6465a203f88bd5 8
+linux/proxima/content/pages/files/FilesPage.qml
+  h_6465a203f88bd5 15,420-421,423,500-528,1209-1217
+linux/proxima/content/pages/settings/SettingsPage.qml
+  h_6465a203f88bd5 1-135
+linux/proxima/content/sources/file_ops.cpp
+  h_6465a203f88bd5 2,52,56,61,66,70,88,92
+linux/proxima/content/sources/navigation_session.cpp
+  h_6465a203f88bd5 187,193,199,212,224,230,236,248,276,335,341,353,361,387,391,527,532
+linux/proxima/main.cpp
+  h_6465a203f88bd5 12-13,69-81,84-86
+specs/023-qt-settings-i18n/checklists/requirements.md
+  h_6465a203f88bd5 1-32
+specs/023-qt-settings-i18n/contracts/settings-i18n-contract.md
+  h_6465a203f88bd5 1-60
+specs/023-qt-settings-i18n/data-model.md
+  h_6465a203f88bd5 1-52
+specs/023-qt-settings-i18n/plan.md
+  h_6465a203f88bd5 1-99
+specs/023-qt-settings-i18n/quickstart.md
+  h_6465a203f88bd5 1-49
+specs/023-qt-settings-i18n/research.md
+  h_6465a203f88bd5 1-63
+specs/023-qt-settings-i18n/spec.md
+  h_6465a203f88bd5 1-111
+specs/023-qt-settings-i18n/tasks.md
+  h_6465a203f88bd5 1-125
+tools/pdf/CMakeLists.txt
+  h_6465a203f88bd5 56
+tools/pdf/app/main.cpp
+  h_6465a203f88bd5 3,6,17-19,30-34
+tools/pdf/app/pdf_window_manager.cpp
+  h_6465a203f88bd5 54-55,67,72
+tools/pdf/app/pdf_window_manager.h
+  h_6465a203f88bd5 20
+tools/pdf/core/pdf_launcher.cpp
+  h_6465a203f88bd5 55,61,65,71,78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f23db468b73821e1fa7b22a5411b55a90efeaffa",
+  "prompts": {},
+  "humans": {
+    "h_6465a203f88bd5": {
+      "author": "larry <xspanni@gmail.com>"
+    }
+  }
+}
