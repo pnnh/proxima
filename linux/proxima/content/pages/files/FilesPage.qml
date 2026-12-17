@@ -12,6 +12,7 @@ Rectangle {
     height: parent.height
 
     signal pathChanged(string name)
+    signal openSettingsRequested()
 
     property int tabBarHeight: 32
     property int topNavHeight: 40
@@ -416,7 +417,10 @@ Rectangle {
             // 侧栏收起时避让固定展开钮；展开后钮在侧栏内，标签行可靠左
             anchors.left: parent.left
             anchors.leftMargin: filesPage.sidebarVisible ? 4 : 34
+            anchors.right: settingsBtn.left
+            anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
+            clip: true
             spacing: 2
 
             Repeater {
@@ -491,6 +495,35 @@ Rectangle {
                     hoverEnabled: true
                     onClicked: filesPage.createTab(true)
                 }
+            }
+        }
+
+        // 最右侧齿轮设置入口
+        Rectangle {
+            id: settingsBtn
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            anchors.verticalCenter: parent.verticalCenter
+            width: 26
+            height: 26
+            radius: 4
+            color: settingsBtnArea.containsMouse ? "#E0E0E0" : "transparent"
+
+            Text {
+                anchors.centerIn: parent
+                text: "\u2699"
+                font.pixelSize: 15
+                color: "#333333"
+            }
+
+            ToolTip.visible: settingsBtnArea.containsMouse
+            ToolTip.text: qsTr("设置")
+
+            MouseArea {
+                id: settingsBtnArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: filesPage.openSettingsRequested()
             }
         }
     }
@@ -1172,6 +1205,15 @@ Rectangle {
     Component.onCompleted: {
         createTab(true);
         refreshStarState();
+    }
+
+    Connections {
+        target: (typeof languageManager !== "undefined") ? languageManager : null
+        function onLanguageChanged() {
+            for (let i = 0; i < filesPage.tabs.length; ++i) {
+                filesPage.refreshTabTitleAt(i);
+            }
+        }
     }
 }
 

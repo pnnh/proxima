@@ -1,7 +1,9 @@
 #include "pdf_application.h"
 #include "pdf_window_manager.h"
+#include "language_manager.h"
 
 #include <QCommandLineParser>
+#include <QQmlContext>
 #include <QtQml/qqmlextensionplugin.h>
 
 Q_IMPORT_QML_PLUGIN(MTPdfPlugin)
@@ -11,6 +13,9 @@ int main(int argc, char *argv[]) {
   app.setApplicationName(QStringLiteral("MTPdf"));
   app.setApplicationDisplayName(QStringLiteral("MTPdf"));
   app.setApplicationVersion(QStringLiteral("0.1.0"));
+
+  LanguageManager languageManager;
+  languageManager.applyLanguage();
 
   QCommandLineParser parser;
   parser.setApplicationDescription(QStringLiteral("轻量级 PDF 阅读器"));
@@ -22,6 +27,11 @@ int main(int argc, char *argv[]) {
   parser.process(app);
 
   PdfWindowManager windowManager;
+  languageManager.attachEngine(windowManager.engine());
+  windowManager.engine()->rootContext()->setContextProperty(
+    QStringLiteral("languageManager"), &languageManager);
+  languageManager.startWatching();
+
   QObject::connect(&app, &PdfApplication::fileOpenRequested, &windowManager,
                    &PdfWindowManager::openFileInWindow);
 

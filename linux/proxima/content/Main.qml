@@ -5,7 +5,7 @@ Window {
     id: mainWindow
     objectName: "mainWindow"
 
-    title: "Emotion Design"
+    title: qsTr("希波万象")
     visible: true
     width: 1280
     height: 800

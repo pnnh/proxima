@@ -1,4 +1,5 @@
 #include "file_ops.h"
+#include <QCoreApplication>
 
 #include <QDir>
 #include <QFile>
@@ -48,25 +49,25 @@ QString FileOps::createTextFile(const QString &parentDir, const QString &name) {
 bool FileOps::renamePath(const QString &path, const QString &newName, QString *errorOut) {
   const QString trimmed = newName.trimmed();
   if (path.isEmpty() || trimmed.isEmpty()) {
-    if (errorOut) *errorOut = QStringLiteral("名称无效");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "名称无效");
     return false;
   }
   if (trimmed.contains(QChar('/')) || trimmed.contains(QChar(0x5c))) {
-    if (errorOut) *errorOut = QStringLiteral("名称不能包含路径分隔符");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "名称不能包含路径分隔符");
     return false;
   }
   const QFileInfo info(path);
   if (!info.exists()) {
-    if (errorOut) *errorOut = QStringLiteral("目标不存在");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "目标不存在");
     return false;
   }
   const QString dest = info.dir().filePath(trimmed);
   if (QFileInfo::exists(dest)) {
-    if (errorOut) *errorOut = QStringLiteral("同名项目已存在");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "同名项目已存在");
     return false;
   }
   if (!QFile::rename(path, dest)) {
-    if (errorOut) *errorOut = QStringLiteral("重命名失败");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "重命名失败");
     return false;
   }
   return true;
@@ -84,11 +85,11 @@ QString FileOps::renamePathQml(const QString &path, const QString &newName) {
 
 bool FileOps::moveToTrash(const QString &path, QString *errorOut) {
   if (path.isEmpty() || !QFileInfo::exists(path)) {
-    if (errorOut) *errorOut = QStringLiteral("目标不存在");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "目标不存在");
     return false;
   }
   if (!QFile::moveToTrash(path)) {
-    if (errorOut) *errorOut = QStringLiteral("无法移入废纸篓");
+    if (errorOut) *errorOut = QCoreApplication::translate("FileOps", "无法移入废纸篓");
     return false;
   }
   return true;

@@ -7,6 +7,7 @@ import "pages/notes"
 import "pages/images"
 import "pages/password"
 import "pages/uuid"
+import "pages/settings"
 
 Rectangle {
     id: appItem
@@ -16,6 +17,7 @@ Rectangle {
     opacity: 1
 
     property string routeUrl: "/"
+    property bool showingSettings: false
 
     function routeUrlToItem(url: string): Item {
         console.log('routeUrlToItem', url)
@@ -38,8 +40,25 @@ Rectangle {
         id: myLoader
         width: parent.width
         height: parent.height
+        visible: !appItem.showingSettings
     }
     Component.onCompleted: myLoader.sourceComponent = filesPage
+
+    Connections {
+        target: myLoader.item
+        ignoreUnknownSignals: true
+        function onOpenSettingsRequested() {
+            appItem.showingSettings = true
+        }
+    }
+
+    SettingsPage {
+        id: settingsPage
+        anchors.fill: parent
+        visible: appItem.showingSettings
+        z: 100
+        onBackRequested: appItem.showingSettings = false
+    }
 
     Component {
         id: homePage

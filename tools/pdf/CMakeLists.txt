@@ -53,6 +53,7 @@ target_include_directories(MTPdfCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 target_link_libraries(
         MTPdfCore
         PUBLIC
+        MTI18n
         Qt6::Core
         Qt6::Gui
         Qt6::Qml

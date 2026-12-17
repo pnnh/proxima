@@ -17,6 +17,7 @@ public:
 
   void openEmptyWindow();
   void openFileInWindow(const QString &rawPath);
+  [[nodiscard]] QQmlApplicationEngine *engine();
 
 private:
   QQuickWindow *createWindow();

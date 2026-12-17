@@ -184,19 +184,19 @@ bool NavigationSession::isAccessibleDirectory(const QString &path,
   const QFileInfo info(path);
   if (!info.exists()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("目录不存在");
+      *errorOut = tr("目录不存在");
     }
     return false;
   }
   if (!info.isDir()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("不是有效目录");
+      *errorOut = tr("不是有效目录");
     }
     return false;
   }
   if (!info.isReadable()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("无法访问该目录");
+      *errorOut = tr("无法访问该目录");
     }
     return false;
   }
@@ -209,7 +209,7 @@ bool NavigationSession::isAccessibleDirectory(const QString &path,
       path.toStdString(), options);
   if (!result.has_value()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("无法访问该目录");
+      *errorOut = tr("无法访问该目录");
     }
     return false;
   }
@@ -221,19 +221,19 @@ bool NavigationSession::isAccessibleFile(const QString &path,
   const QFileInfo info(path);
   if (!info.exists()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("文件不存在");
+      *errorOut = tr("文件不存在");
     }
     return false;
   }
   if (!info.isFile()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("不是有效文件");
+      *errorOut = tr("不是有效文件");
     }
     return false;
   }
   if (!info.isReadable()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("无法读取该文件");
+      *errorOut = tr("无法读取该文件");
     }
     return false;
   }
@@ -245,7 +245,7 @@ bool NavigationSession::isAccessibleLocalTarget(const QString &path,
   const QFileInfo info(path);
   if (!info.exists()) {
     if (errorOut) {
-      *errorOut = QStringLiteral("路径不存在");
+      *errorOut = tr("路径不存在");
     }
     return false;
   }
@@ -273,7 +273,7 @@ void NavigationSession::loadPreviewPayload(const QString &path,
   if (mode == QStringLiteral("textPreview")) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-      setLastError(QStringLiteral("无法读取文本文件"));
+      setLastError(tr("无法读取文本文件"));
       return;
     }
     const QByteArray data = file.read(kMaxTextPreviewBytes + 1);
@@ -332,13 +332,13 @@ NavigationSession::parseAddressInput(const QString &raw) const {
   if (isHttpUrl(trimmed)) {
     if (!m_webBrowsingEnabled) {
       result.kind = ParseKind::Reject;
-      result.message = QStringLiteral("当前构建未启用网页浏览");
+      result.message = tr("当前构建未启用网页浏览");
       return result;
     }
     const QUrl url = QUrl::fromUserInput(trimmed);
     if (!url.isValid() || url.scheme().isEmpty()) {
       result.kind = ParseKind::Reject;
-      result.message = QStringLiteral("无效的网址");
+      result.message = tr("无效的网址");
       return result;
     }
     result.kind = ParseKind::NavigateWeb;
@@ -350,7 +350,7 @@ NavigationSession::parseAddressInput(const QString &raw) const {
   if (lower.contains(QStringLiteral("://")) &&
       !lower.startsWith(QStringLiteral("file:"))) {
     result.kind = ParseKind::Reject;
-    result.message = QStringLiteral("不支持的地址格式");
+    result.message = tr("不支持的地址格式");
     return result;
   }
 
@@ -358,7 +358,7 @@ NavigationSession::parseAddressInput(const QString &raw) const {
   if (candidate.contains(QStringLiteral("://")) ||
       candidate.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive)) {
     result.kind = ParseKind::Reject;
-    result.message = QStringLiteral("无法解析为本地路径");
+    result.message = tr("无法解析为本地路径");
     return result;
   }
 
@@ -384,11 +384,11 @@ bool NavigationSession::applyEntry(const HistoryEntry &entry, bool recordHistory
     }
   } else if (entry.kind == QStringLiteral("web")) {
     if (!m_webBrowsingEnabled) {
-      setLastError(QStringLiteral("当前构建未启用网页浏览"));
+      setLastError(tr("当前构建未启用网页浏览"));
       return false;
     }
   } else {
-    setLastError(QStringLiteral("未知内容类型"));
+    setLastError(tr("未知内容类型"));
     return false;
   }
 
@@ -524,12 +524,12 @@ void NavigationSession::goForward() {
 
 void NavigationSession::reload() {
   if (m_currentPath.isEmpty()) {
-    setLastError(QStringLiteral("当前无有效地址"));
+    setLastError(tr("当前无有效地址"));
     return;
   }
   if (m_contentKind == QStringLiteral("web")) {
     if (!m_webBrowsingEnabled) {
-      setLastError(QStringLiteral("当前构建未启用网页浏览"));
+      setLastError(tr("当前构建未启用网页浏览"));
       return;
     }
     clearError();

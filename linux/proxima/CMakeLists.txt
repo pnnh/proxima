@@ -143,7 +143,7 @@ qt_add_shaders(
         "content/shaders/rounded.vert")
 
 find_package(quark CONFIG REQUIRED)
-target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark)
+target_link_libraries(${PROXIMA_APP_NAME} PRIVATE quark::quark MTI18n)
 
 # 查找JSON库
 find_package(nlohmann_json CONFIG REQUIRED)

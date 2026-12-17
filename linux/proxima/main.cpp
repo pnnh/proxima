@@ -9,6 +9,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 
+#include "language_manager.h"
+
 #include <filesystem>
 #include <thread>
 
@@ -64,9 +66,24 @@ int main(int argc, char *argv[]) {
 #endif
 
   QApplication app(argc, argv);
-  app.setApplicationDisplayName(QStringLiteral("希波万象"));
+
+  LanguageManager languageManager;
+  languageManager.applyLanguage();
+
+  auto updateDisplayName = [&app, &languageManager]() {
+    app.setApplicationDisplayName(
+      languageManager.effectiveLanguage() == QStringLiteral("zh_CN")
+        ? QStringLiteral("希波万象")
+        : QStringLiteral("HUABLE"));
+  };
+  updateDisplayName();
+  QObject::connect(&languageManager, &LanguageManager::languageChanged, &app,
+                   updateDisplayName);
 
   QQmlApplicationEngine engine;
+  languageManager.attachEngine(&engine);
+  engine.rootContext()->setContextProperty(QStringLiteral("languageManager"),
+                                           &languageManager);
 #ifdef PROXIMA_ENABLE_WEBENGINE
   engine.rootContext()->setContextProperty(QStringLiteral("proximaWebEngineEnabled"),
                                            true);

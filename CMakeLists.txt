@@ -136,6 +136,9 @@ target_link_libraries(${LIB_GRAVITY_NAME} PRIVATE llama)
 
 #=====================应用与服务======================#
 
+# 添加跨应用共享国际化模块
+add_subdirectory(common/i18n)
+
 # 添加轻量级 PDF 阅读器模块与独立应用
 add_subdirectory(tools/pdf)
 

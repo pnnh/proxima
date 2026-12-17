@@ -52,30 +52,30 @@ bool PdfLauncher::openFile(const QString &filePath) {
   setLastError({});
 
   if (filePath.trimmed().isEmpty()) {
-    setLastError(QStringLiteral("当前没有可打开的 PDF 文件"));
+    setLastError(tr("当前没有可打开的 PDF 文件"));
     return false;
   }
 
   const QFileInfo fileInfo(filePath);
   if (!fileInfo.exists() || !fileInfo.isFile()) {
-    setLastError(QStringLiteral("找不到指定的 PDF 文件"));
+    setLastError(tr("找不到指定的 PDF 文件"));
     return false;
   }
   if (!fileInfo.isReadable()) {
-    setLastError(QStringLiteral("没有权限读取该 PDF 文件"));
+    setLastError(tr("没有权限读取该 PDF 文件"));
     return false;
   }
 
   const QString executable = resolveExecutable();
   if (executable.isEmpty()) {
-    setLastError(QStringLiteral("未找到独立 PDF 阅读器程序（MTPdf）"));
+    setLastError(tr("未找到独立 PDF 阅读器程序（MTPdf）"));
     return false;
   }
 
   const bool started =
     QProcess::startDetached(executable, {fileInfo.absoluteFilePath()});
   if (!started) {
-    setLastError(QStringLiteral("无法启动独立 PDF 阅读器窗口"));
+    setLastError(tr("无法启动独立 PDF 阅读器窗口"));
     return false;
   }
   return true;

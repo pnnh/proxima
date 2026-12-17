@@ -51,6 +51,8 @@ void PdfWindowManager::openEmptyWindow() {
   createWindow();
 }
 
+QQmlApplicationEngine *PdfWindowManager::engine() { return &m_engine; }
+
 void PdfWindowManager::openFileInWindow(const QString &rawPath) {
   QQuickWindow *target = findReusablePristineEmptyWindow();
   if (!target) {
@@ -62,12 +64,12 @@ void PdfWindowManager::openFileInWindow(const QString &rawPath) {
 
   const QFileInfo info(rawPath);
   if (!info.exists() || !info.isFile()) {
-    const QString msg = QStringLiteral("找不到指定的 PDF 文件：%1").arg(rawPath);
+    const QString msg = tr("找不到指定的 PDF 文件：%1").arg(rawPath);
     QMetaObject::invokeMethod(target, "showError", Q_ARG(QVariant, msg));
     return;
   }
   if (!info.isReadable()) {
-    const QString msg = QStringLiteral("没有权限读取 PDF 文件：%1").arg(rawPath);
+    const QString msg = tr("没有权限读取 PDF 文件：%1").arg(rawPath);
     QMetaObject::invokeMethod(target, "showError", Q_ARG(QVariant, msg));
     return;
   }
