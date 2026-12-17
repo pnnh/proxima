@@ -26,6 +26,8 @@ Rectangle {
     property int activeIndex: 0
     property bool webEnabled: (typeof proximaWebEngineEnabled !== "undefined")
                               ? proximaWebEngineEnabled : false
+    property bool pdfEnabled: (typeof proximaPdfEnabled !== "undefined")
+                              ? proximaPdfEnabled : false
 
     readonly property var activeTab: (tabs.length > 0 && activeIndex >= 0 && activeIndex < tabs.length)
                                      ? tabs[activeIndex] : null
@@ -43,6 +45,8 @@ Rectangle {
             return "none";
         const m = activeSession.localMode;
         if (m === "directory" || m === "textPreview" || m === "imagePreview" || m === "fileInfo")
+            return m;
+        if (m === "pdfPreview" && pdfEnabled)
             return m;
         return "none";
     }
@@ -200,6 +204,8 @@ Rectangle {
             applyLoaderComponent(textPreviewComponent);
         } else if (mode === "imagePreview") {
             applyLoaderComponent(imagePreviewComponent);
+        } else if (mode === "pdfPreview" && pdfEnabled) {
+            myLoader.setSource("qrc:/qt/qml/MTPdf/PdfPreviewPane.qml", { "navigationSession": activeSession });
         } else if (mode === "fileInfo") {
             applyLoaderComponent(fileInfoComponent);
         } else {
@@ -985,6 +991,7 @@ Rectangle {
 
     Loader {
         id: myLoader
+        clip: true
         anchors.top: errorBar.visible ? errorBar.bottom : commandBar.bottom
         anchors.left: leftNavView.right
         anchors.right: parent.right
@@ -1149,6 +1156,17 @@ Rectangle {
     function cmdImageZoomIn() { if (myLoader.item && myLoader.item.zoomIn) myLoader.item.zoomIn(); }
     function cmdImageZoomOut() { if (myLoader.item && myLoader.item.zoomOut) myLoader.item.zoomOut(); }
     function cmdImageZoomFit() { if (myLoader.item && myLoader.item.zoomFit) myLoader.item.zoomFit(); }
+    function cmdPdfZoomIn() { if (myLoader.item && myLoader.item.zoomIn) myLoader.item.zoomIn(); }
+    function cmdPdfZoomOut() { if (myLoader.item && myLoader.item.zoomOut) myLoader.item.zoomOut(); }
+    function cmdPdfOpenExternal() {
+        if (!activeSession || typeof pdfLauncher === "undefined" || !pdfLauncher)
+            return;
+        if (!pdfLauncher.openFile(activeSession.currentPath)) {
+            activeSession.reportError(pdfLauncher.lastError && pdfLauncher.lastError.length > 0
+                                      ? pdfLauncher.lastError
+                                      : qsTr("无法在独立窗口中打开 PDF"));
+        }
+    }
 
 
     Component.onCompleted: {

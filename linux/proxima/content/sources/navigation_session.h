@@ -26,6 +26,7 @@ class NavigationSession : public QObject {
   Q_PROPERTY(bool previewTruncated READ previewTruncated NOTIFY
                previewPayloadChanged)
   Q_PROPERTY(QUrl imageUrl READ imageUrl NOTIFY previewPayloadChanged)
+  Q_PROPERTY(QUrl pdfUrl READ pdfUrl NOTIFY previewPayloadChanged)
   Q_PROPERTY(
     QString fileInfoName READ fileInfoName NOTIFY previewPayloadChanged)
   Q_PROPERTY(QString fileInfoSizeText READ fileInfoSizeText NOTIFY
@@ -47,6 +48,7 @@ public:
   [[nodiscard]] QString previewText() const;
   [[nodiscard]] bool previewTruncated() const;
   [[nodiscard]] QUrl imageUrl() const;
+  [[nodiscard]] QUrl pdfUrl() const;
   [[nodiscard]] QString fileInfoName() const;
   [[nodiscard]] QString fileInfoSizeText() const;
   [[nodiscard]] QString fileInfoModified() const;
@@ -122,6 +124,7 @@ private:
   QString m_previewText;
   bool m_previewTruncated{false};
   QUrl m_imageUrl;
+  QUrl m_pdfUrl;
   QString m_fileInfoName;
   QString m_fileInfoSizeText;
   QString m_fileInfoModified;

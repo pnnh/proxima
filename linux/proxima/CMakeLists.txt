@@ -1,6 +1,7 @@
 set(PROXIMA_APP_NAME MTProxima)
 
 option(PROXIMA_ENABLE_WEBENGINE "Enable Qt WebEngine embedded browsing" ON)
+option(PROXIMA_ENABLE_PDF "Enable Qt PDF embedded preview" ON)
 
 # 查找并引用Qt库
 find_package(
@@ -26,6 +27,19 @@ if (PROXIMA_ENABLE_WEBENGINE)
     endif ()
 else ()
     message(STATUS "PROXIMA: Qt WebEngine browsing DISABLED by option")
+endif ()
+
+set(PROXIMA_PDF_ENABLED OFF)
+if (PROXIMA_ENABLE_PDF)
+    find_package(Qt6 COMPONENTS Pdf PdfQuick QUIET)
+    if (Qt6Pdf_FOUND AND Qt6PdfQuick_FOUND AND TARGET MTPdfCore)
+        set(PROXIMA_PDF_ENABLED ON)
+        message(STATUS "PROXIMA: Qt PDF embedded preview ENABLED")
+    else ()
+        message(WARNING "PROXIMA_ENABLE_PDF=ON but Qt6 Pdf/PdfQuick or MTPdfCore not found; disabling PDF preview")
+    endif ()
+else ()
+    message(STATUS "PROXIMA: Qt PDF embedded preview DISABLED by option")
 endif ()
 
 set(CMAKE_AUTOUIC ON)
@@ -103,6 +117,13 @@ qt_add_qml_module(
 if (PROXIMA_WEBENGINE_ENABLED)
     target_link_libraries(${PROXIMA_APP_NAME} PRIVATE Qt6::WebEngineQuick)
     target_compile_definitions(${PROXIMA_APP_NAME} PRIVATE PROXIMA_ENABLE_WEBENGINE=1)
+endif ()
+
+if (PROXIMA_PDF_ENABLED)
+    target_link_libraries(${PROXIMA_APP_NAME} PRIVATE MTPdfCore MTPdfCoreplugin)
+    target_compile_definitions(${PROXIMA_APP_NAME} PRIVATE
+            PROXIMA_ENABLE_PDF=1
+            MTPDF_BUILD_EXECUTABLE="$<TARGET_FILE:MTPdf>")
 endif ()
 
 if (APPLE)

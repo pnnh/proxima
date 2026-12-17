@@ -16,6 +16,12 @@
 #include <QtWebEngineQuick/qtwebenginequickglobal.h>
 #endif
 
+#ifdef PROXIMA_ENABLE_PDF
+#include <QtQml/qqmlextensionplugin.h>
+#include "pdf_launcher.h"
+Q_IMPORT_QML_PLUGIN(MTPdfPlugin)
+#endif
+
 int showQtWindow(QQmlApplicationEngine &engine) {
   engine.loadFromModule("quick", "Main");
 
@@ -66,6 +72,21 @@ int main(int argc, char *argv[]) {
                                            true);
 #else
   engine.rootContext()->setContextProperty(QStringLiteral("proximaWebEngineEnabled"),
+                                           false);
+#endif
+
+#ifdef PROXIMA_ENABLE_PDF
+  engine.rootContext()->setContextProperty(QStringLiteral("proximaPdfEnabled"),
+                                           true);
+#ifdef MTPDF_BUILD_EXECUTABLE
+  PdfLauncher pdfLauncher(QStringLiteral(MTPDF_BUILD_EXECUTABLE));
+#else
+  PdfLauncher pdfLauncher;
+#endif
+  engine.rootContext()->setContextProperty(QStringLiteral("pdfLauncher"),
+                                           &pdfLauncher);
+#else
+  engine.rootContext()->setContextProperty(QStringLiteral("proximaPdfEnabled"),
                                            false);
 #endif
 

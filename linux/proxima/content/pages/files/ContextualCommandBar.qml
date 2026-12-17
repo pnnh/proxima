@@ -22,6 +22,7 @@ Rectangle {
         case "web": return qsTr("网页");
         case "textPreview": return qsTr("文本");
         case "imagePreview": return qsTr("图片");
+        case "pdfPreview": return qsTr("PDF");
         case "fileInfo": return qsTr("文件");
         default: return "";
         }
@@ -114,6 +115,25 @@ Rectangle {
             ToolButton { text: qsTr("重命名"); onClicked: if (host) host.cmdRenameCurrent() }
         }
 
+        // --- pdfPreview ---
+        Row {
+            spacing: 4
+            visible: root.profile === "pdfPreview"
+            Layout.alignment: Qt.AlignVCenter
+            ToolButton { text: qsTr("缩小"); onClicked: if (host) host.cmdPdfZoomOut() }
+            ToolButton { text: qsTr("放大"); onClicked: if (host) host.cmdPdfZoomIn() }
+        }
+
         Item { Layout.fillWidth: true }
+
+        ToolButton {
+            visible: root.profile === "pdfPreview"
+            text: "\u2197"
+            font.pixelSize: 15
+            Layout.alignment: Qt.AlignVCenter
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("在独立窗口中打开")
+            onClicked: if (host) host.cmdPdfOpenExternal()
+        }
     }
 }

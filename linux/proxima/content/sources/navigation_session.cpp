@@ -75,6 +75,8 @@ bool NavigationSession::previewTruncated() const { return m_previewTruncated; }
 
 QUrl NavigationSession::imageUrl() const { return m_imageUrl; }
 
+QUrl NavigationSession::pdfUrl() const { return m_pdfUrl; }
+
 QString NavigationSession::fileInfoName() const { return m_fileInfoName; }
 
 QString NavigationSession::fileInfoSizeText() const {
@@ -135,6 +137,9 @@ QString NavigationSession::classifyLocalMode(const QString &path) {
   }
   if (textExtensions().contains(ext)) {
     return QStringLiteral("textPreview");
+  }
+  if (ext == QStringLiteral("pdf")) {
+    return QStringLiteral("pdfPreview");
   }
   return QStringLiteral("fileInfo");
 }
@@ -254,6 +259,7 @@ void NavigationSession::clearPreviewPayload() {
   m_previewText.clear();
   m_previewTruncated = false;
   m_imageUrl = QUrl();
+  m_pdfUrl = QUrl();
   m_fileInfoName.clear();
   m_fileInfoSizeText.clear();
   m_fileInfoModified.clear();
@@ -283,6 +289,11 @@ void NavigationSession::loadPreviewPayload(const QString &path,
 
   if (mode == QStringLiteral("imagePreview")) {
     m_imageUrl = QUrl::fromLocalFile(info.absoluteFilePath());
+    return;
+  }
+
+  if (mode == QStringLiteral("pdfPreview")) {
+    m_pdfUrl = QUrl::fromLocalFile(info.absoluteFilePath());
     return;
   }
 
