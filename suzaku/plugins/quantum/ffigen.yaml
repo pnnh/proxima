@@ -1,0 +1,18 @@
+name: QuantumNative
+description: ffi bindings for quantum plugin.
+output: 'lib/generated_bindings.dart'
+headers:
+  entry-points:
+    - 'src/quantum/quantum.h'
+    - 'src/quantum/logger/logger.h'
+    - 'src/quark/services/database/sqlite_service.h'
+    - 'src/quark/services/database/sqlite_command.h'
+    - 'src/quark/services/database/sqlite_result.h'
+    - 'src/quark/services/database/sqlite_row.h'
+    - 'src/quark/services/database/sqlite_column.h'
+    - 'src/quark/types/string.h'
+compiler-opts:
+  - '-Isrc'
+llvm-path:
+  - '/usr/local/opt/llvm'
+  - 'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\Llvm\x64'
